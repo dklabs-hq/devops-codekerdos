@@ -104,7 +104,7 @@ every production container at Orbit Bazaar will run from now on. Every part star
 
 ## 🧰 Prerequisites
 
-- **Setup 00** completed: Windows 11 (or Windows 10 22H2), WSL2 with **Ubuntu 24.04**
+- **[Setup 00](../../module-00-prework/chapter-00-setup/setup-00-workstation-wsl2-aws.md)** completed: Windows 11 (or Windows 10 22H2), WSL2 with **Ubuntu 24.04**
 - At least 8 GB RAM and 20 GB free disk space
 - **Docker Desktop not installed** — or quit and its *WSL integration* turned off for Ubuntu. Two
   Docker engines on one machine is the most common source of confusion in this lab.

@@ -29,7 +29,7 @@ evidence instead of guesswork.
 
 ## 🧰 Before You Start
 
-- **Setup 00** done: WSL2 with Ubuntu 24.04 on Windows 10 22H2 or Windows 11
+- **[Setup 00](../../module-00-prework/chapter-00-setup/setup-00-workstation-wsl2-aws.md)** done (`setup-check.sh` Linux part ≥ 55/65): WSL2 with Ubuntu 24.04 on Windows 10 22H2 or Windows 11
 - Docker Desktop **not** installed, or its WSL integration turned off
 - 8 GB RAM, 20 GB free disk
 - A free Docker Hub account (avoids pull rate limits in a classroom)
@@ -58,4 +58,4 @@ evidence instead of guesswork.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-**Next:** [Chapter 02 — Images & Dockerfiles](../chapter-02-images-dockerfiles/README.md)
+**Previous:** [Setup 00](../../module-00-prework/chapter-00-setup/README.md) · **Next:** [Chapter 02 — Images & Dockerfiles](../chapter-02-images-dockerfiles/README.md)

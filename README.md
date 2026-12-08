@@ -11,6 +11,8 @@
 ```text
 docker-engineer-program/
 ├── README.md                                          ← this file: program map, conventions, assessment
+├── module-00-prework/
+│   └── chapter-00-setup/                              Setup 00: WSL2, Ubuntu 24.04, VS Code, AWS CLI (before L01)
 ├── module-01-docker-foundations/
 │   ├── chapter-01-docker-engine-containers/
 │   │   ├── README.md                                  chapter overview and learning path
@@ -112,15 +114,23 @@ real team: finance, security, SRE, marketing, developers.
 | **AWS ECR** | Lab 07-02, capstone | 🟡 Low (cents: storage and scanning) |
 | **AWS EC2** (Ubuntu 24.04, small burstable instance) | Chapter 8, capstone | 🟡 Low (about USD 0.10–0.30 per lab with strict cleanup) |
 
-**Setup 00 (pre-work, self-paced, 30–45 min):** install WSL2 and Ubuntu 24.04, update WSL, install the
-AWS CLI and sign in, install VS Code with the WSL extension. **Minimum laptop:** 8 GB RAM (16 GB
-recommended), 30 GB free disk, virtualization enabled in BIOS.
+**[Setup 00](module-00-prework/chapter-00-setup/setup-00-workstation-wsl2-aws.md) (pre-work, self-paced, 45–60 min, before Lecture 1):** check the laptop, install WSL2
+and Ubuntu 24.04 with systemd, size WSL with `.wslconfig`, keep Docker Desktop out of the way, create
+`~/labs` and install the base tools, connect VS Code to WSL, install AWS CLI v2 and sign in. Learners submit
+the `setup-result.txt` from its `setup-check.sh`. **Minimum laptop:** 8 GB RAM (16 GB recommended), 30 GB
+free disk, virtualization enabled in BIOS.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ## 🗺️ Program Map
 
-All 16 labs, 8 assignments and the capstone are written (✅). Click a lab to open it.
+All 16 labs, 8 assignments, Setup 00 and the capstone are written (✅). Click a lab to open it.
+
+### Module 0 · Pre-work
+
+| Chapter | Guide | When | What learners do | Env | Status |
+|---|---|---|---|---|---|
+| **[0 · Setup](module-00-prework/chapter-00-setup/README.md)** | **[Setup 00](module-00-prework/chapter-00-setup/setup-00-workstation-wsl2-aws.md)** Your Docker Workstation — WSL2, Ubuntu 24.04, VS Code and AWS CLI | Before L01 · self-paced | Laptop check; WSL2 + Ubuntu 24.04 + systemd; `.wslconfig`; no Docker Desktop; base tools and `~/labs`; VS Code + WSL; AWS CLI v2, SSO or training user, access check, budget alert; `setup-check.sh` | Laptop + AWS | ✅ |
 
 ### Module 1 · Docker Foundations
 

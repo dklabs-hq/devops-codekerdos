@@ -64,7 +64,7 @@ from the company's registry.
 ## 🧰 Prerequisites
 
 - Lab 07-01: images `localhost:5000/ob/*:1.3.0` built
-- **Setup 00:** AWS CLI v2 configured with permissions for ECR in your training account
+- **[Setup 00](../../module-00-prework/chapter-00-setup/setup-00-workstation-wsl2-aws.md) Part F:** AWS CLI v2 configured with permissions for ECR in your training account
 
 ```bash
 docker image ls --format '{{.Repository}}:{{.Tag}}' | grep ':1.3.0'
