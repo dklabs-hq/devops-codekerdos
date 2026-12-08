@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Lab 03-01: build stage with Maven, JDK, source and a cache mount produces a layered jar; only the layers are copied into a JRE runtime stage; a code change changes only the application layer">
+<title>Lab 03-01: build stage with Maven, JDK, source and a cache mount produces a layered jar; only the layers are copied into a JRE runtime stage; a code change changes only the application layer</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker><marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect x="0" y="0" width="1200" height="760" fill="#ffffff"/>
+<text x="30" y="44" font-size="24" font-weight="bold" fill="#0f172a" text-anchor="start">Lab 03-01 · Multi-stage build for the Java orders-api</text>
+<text x="30" y="70" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Build with the workshop, ship only the furniture</text>
+<rect x="20" y="95" width="520" height="450" rx="14" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="40" y="125" font-size="17" font-weight="bold" fill="#b45309" text-anchor="start">Stage 1 · build  (thrown away)</text>
+<text x="40" y="148" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">FROM maven:3.9-eclipse-temurin-21 AS build</text>
+<rect x="40" y="168" width="480" height="54" rx="8" fill="#fff" stroke="#b45309" stroke-width="1.5"/>
+<text x="56" y="191" font-size="13.5" font-weight="bold" fill="#0f172a" text-anchor="start">JDK + javac + Maven</text>
+<text x="56" y="211" font-size="12.5" font-weight="normal" fill="#64748b" text-anchor="start">~500 MB of tools</text>
+<rect x="40" y="234" width="480" height="54" rx="8" fill="#fff" stroke="#b45309" stroke-width="1.5"/>
+<text x="56" y="257" font-size="13.5" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">pom.xml → dependency:go-offline</text>
+<text x="56" y="277" font-size="12.5" font-weight="normal" fill="#64748b" text-anchor="start">cached until pom.xml changes</text>
+<rect x="40" y="300" width="480" height="54" rx="8" fill="#fff" stroke="#b45309" stroke-width="1.5"/>
+<text x="56" y="323" font-size="13.5" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">src/ → mvn package</text>
+<text x="56" y="343" font-size="12.5" font-weight="normal" fill="#64748b" text-anchor="start">your code, compiled</text>
+<rect x="40" y="366" width="480" height="54" rx="8" fill="#fff" stroke="#b45309" stroke-width="1.5"/>
+<text x="56" y="389" font-size="13.5" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">orders-api.jar → extract --layers</text>
+<text x="56" y="409" font-size="12.5" font-weight="normal" fill="#64748b" text-anchor="start">4 folders, see right</text>
+<rect x="40" y="438" width="480" height="90" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="6 4"/>
+<text x="56" y="462" font-size="14" font-weight="bold" fill="#0f766e" text-anchor="start" font-family="Consolas, Menlo, monospace">cache mount  /root/.m2</text>
+<text x="56" y="486" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">Downloaded libraries survive between builds,</text>
+<text x="56" y="505" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">but never become part of any layer.</text>
+<rect x="660" y="95" width="520" height="450" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="680" y="125" font-size="17" font-weight="bold" fill="#15803d" text-anchor="start">Stage 2 · runtime  (the image you ship)</text>
+<text x="680" y="148" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">FROM eclipse-temurin:21-jre-alpine</text>
+<rect x="680" y="168" width="480" height="58" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.6"/>
+<text x="696" y="192" font-size="13.5" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">application/</text>
+<text x="696" y="213" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">your code · ~50 kB · changes every release</text>
+<rect x="680" y="238" width="480" height="58" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="696" y="262" font-size="13.5" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">snapshot-dependencies/</text>
+<text x="696" y="283" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">usually empty</text>
+<rect x="680" y="308" width="480" height="58" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="696" y="332" font-size="13.5" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">spring-boot-loader/</text>
+<text x="696" y="353" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">launcher · rarely changes</text>
+<rect x="680" y="378" width="480" height="58" rx="8" fill="#e0ebff" stroke="#1d63ed" stroke-width="1.6"/>
+<text x="696" y="402" font-size="13.5" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">dependencies/</text>
+<text x="696" y="423" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">Spring + libraries · ~20 MB · rarely changes</text>
+<rect x="680" y="448" width="480" height="58" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="696" y="472" font-size="13.5" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">JRE + Alpine</text>
+<text x="696" y="493" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">base image · shared by every Java service</text>
+<line x1="520" y1="400" x2="678" y2="197" stroke="#334155" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+<line x1="520" y1="400" x2="678" y2="267" stroke="#334155" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+<line x1="520" y1="400" x2="678" y2="337" stroke="#334155" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+<line x1="520" y1="400" x2="678" y2="407" stroke="#334155" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+<text x="600" y="165" font-size="12" font-weight="bold" fill="#334155" text-anchor="middle" font-family="Consolas, Menlo, monospace">COPY</text>
+<text x="600" y="182" font-size="11.5" font-weight="bold" fill="#334155" text-anchor="middle" font-family="Consolas, Menlo, monospace">--from=build</text>
+<rect x="20" y="565" width="1160" height="175" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="40" y="595" font-size="17" font-weight="bold" fill="#0f172a" text-anchor="start">What a release costs</text>
+<text x="40" y="634" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="start">naive (one stage)</text>
+<rect x="230" y="615" width="480.0" height="26" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="720.0" y="633" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">~800 MB · JDK, Maven, source, .m2 inside</text>
+<text x="40" y="672" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="start">two stages</text>
+<rect x="230" y="653" width="132.0" height="26" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="372.0" y="671" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">~220 MB · one 25 MB fat jar per release</text>
+<text x="40" y="710" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="start">layered + cache</text>
+<rect x="230" y="691" width="132.0" height="26" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="372.0" y="709" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">~220 MB · a release pushes only application/ (kB)</text>
+</svg>

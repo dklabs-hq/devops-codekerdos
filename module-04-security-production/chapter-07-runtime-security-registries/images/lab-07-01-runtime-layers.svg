@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Lab 07-01: layers of runtime protection around a container process: non-root user, cap_drop ALL, no-new-privileges, default seccomp, read-only root filesystem and resource limits; and two doors that bypass every layer: --privileged and the Docker socket">
+<title>Lab 07-01: layers of runtime protection around a container process: non-root user, cap_drop ALL, no-new-privileges, default seccomp, read-only root filesystem and resource limits; and two doors that bypass every layer: --privileged and the Docker socket</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker><marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect x="0" y="0" width="1200" height="700" fill="#ffffff"/>
+<text x="30" y="44" font-size="24" font-weight="bold" fill="#0f172a" text-anchor="start">Lab 07-01 · Layers of runtime protection</text>
+<text x="30" y="70" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Each layer limits what a compromised process can do — two doors open them all</text>
+<rect x="30" y="100" width="760" height="570" rx="14" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+<text x="48" y="126" font-size="14.5" font-weight="bold" fill="#0f766e" text-anchor="start">Resource limits</text>
+<text x="48" y="146" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start">--memory · --cpus · --pids-limit — a runaway can't starve the host</text>
+<rect x="62" y="162" width="696" height="490" rx="14" fill="#e0ebff" stroke="#1d63ed" stroke-width="2"/>
+<text x="80" y="188" font-size="14.5" font-weight="bold" fill="#1d63ed" text-anchor="start">Read-only root filesystem</text>
+<text x="80" y="208" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start">--read-only + tmpfs /tmp — nothing to plant, nothing to modify</text>
+<rect x="94" y="224" width="632" height="410" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+<text x="112" y="250" font-size="14.5" font-weight="bold" fill="#7c3aed" text-anchor="start">Default seccomp profile</text>
+<text x="112" y="270" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start">~44 risky syscalls blocked (unshare, mount, keyctl …)</text>
+<rect x="126" y="286" width="568" height="330" rx="14" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="144" y="312" font-size="14.5" font-weight="bold" fill="#b45309" text-anchor="start">no-new-privileges</text>
+<text x="144" y="332" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start">setuid binaries (su, sudo) can't raise privileges</text>
+<rect x="158" y="348" width="504" height="250" rx="14" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+<text x="176" y="374" font-size="14.5" font-weight="bold" fill="#ea580c" text-anchor="start">cap_drop: ALL  (+ only what is proven)</text>
+<text x="176" y="394" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start">14 default capabilities → 0  (CHOWN, NET_RAW, SETUID …)</text>
+<rect x="190" y="410" width="440" height="170" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="208" y="436" font-size="14.5" font-weight="bold" fill="#15803d" text-anchor="start">Non-root user</text>
+<text x="208" y="456" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start">USER 10001 — files and ports of root out of reach</text>
+<rect x="222" y="472" width="376" height="110" rx="12" fill="#fff" stroke="#0f172a" stroke-width="2.5"/>
+<text x="410" y="518" font-size="16" font-weight="bold" fill="#0f172a" text-anchor="middle">container process</text>
+<text x="410" y="544" font-size="12.5" font-weight="normal" fill="#64748b" text-anchor="middle">catalog-api · orders-api · notifier</text>
+<rect x="820" y="100" width="350" height="290" rx="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+<text x="995" y="130" font-size="15" font-weight="bold" fill="#dc2626" text-anchor="middle">Two doors that bypass every layer</text>
+<rect x="840" y="148" width="310" height="100" rx="10" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+<text x="995" y="174" font-size="15" font-weight="bold" fill="#dc2626" text-anchor="middle" font-family="Consolas, Menlo, monospace">--privileged</text>
+<text x="856" y="198" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">all capabilities · no seccomp</text>
+<text x="856" y="216" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">all host devices (/dev/vda …)</text>
+<text x="856" y="234" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">≈ root on the host</text>
+<rect x="840" y="266" width="310" height="108" rx="10" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+<text x="995" y="292" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="middle" font-family="Consolas, Menlo, monospace">-v /var/run/docker.sock</text>
+<text x="856" y="316" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">controls the daemon itself</text>
+<text x="856" y="334" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">can start a --privileged container</text>
+<text x="856" y="352" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">≈ root on the host</text>
+<rect x="820" y="410" width="350" height="260" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="840" y="440" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="start">How the lab checks it</text>
+<text x="840" y="470" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">capdecode.py    CapEff hex → names</text>
+<text x="840" y="492" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">audit-containers.sh   HIGH/MED/LOW</text>
+<text x="840" y="514" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">compose.secure.yaml   x-hardened</text>
+<text x="840" y="536" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">docker-bench   container_runtime</text>
+<text x="840" y="558" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start"></text>
+<text x="840" y="580" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">Analogy: a hotel room key opens</text>
+<text x="840" y="602" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">one room, one floor, one lift —</text>
+<text x="840" y="624" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">never the master key ring.</text>
+</svg>

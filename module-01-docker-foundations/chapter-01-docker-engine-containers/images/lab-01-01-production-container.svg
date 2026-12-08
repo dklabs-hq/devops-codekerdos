@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 730" width="1200" height="730" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Anatomy of the production container ob-promo-web: each docker run flag mapped to a line of ticket DKR-104">
+<title>Anatomy of the production container ob-promo-web: each docker run flag mapped to a line of ticket DKR-104</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker><marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect x="0" y="0" width="1200" height="730" fill="#ffffff"/>
+<text x="30" y="44" font-size="24" font-weight="bold" fill="#0f172a" text-anchor="start">Anatomy of a production container</text>
+<text x="30" y="70" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Every flag of the Step 10 docker run answers one line of ticket DKR-104</text>
+<rect x="425" y="215" width="350" height="330" rx="18" fill="#ffedd5" stroke="#ea580c" stroke-width="3"/>
+<text x="600.0" y="249" font-size="20" font-weight="bold" fill="#ea580c" text-anchor="middle" font-family="Consolas, Menlo, monospace">ob-promo-web</text>
+<text x="600.0" y="271" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle" font-family="Consolas, Menlo, monospace">nginx:1.28-alpine</text>
+<rect x="445" y="287" width="310" height="80" rx="8" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="600.0" y="313" font-size="13" font-weight="bold" fill="#334155" text-anchor="middle">root filesystem: READ-ONLY</text>
+<text x="600.0" y="335" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle">defacing the page or dropping in a</text>
+<text x="600.0" y="353" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle">config fails: Read-only file system</text>
+<rect x="445" y="380" width="98" height="44" rx="8" fill="#fff" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="494" y="399" font-size="11" font-weight="bold" fill="#0f766e" text-anchor="middle">tmpfs</text>
+<text x="494" y="415" font-size="10.5" font-weight="normal" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">/var/cache/nginx</text>
+<rect x="551" y="380" width="98" height="44" rx="8" fill="#fff" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="600" y="399" font-size="11" font-weight="bold" fill="#0f766e" text-anchor="middle">tmpfs</text>
+<text x="600" y="415" font-size="10.5" font-weight="normal" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">/run</text>
+<rect x="657" y="380" width="98" height="44" rx="8" fill="#fff" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="706" y="399" font-size="11" font-weight="bold" fill="#0f766e" text-anchor="middle">tmpfs</text>
+<text x="706" y="415" font-size="10.5" font-weight="normal" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">/tmp</text>
+<rect x="445" y="437" width="310" height="44" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="600.0" y="457" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">/usr/share/nginx/html  (bind mount, :ro)</text>
+<text x="600.0" y="473" font-size="11" font-weight="normal" fill="#64748b" text-anchor="middle" font-family="Consolas, Menlo, monospace">← ~/labs/lab-01-01/promo on the host</text>
+<rect x="445" y="493" width="310" height="36" rx="8" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+<text x="600.0" y="516" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="middle">nginx master process — PID 1</text>
+<rect x="30" y="95" width="330" height="138" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="46" y="121" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="start">Restart policy</text>
+<text x="46" y="143" font-size="12" font-weight="normal" fill="#1d63ed" text-anchor="start" font-family="Consolas, Menlo, monospace">--restart unless-stopped</text>
+<text x="46" y="167" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">Back after a crash and a reboot;</text>
+<text x="46" y="186" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">stays down if you stop it</text>
+<rect x="46" y="199" width="298" height="24" rx="12" fill="#dcfce7"/>
+<text x="60" y="216" font-size="12" font-weight="bold" fill="#15803d" text-anchor="start">✔ Restarts itself</text>
+<line x1="360" y1="164" x2="425" y2="235" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="30" y="255" width="330" height="138" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="46" y="281" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="start">Resource limits</text>
+<text x="46" y="303" font-size="12" font-weight="normal" fill="#1d63ed" text-anchor="start" font-family="Consolas, Menlo, monospace">--memory 128m --cpus 0.5</text>
+<text x="46" y="327" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">--pids-limit 100 · OOM kills only</text>
+<text x="46" y="346" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">this container, not the host</text>
+<rect x="46" y="359" width="298" height="24" rx="12" fill="#dcfce7"/>
+<text x="60" y="376" font-size="12" font-weight="bold" fill="#15803d" text-anchor="start">✔ Cannot eat the server</text>
+<line x1="360" y1="324" x2="425" y2="324" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="30" y="415" width="330" height="138" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="46" y="441" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="start">Read-only + tmpfs</text>
+<text x="46" y="463" font-size="12" font-weight="normal" fill="#1d63ed" text-anchor="start" font-family="Consolas, Menlo, monospace">--read-only --tmpfs …</text>
+<text x="46" y="487" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">Only three in-memory folders are</text>
+<text x="46" y="506" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">writable, and they vanish on restart</text>
+<rect x="46" y="519" width="298" height="24" rx="12" fill="#dcfce7"/>
+<text x="60" y="536" font-size="12" font-weight="bold" fill="#15803d" text-anchor="start">✔ Nobody can change its files</text>
+<line x1="360" y1="484" x2="425" y2="484" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="30" y="575" width="330" height="138" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="46" y="601" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="start">Content outside</text>
+<text x="46" y="623" font-size="12" font-weight="normal" fill="#1d63ed" text-anchor="start" font-family="Consolas, Menlo, monospace">-v …/promo:…/html:ro</text>
+<text x="46" y="647" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">Page lives on the host, mounted</text>
+<text x="46" y="666" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">read-only (Step 7 lesson)</text>
+<rect x="46" y="679" width="298" height="24" rx="12" fill="#dcfce7"/>
+<text x="60" y="696" font-size="12" font-weight="bold" fill="#15803d" text-anchor="start">✔ Survives the container</text>
+<line x1="360" y1="644" x2="425" y2="525" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="840" y="95" width="330" height="138" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="856" y="121" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="start">Health check</text>
+<text x="856" y="143" font-size="12" font-weight="normal" fill="#1d63ed" text-anchor="start" font-family="Consolas, Menlo, monospace">--health-cmd "wget … 127.0.0.1"</text>
+<text x="856" y="167" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">Every 10 s · 3 failures = unhealthy</text>
+<text x="856" y="186" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">Docker reports it, never restarts it</text>
+<rect x="856" y="199" width="298" height="24" rx="12" fill="#dcfce7"/>
+<text x="870" y="216" font-size="12" font-weight="bold" fill="#15803d" text-anchor="start">✔ Tells us when unhealthy</text>
+<line x1="840" y1="164" x2="775" y2="235" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="840" y="255" width="330" height="138" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="856" y="281" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="start">Log rotation</text>
+<text x="856" y="303" font-size="12" font-weight="normal" fill="#1d63ed" text-anchor="start" font-family="Consolas, Menlo, monospace">--log-opt max-size=10m</text>
+<text x="856" y="327" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">max-file=3 → never more than</text>
+<text x="856" y="346" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">30 MB of logs on disk</text>
+<rect x="856" y="359" width="298" height="24" rx="12" fill="#dcfce7"/>
+<text x="870" y="376" font-size="12" font-weight="bold" fill="#15803d" text-anchor="start">✔ Logs never fill the disk</text>
+<line x1="840" y1="324" x2="775" y2="324" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="840" y="415" width="330" height="138" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="856" y="441" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="start">Published port</text>
+<text x="856" y="463" font-size="12" font-weight="normal" fill="#1d63ed" text-anchor="start" font-family="Consolas, Menlo, monospace">-p 8080:80</text>
+<text x="856" y="487" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">Host port 8080 → container port 80</text>
+<text x="856" y="506" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">(browser on Windows → WSL2)</text>
+<rect x="856" y="519" width="298" height="24" rx="12" fill="#dcfce7"/>
+<text x="870" y="536" font-size="12" font-weight="bold" fill="#15803d" text-anchor="start">✔ Customers can reach it</text>
+<line x1="840" y1="484" x2="775" y2="484" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="840" y="575" width="330" height="138" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="856" y="601" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="start">Labels</text>
+<text x="856" y="623" font-size="12" font-weight="normal" fill="#1d63ed" text-anchor="start" font-family="Consolas, Menlo, monospace">--label app env owner</text>
+<text x="856" y="647" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">Find, report and clean up by</text>
+<text x="856" y="666" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">label: owner=platform</text>
+<rect x="856" y="679" width="298" height="24" rx="12" fill="#dcfce7"/>
+<text x="870" y="696" font-size="12" font-weight="bold" fill="#15803d" text-anchor="start">✔ Every resource has an owner</text>
+<line x1="840" y1="644" x2="775" y2="525" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="600.0" y="600" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">Every Orbit Bazaar container from</text>
+<text x="600.0" y="620" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">now on looks like this</text>
+</svg>

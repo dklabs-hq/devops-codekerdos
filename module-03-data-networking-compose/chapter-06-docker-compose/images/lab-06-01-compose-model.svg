@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" width="1200" height="740" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Lab 06-01: compose.yaml declares six services, two networks, a volume and two secrets; docker compose up creates them with the project prefix and starts them in health-checked order">
+<title>Lab 06-01: compose.yaml declares six services, two networks, a volume and two secrets; docker compose up creates them with the project prefix and starts them in health-checked order</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker><marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect x="0" y="0" width="1200" height="740" fill="#ffffff"/>
+<text x="30" y="44" font-size="24" font-weight="bold" fill="#0f172a" text-anchor="start">Lab 06-01 · One file → the whole stack</text>
+<text x="30" y="70" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">docker compose up -d reads compose.yaml and creates everything, in the right order</text>
+<rect x="20" y="92" width="360" height="630" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="40" y="122" font-size="17" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">compose.yaml</text>
+<rect x="40" y="140" width="320" height="54" rx="8" fill="#fff" stroke="#334155" stroke-width="1.6"/>
+<text x="56" y="164" font-size="13.5" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">name: orbit-bazaar</text>
+<text x="56" y="186" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">project prefix</text>
+<rect x="40" y="208" width="320" height="74" rx="8" fill="#fff" stroke="#1d63ed" stroke-width="1.6"/>
+<text x="56" y="232" font-size="13.5" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">services:  ×6</text>
+<text x="56" y="254" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">image / build · env · networks</text>
+<text x="56" y="274" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">health · depends_on · limits</text>
+<rect x="40" y="296" width="320" height="54" rx="8" fill="#fff" stroke="#15803d" stroke-width="1.6"/>
+<text x="56" y="320" font-size="13.5" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">networks:</text>
+<text x="56" y="342" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">app · data (internal: true)</text>
+<rect x="40" y="364" width="320" height="54" rx="8" fill="#fff" stroke="#b45309" stroke-width="1.6"/>
+<text x="56" y="388" font-size="13.5" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">volumes:</text>
+<text x="56" y="410" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">postgres-data</text>
+<rect x="40" y="432" width="320" height="54" rx="8" fill="#fff" stroke="#dc2626" stroke-width="1.6"/>
+<text x="56" y="456" font-size="13.5" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">secrets:</text>
+<text x="56" y="478" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">db_password · db_url (files)</text>
+<text x="40" y="560" font-size="13" font-weight="bold" fill="#1d63ed" text-anchor="start" font-family="Consolas, Menlo, monospace">$ docker compose config</text>
+<text x="40" y="582" font-size="12.5" font-weight="normal" fill="#64748b" text-anchor="start">  validate + show the final file</text>
+<text x="40" y="616" font-size="13" font-weight="bold" fill="#1d63ed" text-anchor="start" font-family="Consolas, Menlo, monospace">$ docker compose up -d</text>
+<text x="40" y="638" font-size="12.5" font-weight="normal" fill="#64748b" text-anchor="start">  create + start in order</text>
+<text x="40" y="672" font-size="13" font-weight="bold" fill="#1d63ed" text-anchor="start" font-family="Consolas, Menlo, monospace">$ docker compose down</text>
+<text x="40" y="694" font-size="12.5" font-weight="normal" fill="#64748b" text-anchor="start">  remove containers + networks, KEEP volumes</text>
+<line x1="382" y1="400" x2="418" y2="400" stroke="#1d63ed" stroke-width="3" marker-end="url(#arrb)"/>
+<rect x="420" y="92" width="760" height="630" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="440" y="122" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="start">Start order — each wave waits for the previous one to be HEALTHY</text>
+<circle cx="462" cy="195" r="16" fill="#15803d"/>
+<text x="462" y="200" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle">1</text>
+<rect x="500" y="165" width="200" height="60" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/>
+<text x="600" y="192" font-size="13.5" font-weight="bold" fill="#15803d" text-anchor="middle" font-family="Consolas, Menlo, monospace">postgres</text>
+<text x="600" y="212" font-size="10.5" font-weight="normal" fill="#64748b" text-anchor="middle" font-family="Consolas, Menlo, monospace">orbit-bazaar-postgres-1</text>
+<rect x="720" y="165" width="200" height="60" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/>
+<text x="820" y="192" font-size="13.5" font-weight="bold" fill="#15803d" text-anchor="middle" font-family="Consolas, Menlo, monospace">redis</text>
+<text x="820" y="212" font-size="10.5" font-weight="normal" fill="#64748b" text-anchor="middle" font-family="Consolas, Menlo, monospace">orbit-bazaar-redis-1</text>
+<text x="500" y="250" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">pg_isready · redis-cli ping</text>
+<line x1="600" y1="260" x2="600" y2="290" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<text x="612" y="280" font-size="12" font-weight="bold" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">condition: service_healthy</text>
+<circle cx="462" cy="355" r="16" fill="#7c3aed"/>
+<text x="462" y="360" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle">2</text>
+<rect x="500" y="325" width="200" height="60" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="600" y="352" font-size="13.5" font-weight="bold" fill="#7c3aed" text-anchor="middle" font-family="Consolas, Menlo, monospace">catalog-api</text>
+<text x="600" y="372" font-size="10.5" font-weight="normal" fill="#64748b" text-anchor="middle" font-family="Consolas, Menlo, monospace">orbit-bazaar-catalog-api-1</text>
+<rect x="720" y="325" width="200" height="60" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="820" y="352" font-size="13.5" font-weight="bold" fill="#7c3aed" text-anchor="middle" font-family="Consolas, Menlo, monospace">orders-api</text>
+<text x="820" y="372" font-size="10.5" font-weight="normal" fill="#64748b" text-anchor="middle" font-family="Consolas, Menlo, monospace">orbit-bazaar-orders-api-1</text>
+<rect x="940" y="325" width="200" height="60" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1040" y="352" font-size="13.5" font-weight="bold" fill="#7c3aed" text-anchor="middle" font-family="Consolas, Menlo, monospace">notifier-worker</text>
+<text x="1040" y="372" font-size="10.5" font-weight="normal" fill="#64748b" text-anchor="middle" font-family="Consolas, Menlo, monospace">orbit-bazaar-notifier-worker-1</text>
+<text x="500" y="410" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">image HEALTHCHECKs</text>
+<line x1="600" y1="420" x2="600" y2="450" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<text x="612" y="440" font-size="12" font-weight="bold" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">condition: service_healthy</text>
+<circle cx="462" cy="515" r="16" fill="#1d63ed"/>
+<text x="462" y="520" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle">3</text>
+<rect x="500" y="485" width="200" height="60" rx="10" fill="#e0ebff" stroke="#1d63ed" stroke-width="1.8"/>
+<text x="600" y="512" font-size="13.5" font-weight="bold" fill="#1d63ed" text-anchor="middle" font-family="Consolas, Menlo, monospace">storefront</text>
+<text x="600" y="532" font-size="10.5" font-weight="normal" fill="#64748b" text-anchor="middle" font-family="Consolas, Menlo, monospace">orbit-bazaar-storefront-1</text>
+<text x="500" y="570" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">127.0.0.1:8080 → 80</text>
+<rect x="440" y="630" width="720" height="76" rx="10" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+<text x="458" y="656" font-size="13" font-weight="bold" fill="#dc2626" text-anchor="start" font-family="Consolas, Menlo, monospace">depends_on: [postgres]  →  waits only for "container started"</text>
+<text x="458" y="682" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start">catalog-api connects too early, exits, and is restarted until Postgres is ready (Part C)</text>
+</svg>
