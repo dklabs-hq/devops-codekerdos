@@ -37,6 +37,35 @@ Lab 02-02. Security also wants a BOM of the five base images the company uses mo
 
 ## 🧰 Before You Start
 
+**No earlier lab or assignment is needed.** The **Start here** block creates what this assignment starts from: the local registry `ob-registry` on `localhost:5000`. It only writes inside `~/labs/assignment-02` and is safe to run again.
+
+<details>
+<summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (always run it first)</summary>
+
+```bash
+mkdir -p ~/labs/assignment-02
+cat > ~/labs/assignment-02/start-lab.sh <<'START_SH'
+#!/usr/bin/env bash
+# Assignment 02 — Start here. Creates everything this assignment starts from. Safe to run again.
+set -euo pipefail
+WORK="${WORK:-$HOME/labs/assignment-02}"; APP="$WORK/orbit-bazaar"
+mkdir -p "$WORK" && cd "$WORK"
+ok() { printf '  ✔ %s\n' "$*"; }
+# Local registry from Lab 02-01 (started here if it is not running)
+if ! curl -s http://localhost:5000/v2/ >/dev/null 2>&1; then
+  docker start ob-registry >/dev/null 2>&1 || docker run -d --name ob-registry --restart unless-stopped -p 127.0.0.1:5000:5000 \
+    -v ob-registry-data:/var/lib/registry --label app=orbit-bazaar registry:3 >/dev/null
+  sleep 2
+fi
+curl -s http://localhost:5000/v2/ >/dev/null && ok "registry on localhost:5000"
+echo "READY — the starting point for Assignment 02 is in $WORK"
+START_SH
+chmod +x ~/labs/assignment-02/start-lab.sh && ~/labs/assignment-02/start-lab.sh
+```
+
+</details>
+
+
 ```bash
 export WORK=~/labs/assignment-02
 export SRC="$WORK/seller-payouts"

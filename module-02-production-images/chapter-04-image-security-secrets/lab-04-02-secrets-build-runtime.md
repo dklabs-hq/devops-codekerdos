@@ -62,15 +62,200 @@ password ever appears in an image, an environment variable or `docker inspect`.
 
 ## 🧰 Prerequisites
 
-- Lab 04-01 completed (`TRIVY_VERSION` known, `trivy-cache` volume present)
-- `orbitbazaar/catalog-api:1.0.0` from Lab 02-02
+- Docker Engine from [Lab 01-01](../../module-01-docker-foundations/chapter-01-docker-engine-containers/lab-01-01-docker-engine-first-containers.md), working without `sudo`
+- **No earlier lab is needed.** The **Start here** block creates this lab's starting point: the catalog API source, the image `orbitbazaar/catalog-api:1.0.0`, and `tool-versions.txt` with the pinned Trivy and Syft versions. Run it even if you did the previous lab — it only writes inside `~/labs/lab-04-02`.
+
+<details>
+<summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (always run it, even if you did the previous lab)</summary>
 
 ```bash
-docker image ls orbitbazaar/catalog-api --format '{{.Tag}}' | sort
-cat ~/labs/lab-04-01/tool-versions.txt
+mkdir -p ~/labs/lab-04-02
+cat > ~/labs/lab-04-02/start-lab.sh <<'START_SH'
+#!/usr/bin/env bash
+# Lab 04-02 — Start here. Creates everything this lab starts from. Safe to run again.
+set -euo pipefail
+WORK="${WORK:-$HOME/labs/lab-04-02}"; APP="$WORK/orbit-bazaar"
+mkdir -p "$WORK" && cd "$WORK"
+ok() { printf '  ✔ %s\n' "$*"; }
+mkdir -p "$APP/catalog-api" "$APP/catalog-api/app"
+cat > "$APP/catalog-api/.dockerignore" <<'OB_EOF'
+# Never send these to the builder
+data/
+tests/
+**/__pycache__/
+**/*.pyc
+.venv/
+.git/
+*.log
+Dockerfile*
+.dockerignore
+OB_EOF
+cat > "$APP/catalog-api/Dockerfile" <<'OB_EOF'
+FROM python:3.13-slim
+
+ARG APP_VERSION=dev
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    APP_VERSION=${APP_VERSION}
+
+LABEL org.opencontainers.image.title="orbit-bazaar catalog-api" \
+      org.opencontainers.image.vendor="Orbit Bazaar" \
+      org.opencontainers.image.version="${APP_VERSION}"
+
+WORKDIR /app
+
+# 1. Dependencies first: this layer is rebuilt only when requirements.txt changes
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+# 2. Application code last: changes often, rebuilds in seconds
+COPY app/ ./app/
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
+  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+OB_EOF
+cat > "$APP/catalog-api/app/main.py" <<'OB_EOF'
+"""Orbit Bazaar catalog-api — products and prices.
+
+Without DATABASE_URL it serves a built-in product list ("memory").
+With DATABASE_URL (or DATABASE_URL_FILE) it reads products from PostgreSQL ("postgres").
+"""
+import os
+import socket
+
+from contextlib import asynccontextmanager
+
+import psycopg
+from fastapi import FastAPI, HTTPException, Response
+
+APP_VERSION = os.getenv("APP_VERSION", "dev")
+
+SEED = [
+    ("OB-FILTER-COFFEE", "Filter Coffee Kit", 449, "Kaveri Roasters"),
+    ("OB-ILKAL-SAREE", "Handloom Cotton Saree", 1299, "Ilkal Weavers Co-op"),
+    ("OB-MILLET-BOX", "Millet Snack Box", 299, "Namma Millets"),
+    ("OB-CHANNAPATNA", "Channapatna Wooden Toy Set", 649, "Channapatna Crafts"),
+]
+
+
+def database_url():
+    url = os.getenv("DATABASE_URL")
+    path = os.getenv("DATABASE_URL_FILE")
+    if not url and path:
+        with open(path, encoding="utf-8") as f:
+            url = f.read().strip()
+    return url
+
+
+def rows_to_products(rows):
+    return [{"id": r[0], "sku": r[1], "name": r[2], "price": r[3], "seller": r[4]} for r in rows]
+
+
+def init_db(url):
+    with psycopg.connect(url, connect_timeout=5) as conn:
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS products ("
+            " id SERIAL PRIMARY KEY, sku TEXT UNIQUE NOT NULL, name TEXT NOT NULL,"
+            " price INTEGER NOT NULL, seller TEXT NOT NULL)"
+        )
+        if conn.execute("SELECT count(*) FROM products").fetchone()[0] == 0:
+            conn.cursor().executemany(
+                "INSERT INTO products (sku, name, price, seller) VALUES (%s, %s, %s, %s)", SEED
+            )
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    url = database_url()
+    if url:
+        init_db(url)
+        print("catalog-api: using PostgreSQL", flush=True)
+    else:
+        print("catalog-api: no DATABASE_URL, serving the built-in product list", flush=True)
+    yield
+
+
+app = FastAPI(title="Orbit Bazaar catalog-api", version=APP_VERSION, lifespan=lifespan)
+
+
+def load_products():
+    url = database_url()
+    if not url:
+        return "memory", rows_to_products([(i + 1, *p) for i, p in enumerate(SEED)])
+    with psycopg.connect(url, connect_timeout=3) as conn:
+        rows = conn.execute("SELECT id, sku, name, price, seller FROM products ORDER BY id").fetchall()
+    return "postgres", rows_to_products(rows)
+
+
+@app.get("/health")
+def health(response: Response):
+    url = database_url()
+    if not url:
+        return {"status": "ok", "database": "not configured"}
+    try:
+        with psycopg.connect(url, connect_timeout=2) as conn:
+            conn.execute("SELECT 1")
+        return {"status": "ok", "database": "connected"}
+    except Exception as exc:  # noqa: BLE001 — report any database error as unhealthy
+        response.status_code = 503
+        return {"status": "error", "database": str(exc).splitlines()[0]}
+
+
+@app.get("/products")
+def products():
+    source, items = load_products()
+    return {"source": source, "count": len(items), "products": items}
+
+
+@app.get("/products/{product_id}")
+def product(product_id: int):
+    _, items = load_products()
+    for item in items:
+        if item["id"] == product_id:
+            return item
+    raise HTTPException(status_code=404, detail="product not found")
+
+
+@app.get("/version")
+def version():
+    return {"service": "catalog-api", "version": APP_VERSION, "host": socket.gethostname()}
+OB_EOF
+cat > "$APP/catalog-api/requirements.txt" <<'OB_EOF'
+fastapi==0.115.6
+uvicorn==0.34.0
+psycopg[binary]==3.2.3
+OB_EOF
+ok "source files in orbit-bazaar"
+image() {  # image <name:tag> <context> [build args…] — build only if it is missing
+  local name=$1 ctx=$2; shift 2
+  if ! docker image inspect "$name" >/dev/null 2>&1; then
+    echo "  … building $name (the first build can take a few minutes)"
+    docker build -q "$@" -t "$name" "$ctx" >/dev/null
+  fi
+  ok "image $name"
+}
+image orbitbazaar/catalog-api:1.0.0 "$APP/catalog-api" --build-arg APP_VERSION=1.0.0
+if [ ! -s "$WORK/tool-versions.txt" ]; then
+  latest() { curl -s "https://api.github.com/repos/$1/releases/latest" | python3 -c 'import sys, json; print(json.load(sys.stdin)["tag_name"].lstrip("v"))'; }
+  echo "Trivy $(latest aquasecurity/trivy) · Syft $(latest anchore/syft)" > "$WORK/tool-versions.txt"
+fi
+ok "tool versions: $(cat "$WORK/tool-versions.txt")"
+echo "READY — the starting point for Lab 04-02 is in $WORK"
+START_SH
+chmod +x ~/labs/lab-04-02/start-lab.sh && ~/labs/lab-04-02/start-lab.sh
 ```
 
-✅ **Checkpoint:** tag `1.0.0` is listed, and the Trivy version is shown.
+</details>
+
+✅ **Checkpoint:** the block ends with `READY — the starting point for Lab 04-02 is in …`. Run it again at any time to get back to a clean start.
+
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -92,12 +277,14 @@ Part D  docker build --secret id=pip_index_token,src=secrets/pip_index_token
 
 ## 🚀 Lab Steps
 
-### Step 0 — Variables and a Safe Place for Secrets
+> ⭐ **Core** — everyone finishes these in class (about 60 minutes of hands-on) · 🚀 **Stretch** — for fast finishers, or as homework. `verify.sh` passes on the **core** checks alone; stretch checks are shown separately.
+
+### ⭐ Step 0 — Variables and a Safe Place for Secrets
 
 ```bash
 export WORK=~/labs/lab-04-02
-export CAT=~/labs/orbit-bazaar/catalog-api
-export TRIVY_VERSION=$(grep -oE 'Trivy [0-9.]+' ~/labs/lab-04-01/tool-versions.txt | cut -d' ' -f2)
+export CAT=~/labs/lab-04-02/orbit-bazaar/catalog-api
+export TRIVY_VERSION=$(grep -oE 'Trivy [0-9.]+' $WORK/tool-versions.txt | cut -d' ' -f2)
 export TRIVY="docker run --rm -v trivy-cache:/root/.cache/ -v $WORK:/work -w /work aquasec/trivy:$TRIVY_VERSION"
 mkdir -p "$WORK/secrets" && chmod 700 "$WORK/secrets" && cd "$WORK"
 printf '%s\n' 'secrets/' '*.tar' > "$WORK/.gitignore"
@@ -116,7 +303,7 @@ keeps it out of Git — the first rule of secrets is that they never enter versi
 > 🎫 **Ticket DKR-405 · from the security team:** "A researcher found a database password in one of
 > our images. Show us every way a secret can end up in an image, so we can check all of them."
 
-### Step 1 — Build the Leaky Image
+### ⭐ Step 1 — Build the Leaky Image
 
 ```bash
 mkdir -p "$WORK/leaky" && cd "$WORK/leaky"
@@ -135,7 +322,7 @@ docker build --build-arg PIP_TOKEN=ghp_FAKE1234567890abcdef -t ob/leaky:1 . 2>&1
 docker run --rm ob/leaky:1 ls -la /app
 ```
 
-### Step 2 — Find the Secrets Four Ways
+### ⭐ Step 2 — Find the Secrets Four Ways
 
 ```bash
 echo "--- 1. image history";  docker image history ob/leaky:1 --no-trunc --format '{{.CreatedBy}}' | grep -E 'PIP_TOKEN|DB_PASSWORD' | cut -c1-110
@@ -180,7 +367,7 @@ Write `~/labs/lab-04-02/leak-report.md` with one section per leak path: **histor
 > 🎫 **Ticket DKR-406 · from the platform team:** "Fine — no secrets in images. We'll pass the
 > database URL with `-e` instead. That's safe, right?"
 
-### Step 3 — Pass a Password With `-e` and See Who Can Read It
+### ⭐ Step 3 — Pass a Password With `-e` and See Who Can Read It
 
 ```bash
 docker run -d --name ob-catalog-env -e DATABASE_URL='postgresql://catalog:Pl41nT3xt@db:5432/catalog' \
@@ -207,7 +394,7 @@ value comes from; `inspect` still shows it.
 > appears in any image, environment variable or `docker inspect` output — and show me we can rotate the
 > password without rebuilding anything."
 
-### Step 4 — Create the Secret Files
+### ⭐ Step 4 — Create the Secret Files
 
 ```bash
 cd "$WORK"
@@ -220,7 +407,7 @@ ls -l secrets/
 **🔍 What the commands do:** `openssl rand -hex 16` makes a random 32-character password (hex is safe
 inside URLs). `db_url` holds the full connection string the app needs. `600` = only you can read them.
 
-### Step 5 — PostgreSQL Reads Its Password From a File
+### ⭐ Step 5 — PostgreSQL Reads Its Password From a File
 
 ```bash
 docker network create ob-secrets-net
@@ -234,7 +421,7 @@ docker run -d --name ob-postgres --network ob-secrets-net \
 sleep 8; docker logs ob-postgres 2>&1 | tail -3
 ```
 
-### Step 6 — The API Reads Its Connection String From a File
+### ⭐ Step 6 — The API Reads Its Connection String From a File
 
 ```bash
 docker run -d --name ob-catalog-db --network ob-secrets-net -p 8010:8000 \
@@ -271,7 +458,7 @@ docker exec ob-catalog-db sh -c 'ls -l /run/secrets/; tr "\0" "\n" < /proc/1/env
 | Not in inspect | Loop | `password not in docker inspect` for both containers |
 | Not in env | Last line | `/run/secrets/db_url` listed; `0` connection strings in the environment |
 
-### Step 7 — Rotate the Password Without Rebuilding Anything
+### 🚀 Step 7 — Rotate the Password Without Rebuilding Anything  ·  *stretch*
 
 ```bash
 NEWPW=$(openssl rand -hex 16)
@@ -305,7 +492,7 @@ Ticket DKR-407 is done.
 > package index, which needs a token during `pip install`. How do we use it without it ending up in the
 > image like last time?"
 
-### Step 8 — BuildKit Secret Mounts
+### ⭐ Step 8 — BuildKit Secret Mounts
 
 ```bash
 printf 'ob_pypi_FAKE_token_7c1e94d2a3' > "$WORK/secrets/pip_index_token" && chmod 600 "$WORK/secrets/pip_index_token"
@@ -328,7 +515,7 @@ docker build --progress=plain --secret id=pip_index_token,src="$WORK/secrets/pip
   -t orbitbazaar/catalog-api:1.0.3-private "$WORK/private" 2>&1 | grep -E 'authenticating|naming'
 ```
 
-### Step 9 — Prove There Is No Trace
+### ⭐ Step 9 — Prove There Is No Trace
 
 ```bash
 TOKEN=$(cat "$WORK/secrets/pip_index_token")
@@ -431,11 +618,11 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 # Lab 04-02 — auto-checks (100 points). Saves $WORK/verify-result.txt
 set -u
 WORK="${WORK:-$HOME/labs/lab-04-02}"
-SCORE=0; MAX=0; OUT=""
+SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {
-  local pts=$1 desc=$2 hint=$3 fn=$4; MAX=$((MAX + pts))
-  if "$fn" >/dev/null 2>&1; then SCORE=$((SCORE + pts)); line "$(printf '✅ %-56s %3s/%-3s' "$desc" "$pts" "$pts")"
+  local pts=$1 desc=$2 hint=$3 fn=$4; case "$desc" in "🚀"*) SMAX=$((SMAX + pts)) ;; *) MAX=$((MAX + pts)) ;; esac
+  if "$fn" >/dev/null 2>&1; then case "$desc" in "🚀"*) SSCORE=$((SSCORE + pts)) ;; *) SCORE=$((SCORE + pts)) ;; esac; line "$(printf '✅ %-56s %3s/%-3s' "$desc" "$pts" "$pts")"
   else line "$(printf '❌ %-56s %3s/%-3s' "$desc" 0 "$pts")"; line "      ↳ $hint"; fi
 }
 PW=$(cat "$WORK/secrets/db_password" 2>/dev/null)
@@ -466,8 +653,8 @@ check 5  "Dockerfile uses a BuildKit secret mount"            "Step 8" c_mount
 check 10 "No token in 1.0.3-private history or config"        "Steps 8–9" c_notoken
 check 10 "incidents.md covers INC-1 to INC-4"                 "Break it & Fix it" c_inc
 line "──────────────────────────────────────────────────────────────────────"
-line "Score: $SCORE/$MAX"
-if [ "$SCORE" -ge 70 ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
+line "Core score: $SCORE/$MAX$([ "$SMAX" -gt 0 ] && echo "   ·   Stretch: $SSCORE/$SMAX")"
+if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
 printf '%s' "$OUT" > "$WORK/verify-result.txt"; echo "Saved to $WORK/verify-result.txt"
 VERIFY_SH
 chmod +x "$WORK/verify.sh"
@@ -484,7 +671,7 @@ cd "$WORK" && ./verify.sh
 | Leak report · secret file permissions | 20 |
 | Runtime: file-based secrets, API on Postgres, nothing in inspect, rotation done | 55 |
 | Build-time secret mount, no token in the image · break-it write-up | 25 |
-| **Pass mark** | **70 / 100** |
+| **Pass mark** | **70% of the core points** (stretch checks are extra) |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

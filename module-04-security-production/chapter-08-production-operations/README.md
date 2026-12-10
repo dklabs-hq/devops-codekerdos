@@ -24,9 +24,26 @@ Everything comes together on a real server: a hardened EC2 Docker host that pull
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+<!-- study:start -->
+## 📚 Study Materials
+
+| Lab | Lecture notes — read before or after class | Quiz — 10 questions · 15 min · pass 7/10 |
+|---|---|---|
+| Lab 08-01 | [notes-08-01-production-host-ec2.md](notes-08-01-production-host-ec2.md) | [quiz-08-01-production-host-ec2.md](quiz-08-01-production-host-ec2.md) |
+| Lab 08-02 | [notes-08-02-observability-troubleshooting.md](notes-08-02-observability-troubleshooting.md) | [quiz-08-02-observability-troubleshooting.md](quiz-08-02-observability-troubleshooting.md) |
+
+**Cheat sheet for the whole chapter:** [cheatsheet-08-production-operations.md](cheatsheet-08-production-operations.md) — keep it open during labs and the assignment.
+
+> Answers to the quizzes are kept with the trainer, not in this folder.
+<!-- study:end -->
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 ## 🧰 Before You Start
 
-- Chapter 07 completed · AWS account with EC2 and ECR access
+- Docker Engine from [Lab 01-01](../../module-01-docker-foundations/chapter-01-docker-engine-containers/lab-01-01-docker-engine-first-containers.md), working without `sudo`
+- **No earlier lab is needed:** each lab works in its own folder (`~/labs/lab-NN-NN`); labs and assignments that build on earlier work open with a 🏁 **Start here** block that recreates that work. Run it even if you did the previous lab
+- AWS CLI v2 with EC2, IAM, S3, SSM and ECR access. Assignment 08 builds on this chapter's two labs
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

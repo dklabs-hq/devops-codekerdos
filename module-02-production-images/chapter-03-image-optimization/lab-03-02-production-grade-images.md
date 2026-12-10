@@ -68,7 +68,8 @@ and turn the fixes into automatic gates.
 
 ## 🧰 Prerequisites
 
-- Lab 03-01 completed
+- Docker Engine from [Lab 01-01](../../module-01-docker-foundations/chapter-01-docker-engine-containers/lab-01-01-docker-engine-first-containers.md), working without `sudo`
+- **No earlier lab is needed:** Step 0 creates the notifier source code itself, in `~/labs/lab-03-02/orbit-bazaar/notifier-worker`
 
 ```bash
 docker version --format 'Server {{.Server.Version}}'
@@ -95,7 +96,9 @@ Gates on every build:  hadolint Dockerfile   →   image-policy-check.sh orbitba
 
 ## 🚀 Lab Steps
 
-### Step 0 — Variables, Source Code and Redis
+> ⭐ **Core** — everyone finishes these in class (about 60 minutes of hands-on) · 🚀 **Stretch** — for fast finishers, or as homework. `verify.sh` passes on the **core** checks alone; stretch checks are shown separately.
+
+### ⭐ Step 0 — Variables, Source Code and Redis
 
 ```bash
 export WORK=~/labs/lab-03-02
@@ -331,7 +334,7 @@ docker exec ob-redis redis-cli ping
 > 🎫 **Ticket DKR-305 · from the security team:** "Before you fix anything, reproduce our three findings
 > so we agree on the problem: runs as root, slow and lossy stop, no health signal."
 
-### Step 1 — Build the Image the Way It Was Built
+### ⭐ Step 1 — Build the Image the Way It Was Built
 
 ```bash
 cat > "$SRC/start.sh" <<'EOF'
@@ -357,7 +360,7 @@ docker exec ob-redis redis-cli LPUSH orders:events '{"id":1001,"sku":"OB-MILLET-
 sleep 2; docker logs ob-worker-bad
 ```
 
-### Step 2 — Collect the Evidence
+### ⭐ Step 2 — Collect the Evidence
 
 ```bash
 docker exec ob-worker-bad id
@@ -396,7 +399,7 @@ Write the three findings with their evidence in `~/labs/lab-03-02/evidence.md`. 
 > 🎫 **Ticket DKR-306 · from the security team:** "Fix findings 1 and 2: the worker must run as an
 > unprivileged user, must not be able to change its own code, and must shut down gracefully."
 
-### Step 3 — The Hardened Dockerfile (First Version)
+### ⭐ Step 3 — The Hardened Dockerfile (First Version)
 
 ```bash
 rm -f "$SRC/start.sh"
@@ -461,7 +464,7 @@ Ticket DKR-306 is done.
 > 🎫 **Ticket DKR-307 · from the SRE lead:** "Fix finding 3: I want to *see* when the worker is not
 > working. And I want every image to tell me its version and the exact commit it was built from."
 
-### Step 4 — Add the Health Check and Labels
+### ⭐ Step 4 — Add the Health Check and Labels
 
 ```bash
 cat > "$SRC/Dockerfile" <<'EOF'
@@ -503,7 +506,7 @@ docker build \
 docker image inspect orbitbazaar/notifier-worker:1.0.0 --format '{{json .Config.Labels}}' | python3 -m json.tool
 ```
 
-### Step 5 — Run It Production-Style and Test the Health Signal
+### ⭐ Step 5 — Run It Production-Style and Test the Health Signal
 
 ```bash
 docker rm -f ob-worker-bad ob-worker-rc1 2>/dev/null
@@ -557,7 +560,7 @@ Ticket DKR-307 is done.
 > 🎫 **Ticket DKR-308 · from the platform lead:** "Good fixes get undone by the next person who edits a
 > Dockerfile. Add two gates every build must pass: a Dockerfile linter and our image policy."
 
-### Step 6 — Lint With hadolint
+### ⭐ Step 6 — Lint With hadolint
 
 ```bash
 docker run --rm -i hadolint/hadolint:v2.12.0 < "$SRC/Dockerfile.bad" | tee "$WORK/hadolint-bad.txt"
@@ -569,7 +572,7 @@ echo "bad: $(wc -l < "$WORK/hadolint-bad.txt") findings · good: $(wc -l < "$WOR
 (`DL3xxx` for Dockerfile practices, `SCxxxx` for shell problems inside `RUN`). Each code has a page
 explaining the risk; a team can ignore a specific rule with a comment in the Dockerfile and a reason.
 
-### Step 7 — The Orbit Bazaar Image Policy
+### ⭐ Step 7 — The Orbit Bazaar Image Policy
 
 <details>
 <summary>👉 <b>Click to view</b> — create <code>image-policy-check.sh</code> (copy the whole block into your terminal)</summary>
@@ -630,7 +633,7 @@ cd "$WORK"
 rules — non-root user, health check, exec form, OCI labels, a version tag, a size limit and no
 secret-looking environment variables. A non-zero exit code makes a CI pipeline stop before the push.
 
-### Step 8 — Pin the Base Image by Digest
+### 🚀 Step 8 — Pin the Base Image by Digest  ·  *stretch*
 
 ```bash
 DIGEST=$(docker buildx imagetools inspect node:22-alpine | awk '/^Digest:/ {print $2; exit}')
@@ -760,11 +763,11 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 # Lab 03-02 — auto-checks (100 points). Saves $WORK/verify-result.txt
 set -u
 WORK="${WORK:-$HOME/labs/lab-03-02}"; SRC="${SRC:-$HOME/labs/orbit-bazaar/notifier-worker}"
-SCORE=0; MAX=0; OUT=""
+SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {
-  local pts=$1 desc=$2 hint=$3 fn=$4; MAX=$((MAX + pts))
-  if "$fn" >/dev/null 2>&1; then SCORE=$((SCORE + pts)); line "$(printf '✅ %-56s %3s/%-3s' "$desc" "$pts" "$pts")"
+  local pts=$1 desc=$2 hint=$3 fn=$4; case "$desc" in "🚀"*) SMAX=$((SMAX + pts)) ;; *) MAX=$((MAX + pts)) ;; esac
+  if "$fn" >/dev/null 2>&1; then case "$desc" in "🚀"*) SSCORE=$((SSCORE + pts)) ;; *) SCORE=$((SCORE + pts)) ;; esac; line "$(printf '✅ %-56s %3s/%-3s' "$desc" "$pts" "$pts")"
   else line "$(printf '❌ %-56s %3s/%-3s' "$desc" 0 "$pts")"; line "      ↳ $hint"; fi
 }
 I=orbitbazaar/notifier-worker:1.0.0
@@ -794,15 +797,15 @@ check 10 "Image has a HEALTHCHECK"                       "Step 4" c_health
 check 10 "CMD is [\"node\",\"worker.js\"] (exec form)"     "Step 3" c_exec
 check 5  "Image under 250 MB"                            "node:22-alpine + npm ci --omit=dev" c_size
 check 5  "Labels version=1.0.0 and a real revision"      "--build-arg VERSION / GIT_SHA" c_labels
-check 5  "Base image pinned by digest"                   "Step 8" c_pinned
+check 5  "🚀 Base image pinned by digest"                   "Step 8" c_pinned
 check 15 "ob-notifier-worker is healthy"                 "Step 5; is ob-redis running?" c_running
 check 15 "A fresh container stops gracefully (exit 0, ≤4 s)" "SIGTERM handled, node is PID 1" c_stop
 check 10 "Image passes image-policy-check.sh"            "Step 7" c_policy
 check 5  "hadolint: fewer findings for good than bad"    "Step 6" c_lint
 check 5  "All four break-it images rebuilt as :fixed"    "Break it & Fix it" c_fixed
 line "──────────────────────────────────────────────────────────────────────"
-line "Score: $SCORE/$MAX"
-if [ "$SCORE" -ge 70 ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
+line "Core score: $SCORE/$MAX$([ "$SMAX" -gt 0 ] && echo "   ·   Stretch: $SSCORE/$SMAX")"
+if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
 printf '%s' "$OUT" > "$WORK/verify-result.txt"; echo "Saved to $WORK/verify-result.txt"
 VERIFY_SH
 chmod +x "$WORK/verify.sh"
@@ -819,7 +822,7 @@ cd "$WORK" && ./verify.sh
 | Image: non-root, health check, exec form, size, labels, pinned | 50 |
 | Running worker healthy · graceful stop measured on a fresh container | 30 |
 | Policy and lint gates · break-it fixed | 20 |
-| **Pass mark** | **70 / 100** |
+| **Pass mark** | **70% of the core points** (stretch checks are extra) |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

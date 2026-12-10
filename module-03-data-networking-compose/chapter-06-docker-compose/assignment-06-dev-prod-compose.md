@@ -28,8 +28,8 @@ their dashboard behind one address. You own its Compose setup.
 | Service | Built from / image | Port inside | Notes |
 |---|---|---|---|
 | `gateway` | `nginx:1.28-alpine` + your `gateway/nginx.conf` (read-only mount) | 80 | `/payouts/…` → `payouts:8090/…`, `/dashboard/…` → `dashboard:3000/…`, `/healthz` → `ok`. The **only** published service: dev `127.0.0.1:8097`, prod `127.0.0.1:9097` |
-| `payouts` | `~/labs/assignment-02/seller-payouts` (your Dockerfile) | 8090 | Image `${REGISTRY}/seller-payouts:${TAG}` |
-| `dashboard` | `~/labs/assignment-03/seller-dashboard` (your Dockerfile) | 3000 | Image `${REGISTRY}/seller-dashboard:${TAG}` |
+| `payouts` | `~/labs/assignment-06/seller-payouts` (Start here block) | 8090 | Image `${REGISTRY}/seller-payouts:${TAG}` |
+| `dashboard` | `~/labs/assignment-06/seller-dashboard` (Start here block) | 3000 | Image `${REGISTRY}/seller-dashboard:${TAG}` |
 | `config-check` | `nginx:1.28-alpine` running `sh -c 'test -s /config/portal.json && grep -q payouts /config/portal.json && echo "portal config OK"'` | — | One-off job, `./config/portal.json` mounted read-only; `gateway` must wait for it to **complete successfully** |
 
 Networks: `front` (gateway ↔ payouts and dashboard). `config-check` needs no network access
@@ -39,16 +39,242 @@ Networks: `front` (gateway ↔ payouts and dashboard). `config-check` needs no n
 
 ## 🧰 Before You Start
 
+**No earlier lab or assignment is needed.** The **Start here** block creates what this assignment starts from: the `seller-payouts` and `seller-dashboard` sources with Dockerfiles — **your own** from Assignments 02 and 03 if they exist, otherwise a working baseline — and the local registry. It only writes inside `~/labs/assignment-06` and is safe to run again.
+
+<details>
+<summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (always run it first)</summary>
+
+```bash
+mkdir -p ~/labs/assignment-06
+cat > ~/labs/assignment-06/start-lab.sh <<'START_SH'
+#!/usr/bin/env bash
+# Assignment 06 — Start here. Creates everything this assignment starts from. Safe to run again.
+set -euo pipefail
+WORK="${WORK:-$HOME/labs/assignment-06}"; APP="$WORK/orbit-bazaar"
+mkdir -p "$WORK" && cd "$WORK"
+ok() { printf '  ✔ %s\n' "$*"; }
+mkdir -p "$WORK/seller-payouts"
+cat > "$WORK/seller-payouts/app.py" <<'OB_EOF'
+"""Orbit Bazaar seller-payouts — how much each seller is paid this week."""
+import os
+import socket
+
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+APP_VERSION = os.getenv("APP_VERSION", "dev")
+COMMISSION = float(os.getenv("COMMISSION_RATE", "0.08"))
+
+SALES = {
+    "kaveri-roasters": [449, 449, 898, 449],
+    "ilkal-weavers": [1299, 2598],
+    "namma-millets": [299, 598, 299, 299, 897],
+}
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/payouts")
+def payouts():
+    seller = request.args.get("seller")
+    sellers = [seller] if seller else sorted(SALES)
+    result = []
+    for s in sellers:
+        if s not in SALES:
+            return jsonify(error=f"unknown seller {s}"), 404
+        gross = sum(SALES[s])
+        fee = round(gross * COMMISSION, 2)
+        result.append({"seller": s, "orders": len(SALES[s]), "gross": gross, "commission": fee, "payout": round(gross - fee, 2)})
+    return {"commission_rate": COMMISSION, "payouts": result}
+
+
+@app.get("/version")
+def version():
+    return {"service": "seller-payouts", "version": APP_VERSION, "host": socket.gethostname()}
+OB_EOF
+cat > "$WORK/seller-payouts/requirements.txt" <<'OB_EOF'
+flask==3.1.0
+gunicorn==23.0.0
+OB_EOF
+ok "source files in seller-payouts"
+mkdir -p "$WORK/seller-dashboard/src"
+cat > "$WORK/seller-dashboard/package.json" <<'OB_EOF'
+{
+  "name": "seller-dashboard",
+  "version": "1.0.0",
+  "description": "Orbit Bazaar seller dashboard API (TypeScript + Express)",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "express": "4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "4.17.21",
+    "@types/node": "22.10.2",
+    "typescript": "5.7.2"
+  }
+}
+OB_EOF
+cat > "$WORK/seller-dashboard/src/server.ts" <<'OB_EOF'
+import express, { Request, Response } from "express";
+import os from "os";
+
+const app = express();
+const port = Number(process.env.PORT ?? 3000);
+const version = process.env.APP_VERSION ?? "dev";
+
+const stats: Record<string, { orders: number; revenue: number; rating: number }> = {
+  "kaveri-roasters": { orders: 412, revenue: 184988, rating: 4.7 },
+  "ilkal-weavers": { orders: 96, revenue: 124704, rating: 4.9 },
+  "namma-millets": { orders: 1310, revenue: 391690, rating: 4.5 },
+};
+
+app.get("/health", (_req: Request, res: Response) => {
+  res.json({ status: "ok" });
+});
+
+app.get("/sellers/:id/stats", (req: Request, res: Response) => {
+  const s = stats[req.params.id];
+  if (!s) {
+    res.status(404).json({ error: "unknown seller" });
+    return;
+  }
+  res.json({ seller: req.params.id, ...s });
+});
+
+app.get("/version", (_req: Request, res: Response) => {
+  res.json({ service: "seller-dashboard", version, host: os.hostname() });
+});
+
+const server = app.listen(port, () => console.log(`seller-dashboard ${version} listening on ${port}`));
+
+process.on("SIGTERM", () => {
+  console.log("seller-dashboard: SIGTERM received, closing server");
+  server.close(() => process.exit(0));
+});
+OB_EOF
+cat > "$WORK/seller-dashboard/tsconfig.json" <<'OB_EOF'
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "commonjs",
+    "outDir": "dist",
+    "rootDir": "src",
+    "strict": true,
+    "esModuleInterop": true
+  },
+  "include": ["src"]
+}
+OB_EOF
+ok "source files in seller-dashboard"
+mkdir -p "$WORK/seller-payouts"
+cat > "$WORK/seller-payouts/.dockerignore" <<'OB_EOF'
+local.env
+tests/
+docs/
+data/
+__pycache__/
+*.pyc
+.git
+Dockerfile*
+.dockerignore
+OB_EOF
+cat > "$WORK/seller-payouts/Dockerfile" <<'OB_EOF'
+# Baseline Dockerfile (Assignment 02 reference) — your own one is used instead if it exists
+FROM python:3.13-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+ARG APP_VERSION=dev
+ENV APP_VERSION=$APP_VERSION
+LABEL org.opencontainers.image.title="seller-payouts" \
+      org.opencontainers.image.version="$APP_VERSION" \
+      org.opencontainers.image.source="https://git.orbitbazaar.example/finance/seller-payouts"
+COPY app.py .
+USER 10001
+EXPOSE 8090
+HEALTHCHECK --interval=10s --timeout=3s --retries=3 \
+  CMD ["python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=2).status == 200 else 1)"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8090", "--workers", "2", "--worker-tmp-dir", "/tmp", "app:app"]
+OB_EOF
+ok "source files in seller-payouts"
+mkdir -p "$WORK/seller-dashboard"
+cat > "$WORK/seller-dashboard/.dockerignore" <<'OB_EOF'
+node_modules
+dist
+Dockerfile*
+.dockerignore
+.git
+*.md
+OB_EOF
+cat > "$WORK/seller-dashboard/Dockerfile" <<'OB_EOF'
+# Baseline Dockerfile (Assignment 03 reference) — your own one is used instead if it exists
+FROM node:22-alpine AS build
+WORKDIR /src
+COPY package*.json ./
+RUN npm install --no-audit --no-fund
+COPY tsconfig.json ./
+COPY src ./src
+RUN npm run build && npm prune --omit=dev
+
+FROM node:22-alpine
+ARG VERSION=dev
+ARG GIT_SHA=unknown
+LABEL org.opencontainers.image.title="seller-dashboard" \
+      org.opencontainers.image.version="$VERSION" \
+      org.opencontainers.image.revision="$GIT_SHA"
+ENV NODE_ENV=production APP_VERSION=$VERSION PORT=3000
+WORKDIR /app
+COPY --from=build /src/package.json ./
+COPY --from=build /src/node_modules ./node_modules
+COPY --from=build /src/dist ./dist
+USER node
+EXPOSE 3000
+HEALTHCHECK --interval=10s --timeout=3s --retries=3 \
+  CMD ["node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+CMD ["node", "dist/server.js"]
+OB_EOF
+ok "source files in seller-dashboard"
+# Your Dockerfiles from Assignments 02 and 03 are used if they exist; otherwise a working baseline is written
+for p in seller-payouts:assignment-02 seller-dashboard:assignment-03; do
+  svc=${p%%:*}; prev=$HOME/labs/${p#*:}/$svc
+  if [ -s "$prev/Dockerfile" ]; then cp "$prev/Dockerfile" "$WORK/$svc/Dockerfile"; [ -f "$prev/.dockerignore" ] && cp "$prev/.dockerignore" "$WORK/$svc/"; ok "$svc: your own Dockerfile"
+  else ok "$svc: baseline Dockerfile"; fi
+done
+# Local registry from Lab 02-01 (started here if it is not running)
+if ! curl -s http://localhost:5000/v2/ >/dev/null 2>&1; then
+  docker start ob-registry >/dev/null 2>&1 || docker run -d --name ob-registry --restart unless-stopped -p 127.0.0.1:5000:5000 \
+    -v ob-registry-data:/var/lib/registry --label app=orbit-bazaar registry:3 >/dev/null
+  sleep 2
+fi
+curl -s http://localhost:5000/v2/ >/dev/null && ok "registry on localhost:5000"
+echo "READY — the starting point for Assignment 06 is in $WORK"
+START_SH
+chmod +x ~/labs/assignment-06/start-lab.sh && ~/labs/assignment-06/start-lab.sh
+```
+
+</details>
+
+
 ```bash
 export WORK=~/labs/assignment-06
 export P="$WORK/seller-portal"
 mkdir -p "$P"/{gateway,config} && cd "$P"
-ls ~/labs/assignment-02/seller-payouts/Dockerfile ~/labs/assignment-03/seller-dashboard/Dockerfile
+ls "$WORK/seller-payouts/Dockerfile" "$WORK/seller-dashboard/Dockerfile"
 curl -s http://localhost:5000/v2/ && echo "registry OK"
 printf '{"portal": "seller", "routes": ["payouts", "dashboard"]}\n' > "$P/config/portal.json"
 ```
 
-✅ **Checkpoint:** both Dockerfiles exist (from Assignments 02 and 03), `registry OK`, and
+✅ **Checkpoint:** both Dockerfiles exist (yours, or the baseline), `registry OK`, and
 `config/portal.json` is created.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -61,7 +287,7 @@ printf '{"portal": "seller", "routes": ["payouts", "dashboard"]}\n' > "$P/config
 | # | Requirement |
 |---|---|
 | A1 | `compose.yaml` (base) with `name: seller-portal`, the four services, the `front` network, images using `${REGISTRY:?…}` and `${TAG:?…}` |
-| A2 | `compose.override.yaml` (dev): `build:` for `payouts` and `dashboard` (relative paths to the Assignment 02/03 folders, passing the version build arg each Dockerfile expects), and the gateway port `127.0.0.1:8097:80` |
+| A2 | `compose.override.yaml` (dev): `build:` for `payouts` and `dashboard` (relative paths `../seller-payouts` and `../seller-dashboard`, created by the Start here block; pass the version build arg each Dockerfile expects), and the gateway port `127.0.0.1:8097:80` |
 | A3 | `gateway/nginx.conf` with the three routes, using Docker's DNS resolver (Lab 05-02 pattern) |
 | A4 | Start order: `gateway` waits for `config-check` (`service_completed_successfully`) and for `payouts` and `dashboard` (`service_healthy`) |
 | A5 | `.env` with `TAG=dev` and `REGISTRY=localhost:5000/ob` |

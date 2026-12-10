@@ -24,9 +24,25 @@ A working image is not a production image. Here the Java orders API goes from 78
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+<!-- study:start -->
+## 📚 Study Materials
+
+| Lab | Lecture notes — read before or after class | Quiz — 10 questions · 15 min · pass 7/10 |
+|---|---|---|
+| Lab 03-01 | [notes-03-01-multi-stage-builds.md](notes-03-01-multi-stage-builds.md) | [quiz-03-01-multi-stage-builds.md](quiz-03-01-multi-stage-builds.md) |
+| Lab 03-02 | [notes-03-02-production-grade-images.md](notes-03-02-production-grade-images.md) | [quiz-03-02-production-grade-images.md](quiz-03-02-production-grade-images.md) |
+
+**Cheat sheet for the whole chapter:** [cheatsheet-03-image-optimization.md](cheatsheet-03-image-optimization.md) — keep it open during labs and the assignment.
+
+> Answers to the quizzes are kept with the trainer, not in this folder.
+<!-- study:end -->
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 ## 🧰 Before You Start
 
-- Chapter 02 completed
+- Docker Engine from [Lab 01-01](../../module-01-docker-foundations/chapter-01-docker-engine-containers/lab-01-01-docker-engine-first-containers.md), working without `sudo`
+- **No earlier lab is needed:** each lab works in its own folder (`~/labs/lab-NN-NN`); labs and assignments that build on earlier work open with a 🏁 **Start here** block that recreates that work. Run it even if you did the previous lab
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

@@ -37,16 +37,283 @@ also has three older Dockerfiles that must pass the gates before next month's au
 
 ## 🧰 Before You Start
 
+**No earlier lab or assignment is needed.** The **Start here** block creates what this assignment starts from: the image policy script (Lab 03-02), the catalog API source (Lab 02-02) and the `seller-payouts` source (Assignment 02). It only writes inside `~/labs/assignment-03` and is safe to run again.
+
+<details>
+<summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (always run it first)</summary>
+
+```bash
+mkdir -p ~/labs/assignment-03
+cat > ~/labs/assignment-03/start-lab.sh <<'START_SH'
+#!/usr/bin/env bash
+# Assignment 03 — Start here. Creates everything this assignment starts from. Safe to run again.
+set -euo pipefail
+WORK="${WORK:-$HOME/labs/assignment-03}"; APP="$WORK/orbit-bazaar"
+mkdir -p "$WORK" && cd "$WORK"
+ok() { printf '  ✔ %s\n' "$*"; }
+cat > "$WORK/image-policy-check.sh" <<'POLICY_EOF'
+#!/usr/bin/env bash
+# Orbit Bazaar image policy — run in CI before an image may be pushed.
+#   ./image-policy-check.sh <image> [max size in MB, default 300]
+# Exit code 0 = all rules pass, 1 = at least one rule failed, 2 = image not found.
+set -u
+IMG="${1:?usage: image-policy-check.sh <image> [max-size-MB]}"
+MAX_MB="${2:-300}"
+FAILED=0
+ii() { docker image inspect --format "$1" "$IMG" 2>/dev/null; }
+docker image inspect "$IMG" >/dev/null 2>&1 || { echo "image $IMG not found"; exit 2; }
+
+USER_NAME=$(ii '{{.Config.User}}')
+CMD_JSON=$(ii '{{json .Config.Cmd}}')
+EP_JSON=$(ii '{{json .Config.Entrypoint}}')
+SIZE_MB=$(( $(ii '{{.Size}}') / 1024 / 1024 ))
+ENV_NAMES=$(ii '{{range .Config.Env}}{{println .}}{{end}}' | cut -d= -f1)
+
+r_nonroot()  { [ -n "$USER_NAME" ] && ! echo "$USER_NAME" | grep -Eq '^(root|0)(:|$)'; }
+r_health()   { [ -n "$(ii '{{if .Config.Healthcheck}}{{.Config.Healthcheck.Test}}{{end}}')" ]; }
+r_execform() { ! echo "$CMD_JSON $EP_JSON" | grep -q '"/bin/sh","-c"'; }
+r_labels()   { for l in title version revision; do [ -n "$(ii "{{index .Config.Labels \"org.opencontainers.image.$l\"}}" | grep -v '<no value>')" ] || return 1; done; }
+r_tag()      { ! echo "$IMG" | grep -Eq '(:latest$|^[^:]+$)'; }
+r_size()     { [ "$SIZE_MB" -le "$MAX_MB" ]; }
+r_secrets()  { ! echo "$ENV_NAMES" | grep -Eiq '(PASSWORD|SECRET|TOKEN|API_?KEY|PRIVATE_KEY)'; }
+
+rule() {
+  if "$2" >/dev/null 2>&1; then printf '  PASS  %s\n' "$1"; else printf '  FAIL  %s\n' "$1"; FAILED=1; fi
+}
+echo "Image policy check: $IMG"
+rule "P1 runs as a non-root user (USER=${USER_NAME:-<empty = root>})" r_nonroot
+rule "P2 has a HEALTHCHECK"                                            r_health
+rule "P3 CMD/ENTRYPOINT use exec form (no /bin/sh -c wrapper)"         r_execform
+rule "P4 has OCI labels title, version and revision"                   r_labels
+rule "P5 is tagged with a version, not latest"                         r_tag
+rule "P6 is at most ${MAX_MB} MB (is ${SIZE_MB} MB)"                   r_size
+rule "P7 has no secret-looking environment variables"                  r_secrets
+if [ "$FAILED" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; fi
+exit "$FAILED"
+POLICY_EOF
+chmod +x "$WORK/image-policy-check.sh" 2>/dev/null || true
+ok "image-policy-check.sh"
+mkdir -p "$APP/catalog-api" "$APP/catalog-api/app"
+cat > "$APP/catalog-api/.dockerignore" <<'OB_EOF'
+# Never send these to the builder
+data/
+tests/
+**/__pycache__/
+**/*.pyc
+.venv/
+.git/
+*.log
+Dockerfile*
+.dockerignore
+OB_EOF
+cat > "$APP/catalog-api/Dockerfile" <<'OB_EOF'
+FROM python:3.13-slim
+
+ARG APP_VERSION=dev
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    APP_VERSION=${APP_VERSION}
+
+LABEL org.opencontainers.image.title="orbit-bazaar catalog-api" \
+      org.opencontainers.image.vendor="Orbit Bazaar" \
+      org.opencontainers.image.version="${APP_VERSION}"
+
+WORKDIR /app
+
+# 1. Dependencies first: this layer is rebuilt only when requirements.txt changes
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+# 2. Application code last: changes often, rebuilds in seconds
+COPY app/ ./app/
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
+  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+OB_EOF
+cat > "$APP/catalog-api/app/main.py" <<'OB_EOF'
+"""Orbit Bazaar catalog-api — products and prices.
+
+Without DATABASE_URL it serves a built-in product list ("memory").
+With DATABASE_URL (or DATABASE_URL_FILE) it reads products from PostgreSQL ("postgres").
+"""
+import os
+import socket
+
+from contextlib import asynccontextmanager
+
+import psycopg
+from fastapi import FastAPI, HTTPException, Response
+
+APP_VERSION = os.getenv("APP_VERSION", "dev")
+
+SEED = [
+    ("OB-FILTER-COFFEE", "Filter Coffee Kit", 449, "Kaveri Roasters"),
+    ("OB-ILKAL-SAREE", "Handloom Cotton Saree", 1299, "Ilkal Weavers Co-op"),
+    ("OB-MILLET-BOX", "Millet Snack Box", 299, "Namma Millets"),
+    ("OB-CHANNAPATNA", "Channapatna Wooden Toy Set", 649, "Channapatna Crafts"),
+]
+
+
+def database_url():
+    url = os.getenv("DATABASE_URL")
+    path = os.getenv("DATABASE_URL_FILE")
+    if not url and path:
+        with open(path, encoding="utf-8") as f:
+            url = f.read().strip()
+    return url
+
+
+def rows_to_products(rows):
+    return [{"id": r[0], "sku": r[1], "name": r[2], "price": r[3], "seller": r[4]} for r in rows]
+
+
+def init_db(url):
+    with psycopg.connect(url, connect_timeout=5) as conn:
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS products ("
+            " id SERIAL PRIMARY KEY, sku TEXT UNIQUE NOT NULL, name TEXT NOT NULL,"
+            " price INTEGER NOT NULL, seller TEXT NOT NULL)"
+        )
+        if conn.execute("SELECT count(*) FROM products").fetchone()[0] == 0:
+            conn.cursor().executemany(
+                "INSERT INTO products (sku, name, price, seller) VALUES (%s, %s, %s, %s)", SEED
+            )
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    url = database_url()
+    if url:
+        init_db(url)
+        print("catalog-api: using PostgreSQL", flush=True)
+    else:
+        print("catalog-api: no DATABASE_URL, serving the built-in product list", flush=True)
+    yield
+
+
+app = FastAPI(title="Orbit Bazaar catalog-api", version=APP_VERSION, lifespan=lifespan)
+
+
+def load_products():
+    url = database_url()
+    if not url:
+        return "memory", rows_to_products([(i + 1, *p) for i, p in enumerate(SEED)])
+    with psycopg.connect(url, connect_timeout=3) as conn:
+        rows = conn.execute("SELECT id, sku, name, price, seller FROM products ORDER BY id").fetchall()
+    return "postgres", rows_to_products(rows)
+
+
+@app.get("/health")
+def health(response: Response):
+    url = database_url()
+    if not url:
+        return {"status": "ok", "database": "not configured"}
+    try:
+        with psycopg.connect(url, connect_timeout=2) as conn:
+            conn.execute("SELECT 1")
+        return {"status": "ok", "database": "connected"}
+    except Exception as exc:  # noqa: BLE001 — report any database error as unhealthy
+        response.status_code = 503
+        return {"status": "error", "database": str(exc).splitlines()[0]}
+
+
+@app.get("/products")
+def products():
+    source, items = load_products()
+    return {"source": source, "count": len(items), "products": items}
+
+
+@app.get("/products/{product_id}")
+def product(product_id: int):
+    _, items = load_products()
+    for item in items:
+        if item["id"] == product_id:
+            return item
+    raise HTTPException(status_code=404, detail="product not found")
+
+
+@app.get("/version")
+def version():
+    return {"service": "catalog-api", "version": APP_VERSION, "host": socket.gethostname()}
+OB_EOF
+cat > "$APP/catalog-api/requirements.txt" <<'OB_EOF'
+fastapi==0.115.6
+uvicorn==0.34.0
+psycopg[binary]==3.2.3
+OB_EOF
+ok "source files in orbit-bazaar"
+mkdir -p "$WORK/seller-payouts"
+cat > "$WORK/seller-payouts/app.py" <<'OB_EOF'
+"""Orbit Bazaar seller-payouts — how much each seller is paid this week."""
+import os
+import socket
+
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+APP_VERSION = os.getenv("APP_VERSION", "dev")
+COMMISSION = float(os.getenv("COMMISSION_RATE", "0.08"))
+
+SALES = {
+    "kaveri-roasters": [449, 449, 898, 449],
+    "ilkal-weavers": [1299, 2598],
+    "namma-millets": [299, 598, 299, 299, 897],
+}
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/payouts")
+def payouts():
+    seller = request.args.get("seller")
+    sellers = [seller] if seller else sorted(SALES)
+    result = []
+    for s in sellers:
+        if s not in SALES:
+            return jsonify(error=f"unknown seller {s}"), 404
+        gross = sum(SALES[s])
+        fee = round(gross * COMMISSION, 2)
+        result.append({"seller": s, "orders": len(SALES[s]), "gross": gross, "commission": fee, "payout": round(gross - fee, 2)})
+    return {"commission_rate": COMMISSION, "payouts": result}
+
+
+@app.get("/version")
+def version():
+    return {"service": "seller-payouts", "version": APP_VERSION, "host": socket.gethostname()}
+OB_EOF
+cat > "$WORK/seller-payouts/requirements.txt" <<'OB_EOF'
+flask==3.1.0
+gunicorn==23.0.0
+OB_EOF
+ok "source files in seller-payouts"
+echo "READY — the starting point for Assignment 03 is in $WORK"
+START_SH
+chmod +x ~/labs/assignment-03/start-lab.sh && ~/labs/assignment-03/start-lab.sh
+```
+
+</details>
+
+
 ```bash
 export WORK=~/labs/assignment-03
 export SRC="$WORK/seller-dashboard"
 mkdir -p "$SRC/src" && cd "$WORK"
-cp ~/labs/lab-03-02/image-policy-check.sh "$WORK/" && ./image-policy-check.sh 2>&1 | head -1
-ls ~/labs/orbit-bazaar/catalog-api/app/main.py ~/labs/assignment-02/seller-payouts/app.py
+./image-policy-check.sh 2>&1 | head -1
+ls "$WORK/orbit-bazaar/catalog-api/app/main.py" "$WORK/seller-payouts/app.py"
 ```
 
-✅ **Checkpoint:** the policy script prints its usage line, and both source files exist (from Lab 02-02
-and Assignment 02). If the policy script is missing, create it from Lab 03-02 Step 7.
+✅ **Checkpoint:** the policy script prints its usage line, and both source files exist (created by the
+Start here block).
 
 <details>
 <summary>👉 <b>Click to view</b> — create the <code>seller-dashboard</code> project and its fat Dockerfile (copy the whole block into your terminal)</summary>
@@ -234,7 +501,7 @@ EXPOSE 80
 EOF
 
 # B2 — catalog-api: the Lab 02-02 Dockerfile, which never got a non-root user
-cp -r ~/labs/orbit-bazaar/catalog-api/app ~/labs/orbit-bazaar/catalog-api/requirements.txt "$B/2-catalog-api/"
+cp -r "$WORK/orbit-bazaar/catalog-api/app" "$WORK/orbit-bazaar/catalog-api/requirements.txt" "$B/2-catalog-api/"
 cat > "$B/2-catalog-api/Dockerfile" <<'EOF'
 FROM python:3.13-slim
 WORKDIR /app
@@ -246,7 +513,7 @@ CMD uvicorn app.main:app --host 0.0.0.0 --port 8000
 EOF
 
 # B3 — seller-payouts: someone "fixed" config by baking it in
-cp ~/labs/assignment-02/seller-payouts/app.py ~/labs/assignment-02/seller-payouts/requirements.txt "$B/3-seller-payouts/"
+cp "$WORK/seller-payouts/app.py" "$WORK/seller-payouts/requirements.txt" "$B/3-seller-payouts/"
 cat > "$B/3-seller-payouts/Dockerfile" <<'EOF'
 FROM python:3.13-slim
 ENV PAYOUT_BANK_API_KEY=ob_live_FAKE_9f3c2a71d04e4b8c

@@ -24,9 +24,25 @@ Containers are disposable; data and connections are not. Postgres gets storage t
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+<!-- study:start -->
+## 📚 Study Materials
+
+| Lab | Lecture notes — read before or after class | Quiz — 10 questions · 15 min · pass 7/10 |
+|---|---|---|
+| Lab 05-01 | [notes-05-01-volumes-postgres-backup.md](notes-05-01-volumes-postgres-backup.md) | [quiz-05-01-volumes-postgres-backup.md](quiz-05-01-volumes-postgres-backup.md) |
+| Lab 05-02 | [notes-05-02-container-networking.md](notes-05-02-container-networking.md) | [quiz-05-02-container-networking.md](quiz-05-02-container-networking.md) |
+
+**Cheat sheet for the whole chapter:** [cheatsheet-05-storage-networking.md](cheatsheet-05-storage-networking.md) — keep it open during labs and the assignment.
+
+> Answers to the quizzes are kept with the trainer, not in this folder.
+<!-- study:end -->
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 ## 🧰 Before You Start
 
-- Chapter 04 completed
+- Docker Engine from [Lab 01-01](../../module-01-docker-foundations/chapter-01-docker-engine-containers/lab-01-01-docker-engine-first-containers.md), working without `sudo`
+- **No earlier lab is needed:** each lab works in its own folder (`~/labs/lab-NN-NN`); labs and assignments that build on earlier work open with a 🏁 **Start here** block that recreates that work. Run it even if you did the previous lab
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

@@ -177,7 +177,9 @@ Your laptop (Windows)
 
 ## 🚀 Lab Steps
 
-### Step 0 — Set Lab Variables
+> ⭐ **Core** — everyone finishes these in class (about 60 minutes of hands-on) · 🚀 **Stretch** — for fast finishers, or as homework. `verify.sh` passes on the **core** checks alone; stretch checks are shown separately.
+
+### ⭐ Step 0 — Set Lab Variables
 
 ```bash
 export WORK=~/labs/lab-01-01
@@ -209,7 +211,7 @@ printf '%-14s %s\n' "Lab folder:" "$WORK" "Image:" "$NGINX_IMAGE"
 > Engine** inside WSL2, from Docker's official repository, make it start automatically, and let
 > engineers run `docker` without typing `sudo` every time."
 
-### Step 1 — Make Sure systemd Runs in WSL2
+### ⭐ Step 1 — Make Sure systemd Runs in WSL2
 
 Docker Engine is a **service**. On Ubuntu, services are started and kept running by **systemd**.
 
@@ -241,7 +243,7 @@ Then in **PowerShell**: `wsl --shutdown`, open Ubuntu again, and re-run `ps -p 1
 
 ---
 
-### Step 2 — Remove Conflicting Packages and Add Docker's Repository
+### ⭐ Step 2 — Remove Conflicting Packages and Add Docker's Repository
 
 ```bash
 sudo apt remove -y $(dpkg --get-selections docker.io docker-compose docker-compose-v2 docker-doc docker-buildx podman-docker containerd runc 2>/dev/null | cut -f1)
@@ -285,7 +287,7 @@ apt-cache policy docker-ce | head -3
 
 ---
 
-### Step 3 — Install Docker Engine and Start It
+### ⭐ Step 3 — Install Docker Engine and Start It
 
 ```bash
 sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
@@ -317,7 +319,7 @@ sudo docker run --rm hello-world
 
 ---
 
-### Step 4 — Run Docker Without sudo (and Understand the Risk)
+### ⭐ Step 4 — Run Docker Without sudo (and Understand the Risk)
 
 ```bash
 sudo usermod -aG docker "$USER"
@@ -367,7 +369,7 @@ Ticket DKR-101 is done.
 > 🎫 **Ticket DKR-102 · from the marketing team:** "Our Flash Sale starts in 30 minutes and the
 > design review needs a promo page we can open in a browser. No server request, no waiting."
 
-### Step 5 — Run a Web Server in One Command
+### ⭐ Step 5 — Run a Web Server in One Command
 
 ```bash
 docker run -d --name ob-promo-trial -p 8080:80 "$NGINX_IMAGE"
@@ -400,7 +402,7 @@ Open **http://localhost:8080** in your Windows browser.
 
 ---
 
-### Step 6 — Put the Promo Page In and Look Inside
+### ⭐ Step 6 — Put the Promo Page In and Look Inside
 
 Create the page. The file is long, so it is folded — open it, copy the whole block, and paste it into
 your terminal:
@@ -490,7 +492,7 @@ exit
 
 ---
 
-### Step 7 — Remove the Container and Watch the Page Disappear
+### ⭐ Step 7 — Remove the Container and Watch the Page Disappear
 
 The design review is over; the container is removed and started again from the same image:
 
@@ -530,7 +532,7 @@ Ticket DKR-102 is done — and it taught you why nobody edits files inside produ
 > prove what a container actually is. Is it a VM? Can one container see the others? Can one
 > container eat all the server's memory and take everything else down?"
 
-### Step 8 — Find the Container's Process on the Host
+### ⭐ Step 8 — Find the Container's Process on the Host
 
 ```bash
 docker run -d --name ob-inspect-demo "$NGINX_IMAGE"
@@ -568,7 +570,7 @@ In your evidence file, answer security in one sentence: *what is a container?*
 
 ---
 
-### Step 9 — Limits: What Happens When a Container Is Greedy
+### ⭐ Step 9 — Limits: What Happens When a Container Is Greedy
 
 **9a — Memory.** Start a container allowed **64 MiB**, and make it try to grab **200 MiB**:
 
@@ -631,7 +633,7 @@ In your evidence file, answer the last question in the ticket in one sentence. T
 
 ![Anatomy of the production container ob-promo-web: eight cards around the container — restart policy, resource limits, read-only root with three tmpfs folders, content bind-mounted read-only, health check, log rotation, published port and labels — each mapped to a line of ticket DKR-104](images/lab-01-01-production-container.svg)
 
-### Step 10 — The Production `docker run`
+### ⭐ Step 10 — The Production `docker run`
 
 ```bash
 docker run -d --name ob-promo-web \
@@ -671,7 +673,7 @@ docker run -d --name ob-promo-web \
 
 ---
 
-### Step 11 — Check Every Production Setting
+### ⭐ Step 11 — Check Every Production Setting
 
 Wait about 15 seconds for the first health checks, then:
 
@@ -706,7 +708,7 @@ docker exec ob-promo-web touch /etc/nginx/conf.d/evil.conf
 
 ---
 
-### Step 12 — Prove It Heals Itself: Crash, Manual Stop, Reboot
+### ⭐ Step 12 — Prove It Heals Itself: Crash, Manual Stop, Reboot
 
 **12a — Crash.** Kill the container's main process from the host, as a crash would:
 
@@ -758,7 +760,7 @@ sleep 10; docker ps --filter name=ob-promo-web --format '{{.Names}}: {{.Status}}
 
 ---
 
-### Step 13 — Unhealthy Is Not the Same as Restarted
+### 🚀 Step 13 — Unhealthy Is Not the Same as Restarted  ·  *stretch*
 
 Break the page from the **host** side (the bind mount), then watch the health status:
 
@@ -908,14 +910,14 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 set -u
 WORK="${WORK:-$HOME/labs/lab-01-01}"
 mkdir -p "$WORK"
-SCORE=0; MAX=0; OUT=""
+SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <description> <hint> <function>
   local pts=$1 desc=$2 hint=$3 fn=$4
-  MAX=$((MAX + pts))
+  case "$desc" in "🚀"*) SMAX=$((SMAX + pts)) ;; *) MAX=$((MAX + pts)) ;; esac
   if "$fn" >/dev/null 2>&1; then
-    SCORE=$((SCORE + pts)); line "$(printf '✅ %-56s %3s/%-3s' "$desc" "$pts" "$pts")"
+    case "$desc" in "🚀"*) SSCORE=$((SSCORE + pts)) ;; *) SCORE=$((SCORE + pts)) ;; esac; line "$(printf '✅ %-56s %3s/%-3s' "$desc" "$pts" "$pts")"
   else
     line "$(printf '❌ %-56s %3s/%-3s' "$desc" 0 "$pts")"; line "      ↳ $hint"
   fi
@@ -954,8 +956,8 @@ check 10 "Promo page served on http://localhost:8080"   "Bind mount of \$WORK/pr
 check 5  "Labels app, env and owner"                    "--label app=orbit-bazaar --label env=dev --label owner=platform" c_labels
 check 5  "No leftover containers from Parts B, C, break" "docker rm -f the ob-promo-trial / ob-*-test / ob-inspect-demo / ob-break-* containers" c_leftovers
 line "──────────────────────────────────────────────────────────────────────"
-line "Score: $SCORE/$MAX"
-if [ "$SCORE" -ge 70 ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
+line "Core score: $SCORE/$MAX$([ "$SMAX" -gt 0 ] && echo "   ·   Stretch: $SSCORE/$SMAX")"
+if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
 printf '%s' "$OUT" > "$WORK/verify-result.txt"
 echo "Saved to $WORK/verify-result.txt"
 VERIFY_SH
@@ -981,7 +983,7 @@ cd "$WORK" && ./verify.sh
 | `ob-promo-web` running and healthy | 10 |
 | Restart policy · limits · read-only + tmpfs · log rotation · health check | 45 |
 | Page served on 8080 · labels · no leftover containers | 20 |
-| **Pass mark** | **70 / 100** |
+| **Pass mark** | **70% of the core points** (stretch checks are extra) |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

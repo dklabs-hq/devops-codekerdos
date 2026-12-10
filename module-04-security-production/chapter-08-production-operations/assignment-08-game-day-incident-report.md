@@ -30,7 +30,9 @@ underlying hardware. You rebuild — and while you are at it, the chaos team sne
 
 You need everything from Labs 08-01 and 08-02 **before** the teardown: the role, instance profile, security
 group, bucket (with `bootstrap/bootstrap.tar.gz`, `bootstrap/ops-kit.tar.gz`, `releases/1.3.0.tar.gz`),
-the parameter, the signed ECR images, and the lab folders.
+the parameter, the signed ECR images, and the lab folders. This assignment assesses Chapter 8, so it builds on
+its two labs. Missed Lab 08-01? The Lab 08-02 **Start here** block builds the host and uploads the release for you;
+then do Lab 08-02 Step 6 so the ops kit is in S3 too.
 
 ```bash
 export WORK=~/labs/assignment-08
@@ -38,7 +40,7 @@ export AWS_REGION=ap-south-1
 export ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 export BUCKET="ob-releases-$ACCOUNT-$AWS_REGION"
 mkdir -p "$WORK" && cd "$WORK"
-cp ~/labs/lab-08-01/user-data.sh "$WORK/"
+cp ~/labs/lab-08-01/user-data.sh "$WORK/" 2>/dev/null || cp ~/labs/lab-08-02/catchup/user-data.sh "$WORK/"
 aws s3 ls "s3://$BUCKET/" --recursive | awk '{print $4}'
 ```
 

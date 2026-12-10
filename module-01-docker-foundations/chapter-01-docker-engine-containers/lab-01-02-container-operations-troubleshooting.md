@@ -76,7 +76,7 @@ signals, and the disk problems that wake people up at night.
 
 ## 🧰 Prerequisites
 
-- Lab 01-01 completed: Docker Engine works without `sudo`, `nginx:1.28-alpine` is pulled
+- Docker Engine from [Lab 01-01](lab-01-01-docker-engine-first-containers.md), working without `sudo` — nothing else from Lab 01-01 is needed (`nginx:1.28-alpine` is pulled automatically)
 - Two Ubuntu terminal windows side by side (Part A uses the second one for live events)
 
 ```bash
@@ -116,7 +116,9 @@ WSL2 · Docker Engine
 
 ## 🚀 Lab Steps
 
-### Step 0 — Set Lab Variables
+> ⭐ **Core** — everyone finishes these in class (about 60 minutes of hands-on) · 🚀 **Stretch** — for fast finishers, or as homework. `verify.sh` passes on the **core** checks alone; stretch checks are shown separately.
+
+### ⭐ Step 0 — Set Lab Variables
 
 ```bash
 export WORK=~/labs/lab-01-02
@@ -141,7 +143,7 @@ echo "$WORK | $IMG | $L"
 > state means and which command causes it. Walk a container through all of them and keep the event log
 > as proof."
 
-### Step 1 — Open the Logbook (Terminal 2)
+### ⭐ Step 1 — Open the Logbook (Terminal 2)
 
 In a **second** terminal:
 
@@ -160,7 +162,7 @@ Leave it running for the whole lab.
 
 ---
 
-### Step 2 — Walk Through Every State (Terminal 1)
+### ⭐ Step 2 — Walk Through Every State (Terminal 1)
 
 Run the commands **one at a time** and watch Terminal 2 after each one:
 
@@ -218,7 +220,7 @@ Ticket DKR-105 is done.
 > knows what the numbers mean. Produce each one on purpose, and build a cheat sheet from what you saw —
 > not from the internet."
 
-### Step 3 — Make Containers Exit Every Way
+### ⭐ Step 3 — Make Containers Exit Every Way
 
 ```bash
 docker run --name ob-exit-0   $L "$IMG" sh -c 'echo "nightly report finished"; exit 0'
@@ -242,7 +244,7 @@ sleep 2; docker stop ob-exit-143
 - `echo "docker returned: $?"` prints the exit code of the `docker run` **command** — for a container
   that ran, it is the container's own exit code.
 
-### Step 4 — Read the Evidence with `inspect`
+### ⭐ Step 4 — Read the Evidence with `inspect`
 
 ```bash
 docker ps -a --filter label=lab=01-02 --format 'table {{.Names}}\t{{.State}}\t{{.Status}}'
@@ -307,7 +309,7 @@ Ticket DKR-106 is done.
 > 🎫 **Ticket DKR-107 · from the orders team:** "Every deploy waits 10 seconds on our worker, and
 > sometimes an order confirmation is lost during the restart. Find out why and fix it."
 
-### Step 5 — Time Three Ways of Stopping
+### ⭐ Step 5 — Time Three Ways of Stopping
 
 ```bash
 docker run -d --name ob-sig-shell $L "$IMG" sh -c 'while :; do sleep 1; done'
@@ -351,7 +353,7 @@ docker run --rm --init "$IMG" ps
 
 ---
 
-### Step 6 — Tune the Stop: `--stop-timeout` and `--stop-signal`
+### ⭐ Step 6 — Tune the Stop: `--stop-timeout` and `--stop-signal`
 
 ```bash
 docker image inspect "$IMG" --format 'Nginx image stop signal: {{.Config.StopSignal}}'
@@ -388,7 +390,7 @@ Ticket DKR-107 is done.
 > suspect. Show us how to find exactly what uses the space, and how to clean up without deleting
 > something a team still needs."
 
-### Step 7 — Find the Space
+### ⭐ Step 7 — Find the Space
 
 ```bash
 docker run -d --name ob-disk-hog $L "$IMG" \
@@ -420,7 +422,7 @@ sudo du -h "$(docker inspect ob-chatty --format '{{.LogPath}}')"
 
 ---
 
-### Step 8 — Clean Up Without Hurting Anyone
+### ⭐ Step 8 — Clean Up Without Hurting Anyone
 
 ```bash
 docker container prune --force --filter label=lab=01-02 --filter until=1m
@@ -535,11 +537,11 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 # Lab 01-02 — auto-checks (100 points). Saves $WORK/verify-result.txt
 set -u
 WORK="${WORK:-$HOME/labs/lab-01-02}"
-SCORE=0; MAX=0; OUT=""
+SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {
-  local pts=$1 desc=$2 hint=$3 fn=$4; MAX=$((MAX + pts))
-  if "$fn" >/dev/null 2>&1; then SCORE=$((SCORE + pts)); line "$(printf '✅ %-56s %3s/%-3s' "$desc" "$pts" "$pts")"
+  local pts=$1 desc=$2 hint=$3 fn=$4; case "$desc" in "🚀"*) SMAX=$((SMAX + pts)) ;; *) MAX=$((MAX + pts)) ;; esac
+  if "$fn" >/dev/null 2>&1; then case "$desc" in "🚀"*) SSCORE=$((SSCORE + pts)) ;; *) SCORE=$((SCORE + pts)) ;; esac; line "$(printf '✅ %-56s %3s/%-3s' "$desc" "$pts" "$pts")"
   else line "$(printf '❌ %-56s %3s/%-3s' "$desc" 0 "$pts")"; line "      ↳ $hint"; fi
 }
 ci() { docker inspect --format "$2" "$1" 2>/dev/null; }
@@ -567,8 +569,8 @@ check 15 "incidents.md covers INC-1 to INC-4"           "Break it & Fix it table
 check 10 "No other lab-01-02 containers left"           "Step 8: docker container prune --filter label=lab=01-02" c_clean
 check 5  "Break-it containers removed"                  "./break.sh reset" c_break
 line "──────────────────────────────────────────────────────────────────────"
-line "Score: $SCORE/$MAX"
-if [ "$SCORE" -ge 70 ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
+line "Core score: $SCORE/$MAX$([ "$SMAX" -gt 0 ] && echo "   ·   Stretch: $SSCORE/$SMAX")"
+if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
 printf '%s' "$OUT" > "$WORK/verify-result.txt"; echo "Saved to $WORK/verify-result.txt"
 VERIFY_SH
 chmod +x "$WORK/verify.sh"
@@ -585,7 +587,7 @@ cd "$WORK" && ./verify.sh
 | `exit-codes.md` complete and filled | 30 |
 | `ob-orders-worker` running with `--init`, `--stop-timeout 20`, restart policy | 40 |
 | `incidents.md` · clean-up done · break-it reset | 30 |
-| **Pass mark** | **70 / 100** |
+| **Pass mark** | **70% of the core points** (stretch checks are extra) |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

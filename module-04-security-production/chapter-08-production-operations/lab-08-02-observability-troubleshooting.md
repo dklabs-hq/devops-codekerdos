@@ -60,15 +60,1149 @@ ready, but nobody has practised. Today you build the monitoring, then run the co
 
 ## 🧰 Prerequisites
 
-- Lab 08-01 completed: `ob-docker-host` running with the `orbit-bazaar-prod` stack healthy
-- If you stopped the instance: `aws ec2 start-instances --region ap-south-1 --instance-ids $(cat ~/labs/lab-08-01/instance-id.txt)` and wait two minutes
+- Docker Engine from [Lab 01-01](../../module-01-docker-foundations/chapter-01-docker-engine-containers/lab-01-01-docker-engine-first-containers.md), working without `sudo`
+- AWS CLI v2 with permissions for EC2, IAM, S3, SSM and ECR, and the Session Manager plugin (Lab 08-01 Prerequisites)
+- **No earlier lab is needed.** The **Start here** block creates this lab's starting point: the running Lab 08-01 host `ob-docker-host` with a healthy `orbit-bazaar-prod` stack. If it is not running (stopped, terminated, or you missed Lab 08-01), the block builds it for you: about 15 minutes, so start it before class or at the very beginning. Run it even if you did the previous lab — it only writes inside `~/labs/lab-08-02`.
+
+<details>
+<summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (always run it, even if you did the previous lab)</summary>
 
 ```bash
-export IID=$(cat ~/labs/lab-08-01/instance-id.txt)
-aws ssm describe-instance-information --region ap-south-1 --filters Key=InstanceIds,Values="$IID" --query 'InstanceInformationList[0].PingStatus' --output text
+mkdir -p ~/labs/lab-08-02
+cat > ~/labs/lab-08-02/start-lab.sh <<'START_SH'
+#!/usr/bin/env bash
+# Lab 08-02 — Start here. Creates everything this lab starts from. Safe to run again.
+set -euo pipefail
+WORK="${WORK:-$HOME/labs/lab-08-02}"; APP="$WORK/orbit-bazaar"
+mkdir -p "$WORK" && cd "$WORK"
+ok() { printf '  ✔ %s\n' "$*"; }
+mkdir -p "$APP/catalog-api" "$APP/catalog-api/app" "$APP/notifier-worker" "$APP/orders-api" "$APP/orders-api/src/main/java/com/orbitbazaar/orders" "$APP/orders-api/src/main/resources" "$APP/storefront" "$APP/storefront/html"
+cat > "$APP/.env" <<'OB_EOF'
+TAG=dev
+REGISTRY=localhost:5000/ob
+OB_EOF
+cat > "$APP/.gitignore" <<'OB_EOF'
+secrets/
+.env
+OB_EOF
+cat > "$APP/catalog-api/.dockerignore" <<'OB_EOF'
+# Never send these to the builder
+data/
+tests/
+**/__pycache__/
+**/*.pyc
+.venv/
+.git/
+*.log
+Dockerfile*
+.dockerignore
+OB_EOF
+cat > "$APP/catalog-api/Dockerfile" <<'OB_EOF'
+FROM python:3.13-slim
+
+ARG APP_VERSION=dev
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    APP_VERSION=${APP_VERSION}
+
+LABEL org.opencontainers.image.title="orbit-bazaar catalog-api" \
+      org.opencontainers.image.vendor="Orbit Bazaar" \
+      org.opencontainers.image.version="${APP_VERSION}"
+
+WORKDIR /app
+
+# 1. Dependencies first: this layer is rebuilt only when requirements.txt changes
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+# 2. Application code last: changes often, rebuilds in seconds
+COPY app/ ./app/
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
+  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+OB_EOF
+cat > "$APP/catalog-api/app/main.py" <<'OB_EOF'
+"""Orbit Bazaar catalog-api — products and prices.
+
+Without DATABASE_URL it serves a built-in product list ("memory").
+With DATABASE_URL (or DATABASE_URL_FILE) it reads products from PostgreSQL ("postgres").
+"""
+import os
+import socket
+
+from contextlib import asynccontextmanager
+
+import psycopg
+from fastapi import FastAPI, HTTPException, Response
+
+APP_VERSION = os.getenv("APP_VERSION", "dev")
+
+SEED = [
+    ("OB-FILTER-COFFEE", "Filter Coffee Kit", 449, "Kaveri Roasters"),
+    ("OB-ILKAL-SAREE", "Handloom Cotton Saree", 1299, "Ilkal Weavers Co-op"),
+    ("OB-MILLET-BOX", "Millet Snack Box", 299, "Namma Millets"),
+    ("OB-CHANNAPATNA", "Channapatna Wooden Toy Set", 649, "Channapatna Crafts"),
+    ("OB-COORG-HONEY", "Coorg Wild Honey 500 g", 399, "Coorg Bee Farmers"),
+]
+
+
+def database_url():
+    url = os.getenv("DATABASE_URL")
+    path = os.getenv("DATABASE_URL_FILE")
+    if not url and path:
+        with open(path, encoding="utf-8") as f:
+            url = f.read().strip()
+    return url
+
+
+def rows_to_products(rows):
+    return [{"id": r[0], "sku": r[1], "name": r[2], "price": r[3], "seller": r[4]} for r in rows]
+
+
+def init_db(url):
+    with psycopg.connect(url, connect_timeout=5) as conn:
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS products ("
+            " id SERIAL PRIMARY KEY, sku TEXT UNIQUE NOT NULL, name TEXT NOT NULL,"
+            " price INTEGER NOT NULL, seller TEXT NOT NULL)"
+        )
+        if conn.execute("SELECT count(*) FROM products").fetchone()[0] == 0:
+            conn.cursor().executemany(
+                "INSERT INTO products (sku, name, price, seller) VALUES (%s, %s, %s, %s)", SEED
+            )
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    url = database_url()
+    if url:
+        init_db(url)
+        print("catalog-api: using PostgreSQL", flush=True)
+    else:
+        print("catalog-api: no DATABASE_URL, serving the built-in product list", flush=True)
+    yield
+
+
+app = FastAPI(title="Orbit Bazaar catalog-api", version=APP_VERSION, lifespan=lifespan)
+
+
+def load_products():
+    url = database_url()
+    if not url:
+        return "memory", rows_to_products([(i + 1, *p) for i, p in enumerate(SEED)])
+    with psycopg.connect(url, connect_timeout=3) as conn:
+        rows = conn.execute("SELECT id, sku, name, price, seller FROM products ORDER BY id").fetchall()
+    return "postgres", rows_to_products(rows)
+
+
+@app.get("/health")
+def health(response: Response):
+    url = database_url()
+    if not url:
+        return {"status": "ok", "database": "not configured"}
+    try:
+        with psycopg.connect(url, connect_timeout=2) as conn:
+            conn.execute("SELECT 1")
+        return {"status": "ok", "database": "connected"}
+    except Exception as exc:  # noqa: BLE001 — report any database error as unhealthy
+        response.status_code = 503
+        return {"status": "error", "database": str(exc).splitlines()[0]}
+
+
+@app.get("/products")
+def products():
+    source, items = load_products()
+    return {"source": source, "count": len(items), "products": items}
+
+
+@app.get("/products/{product_id}")
+def product(product_id: int):
+    _, items = load_products()
+    for item in items:
+        if item["id"] == product_id:
+            return item
+    raise HTTPException(status_code=404, detail="product not found")
+
+
+@app.get("/version")
+def version():
+    return {"service": "catalog-api", "version": APP_VERSION, "host": socket.gethostname()}
+OB_EOF
+cat > "$APP/catalog-api/requirements.txt" <<'OB_EOF'
+fastapi==0.115.6
+uvicorn==0.34.0
+psycopg[binary]==3.2.3
+OB_EOF
+cat > "$APP/compose.override.yaml" <<'OB_EOF'
+# Development additions — loaded automatically by `docker compose` (never in production).
+services:
+  catalog-api:
+    build:
+      context: ./catalog-api
+      args:
+        APP_VERSION: ${TAG}
+    read_only: false                     # compose watch writes synced files into the container
+    ports:
+      - "127.0.0.1:8000:8000"            # call the API directly while developing
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./catalog-api/app
+          target: /app/app
+        - action: rebuild
+          path: ./catalog-api/requirements.txt
+
+  orders-api:
+    build:
+      context: ./orders-api
+      args:
+        APP_VERSION: ${TAG}
+
+  notifier-worker:
+    build:
+      context: ./notifier-worker
+      args:
+        VERSION: ${TAG}
+
+  storefront:
+    build:
+      context: ./storefront
+      args:
+        VERSION: ${TAG}
+
+  adminer:
+    image: adminer:4.8.1
+    profiles: [tools]
+    ports:
+      - "127.0.0.1:8081:8080"
+    networks: [data, tools]
+
+networks:
+  tools: {}
+OB_EOF
+cat > "$APP/compose.prod.yaml" <<'OB_EOF'
+# Production overrides — use with: -f compose.yaml -f compose.prod.yaml  (no compose.override.yaml!)
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    logging: *logging
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 512m }
+
+  redis:
+    logging: *logging
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 128m }
+
+  catalog-api:
+    pull_policy: missing
+    logging: *logging
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 256m }
+
+  orders-api:
+    pull_policy: missing
+    logging: *logging
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 384m }
+
+  notifier-worker:
+    pull_policy: missing
+    logging: *logging
+    deploy:
+      resources:
+        limits: { cpus: "0.25", memory: 128m }
+
+  storefront:
+    pull_policy: missing
+    logging: *logging
+    ports: !override
+      - "127.0.0.1:9080:80"
+    deploy:
+      resources:
+        limits: { cpus: "0.25", memory: 64m }
+OB_EOF
+cat > "$APP/compose.secure.yaml" <<'OB_EOF'
+# Least-privilege runtime — use with: -f compose.yaml -f compose.prod.yaml -f compose.secure.yaml
+x-hardened: &hardened
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  read_only: true
+
+services:
+  catalog-api:
+    <<: *hardened
+    user: "${HOST_UID:?set HOST_UID}:${HOST_GID:?set HOST_GID}"   # must be able to read the secret file
+  orders-api:
+    <<: *hardened
+    user: "10001:10001"
+  notifier-worker:
+    <<: *hardened
+  storefront:
+    <<: *hardened
+    ports: !override
+      - "127.0.0.1:9080:8080"
+  postgres:
+    security_opt: ["no-new-privileges:true"]
+  redis:
+    security_opt: ["no-new-privileges:true"]
+OB_EOF
+cat > "$APP/compose.yaml" <<'OB_EOF'
+# Orbit Bazaar — base: what every environment shares.
+# Dev:  docker compose up -d --build            (also loads compose.override.yaml)
+# Prod: docker compose -p orbit-bazaar-prod --env-file prod.env -f compose.yaml -f compose.prod.yaml up -d
+name: orbit-bazaar
+
+x-app-defaults: &app-defaults
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: catalog
+      POSTGRES_DB: catalog
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks: [data]
+    shm_size: 128mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catalog -d catalog"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  catalog-api:
+    <<: *app-defaults
+    image: ${REGISTRY:?set REGISTRY}/catalog-api:${TAG:?set TAG}
+    environment:
+      DATABASE_URL_FILE: /run/secrets/db_url
+    secrets: [db_url]
+    networks: [app, data]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  orders-api:
+    <<: *app-defaults
+    image: ${REGISTRY:?set REGISTRY}/orders-api:${TAG:?set TAG}
+    environment:
+      REDIS_HOST: redis
+    networks: [app, data]
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  notifier-worker:
+    <<: *app-defaults
+    image: ${REGISTRY:?set REGISTRY}/notifier-worker:${TAG:?set TAG}
+    environment:
+      REDIS_URL: redis://redis:6379
+    networks: [data]
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  storefront:
+    image: ${REGISTRY:?set REGISTRY}/storefront:${TAG:?set TAG}
+    ports:
+      - "127.0.0.1:8080:80"
+    networks: [app]
+    depends_on:
+      catalog-api:
+        condition: service_healthy
+      orders-api:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  app: {}
+  data:
+    internal: true
+
+volumes:
+  postgres-data: {}
+
+secrets:
+  db_password:
+    file: ./secrets/db_password
+  db_url:
+    file: ./secrets/db_url
+OB_EOF
+cat > "$APP/notifier-worker/.dockerignore" <<'OB_EOF'
+node_modules/
+npm-debug.log
+.git/
+Dockerfile*
+OB_EOF
+cat > "$APP/notifier-worker/Dockerfile" <<'OB_EOF'
+FROM node:22-alpine
+
+ARG VERSION=dev
+ARG GIT_SHA=unknown
+ARG BUILD_DATE=unknown
+
+ENV NODE_ENV=production \
+    APP_VERSION=${VERSION}
+
+LABEL org.opencontainers.image.title="orbit-bazaar notifier-worker" \
+      org.opencontainers.image.vendor="Orbit Bazaar" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.revision="${GIT_SHA}" \
+      org.opencontainers.image.created="${BUILD_DATE}" \
+      org.opencontainers.image.source="https://git.orbitbazaar.example/platform/notifier-worker"
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY worker.js healthcheck.js ./
+
+USER node
+
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
+  CMD ["node", "healthcheck.js"]
+
+CMD ["node", "worker.js"]
+OB_EOF
+cat > "$APP/notifier-worker/healthcheck.js" <<'OB_EOF'
+// Exit 0 if the worker wrote its heartbeat in the last 15 seconds, else 1.
+const fs = require('fs');
+const file = process.env.HEARTBEAT_FILE || '/tmp/heartbeat';
+try {
+  const age = Date.now() - Number(fs.readFileSync(file, 'utf8'));
+  process.exit(age < 15000 ? 0 : 1);
+} catch {
+  process.exit(1);
+}
+OB_EOF
+cat > "$APP/notifier-worker/package-lock.json" <<'OB_EOF'
+{
+  "name": "notifier-worker",
+  "version": "1.0.0",
+  "lockfileVersion": 3,
+  "requires": true,
+  "packages": {
+    "": {
+      "name": "notifier-worker",
+      "version": "1.0.0",
+      "license": "UNLICENSED",
+      "dependencies": {
+        "redis": "4.7.0"
+      }
+    },
+    "node_modules/@redis/bloom": {
+      "version": "1.2.0",
+      "resolved": "https://registry.npmjs.org/@redis/bloom/-/bloom-1.2.0.tgz",
+      "integrity": "sha512-HG2DFjYKbpNmVXsa0keLHp/3leGJz1mjh09f2RLGGLQZzSHpkmZWuwJbAvo3QcRY8p80m5+ZdXZdYOSBLlp7Cg==",
+      "license": "MIT",
+      "peerDependencies": {
+        "@redis/client": "^1.0.0"
+      }
+    },
+    "node_modules/@redis/client": {
+      "version": "1.6.0",
+      "resolved": "https://registry.npmjs.org/@redis/client/-/client-1.6.0.tgz",
+      "integrity": "sha512-aR0uffYI700OEEH4gYnitAnv3vzVGXCFvYfdpu/CJKvk4pHfLPEy/JSZyrpQ+15WhXe1yJRXLtfQ84s4mEXnPg==",
+      "license": "MIT",
+      "dependencies": {
+        "cluster-key-slot": "1.1.2",
+        "generic-pool": "3.9.0",
+        "yallist": "4.0.0"
+      },
+      "engines": {
+        "node": ">=14"
+      }
+    },
+    "node_modules/@redis/graph": {
+      "version": "1.1.1",
+      "resolved": "https://registry.npmjs.org/@redis/graph/-/graph-1.1.1.tgz",
+      "integrity": "sha512-FEMTcTHZozZciLRl6GiiIB4zGm5z5F3F6a6FZCyrfxdKOhFlGkiAqlexWMBzCi4DcRoyiOsuLfW+cjlGWyExOw==",
+      "license": "MIT",
+      "peerDependencies": {
+        "@redis/client": "^1.0.0"
+      }
+    },
+    "node_modules/@redis/json": {
+      "version": "1.0.7",
+      "resolved": "https://registry.npmjs.org/@redis/json/-/json-1.0.7.tgz",
+      "integrity": "sha512-6UyXfjVaTBTJtKNG4/9Z8PSpKE6XgSyEb8iwaqDcy+uKrd/DGYHTWkUdnQDyzm727V7p21WUMhsqz5oy65kPcQ==",
+      "license": "MIT",
+      "peerDependencies": {
+        "@redis/client": "^1.0.0"
+      }
+    },
+    "node_modules/@redis/search": {
+      "version": "1.2.0",
+      "resolved": "https://registry.npmjs.org/@redis/search/-/search-1.2.0.tgz",
+      "integrity": "sha512-tYoDBbtqOVigEDMAcTGsRlMycIIjwMCgD8eR2t0NANeQmgK/lvxNAvYyb6bZDD4frHRhIHkJu2TBRvB0ERkOmw==",
+      "license": "MIT",
+      "peerDependencies": {
+        "@redis/client": "^1.0.0"
+      }
+    },
+    "node_modules/@redis/time-series": {
+      "version": "1.1.0",
+      "resolved": "https://registry.npmjs.org/@redis/time-series/-/time-series-1.1.0.tgz",
+      "integrity": "sha512-c1Q99M5ljsIuc4YdaCwfUEXsofakb9c8+Zse2qxTadu8TalLXuAESzLvFAvNVbkmSlvlzIQOLpBCmWI9wTOt+g==",
+      "license": "MIT",
+      "peerDependencies": {
+        "@redis/client": "^1.0.0"
+      }
+    },
+    "node_modules/cluster-key-slot": {
+      "version": "1.1.2",
+      "resolved": "https://registry.npmjs.org/cluster-key-slot/-/cluster-key-slot-1.1.2.tgz",
+      "integrity": "sha512-RMr0FhtfXemyinomL4hrWcYJxmX6deFdCxpJzhDttxgO1+bcCnkk+9drydLVDmAMG7NE6aN/fl4F7ucU/90gAA==",
+      "license": "Apache-2.0",
+      "engines": {
+        "node": ">=0.10.0"
+      }
+    },
+    "node_modules/generic-pool": {
+      "version": "3.9.0",
+      "resolved": "https://registry.npmjs.org/generic-pool/-/generic-pool-3.9.0.tgz",
+      "integrity": "sha512-hymDOu5B53XvN4QT9dBmZxPX4CWhBPPLguTZ9MMFeFa/Kg0xWVfylOVNlJji/E7yTZWFd/q9GO5TxDLq156D7g==",
+      "license": "MIT",
+      "engines": {
+        "node": ">= 4"
+      }
+    },
+    "node_modules/redis": {
+      "version": "4.7.0",
+      "resolved": "https://registry.npmjs.org/redis/-/redis-4.7.0.tgz",
+      "integrity": "sha512-zvmkHEAdGMn+hMRXuMBtu4Vo5P6rHQjLoHftu+lBqq8ZTA3RCVC/WzD790bkKKiNFp7d5/9PcSD19fJyyRvOdQ==",
+      "license": "MIT",
+      "workspaces": [
+        "./packages/*"
+      ],
+      "dependencies": {
+        "@redis/bloom": "1.2.0",
+        "@redis/client": "1.6.0",
+        "@redis/graph": "1.1.1",
+        "@redis/json": "1.0.7",
+        "@redis/search": "1.2.0",
+        "@redis/time-series": "1.1.0"
+      }
+    },
+    "node_modules/yallist": {
+      "version": "4.0.0",
+      "resolved": "https://registry.npmjs.org/yallist/-/yallist-4.0.0.tgz",
+      "integrity": "sha512-3wdGidZyq5PB084XLES5TpOSRA3wjXAlIWMhum2kRcv/41Sn2emQ0dycQW4uZXLejwKvg6EsvbdlVL+FYEct7A==",
+      "license": "ISC"
+    }
+  }
+}
+OB_EOF
+cat > "$APP/notifier-worker/package.json" <<'OB_EOF'
+{
+  "name": "notifier-worker",
+  "version": "1.0.0",
+  "description": "Orbit Bazaar notifier-worker: reads order events from Redis and sends SMS confirmations",
+  "main": "worker.js",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "node worker.js"
+  },
+  "dependencies": {
+    "redis": "4.7.0"
+  }
+}
+OB_EOF
+cat > "$APP/notifier-worker/worker.js" <<'OB_EOF'
+// Orbit Bazaar notifier-worker — reads order events from Redis and "sends" SMS confirmations.
+const fs = require('fs');
+const { createClient } = require('redis');
+
+const REDIS_URL = process.env.REDIS_URL || 'redis://localhost:6379';
+const QUEUE = process.env.QUEUE || 'orders:events';
+const HEARTBEAT_FILE = process.env.HEARTBEAT_FILE || '/tmp/heartbeat';
+
+let running = true;
+const client = createClient({ url: REDIS_URL });
+client.on('error', (err) => console.error(`notifier-worker: redis error: ${err.message}`));
+
+function shutdown(signal) {
+  console.log(`notifier-worker: ${signal} received, finishing the current job`);
+  running = false;
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
+
+async function main() {
+  await client.connect();
+  console.log(`notifier-worker: connected to ${REDIS_URL}, waiting for ${QUEUE}`);
+  while (running) {
+    fs.writeFileSync(HEARTBEAT_FILE, String(Date.now()));
+    const item = await client.brPop(QUEUE, 2); // wait up to 2 s, then loop to check `running`
+    if (!item) continue;
+    const order = JSON.parse(item.element);
+    console.log(`notifier-worker: SMS to ${order.phone}: order #${order.id} for ${order.qty} x ${order.sku} confirmed`);
+  }
+  await client.quit();
+  console.log('notifier-worker: stopped cleanly');
+  process.exit(0);
+}
+
+main().catch((err) => {
+  console.error(`notifier-worker: fatal: ${err.message}`);
+  process.exit(1);
+});
+OB_EOF
+cat > "$APP/orders-api/.dockerignore" <<'OB_EOF'
+target/
+.idea/
+*.iml
+.git/
+Dockerfile*
+OB_EOF
+cat > "$APP/orders-api/Dockerfile" <<'OB_EOF'
+# ---------- stage 1: build ----------
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /src
+
+# 1. Dependencies: rebuilt only when pom.xml changes. Downloads live in a cache mount, not in a layer.
+COPY pom.xml .
+RUN --mount=type=cache,target=/root/.m2 mvn -B -q dependency:go-offline
+
+# 2. Code: compile and package, re-using the same download cache
+COPY src ./src
+RUN --mount=type=cache,target=/root/.m2 mvn -B -q package -DskipTests \
+ && cp target/orders-api.jar application.jar \
+ && java -Djarmode=tools -jar application.jar extract --layers --destination extracted
+
+# ---------- stage 2: runtime ----------
+FROM eclipse-temurin:21-jre-alpine
+
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION} \
+    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
+LABEL org.opencontainers.image.title="orbit-bazaar orders-api" \
+      org.opencontainers.image.vendor="Orbit Bazaar" \
+      org.opencontainers.image.version="${APP_VERSION}"
+
+WORKDIR /app
+# 3. Layers from least to most often changing
+COPY --from=build /src/extracted/dependencies/ ./
+COPY --from=build /src/extracted/spring-boot-loader/ ./
+COPY --from=build /src/extracted/snapshot-dependencies/ ./
+COPY --from=build /src/extracted/application/ ./
+
+EXPOSE 8080
+HEALTHCHECK --interval=10s --timeout=3s --start-period=60s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:8080/actuator/health || exit 1
+ENTRYPOINT ["java", "-jar", "application.jar"]
+OB_EOF
+cat > "$APP/orders-api/pom.xml" <<'OB_EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.4.1</version>
+    <relativePath/>
+  </parent>
+  <groupId>com.orbitbazaar</groupId>
+  <artifactId>orders-api</artifactId>
+  <version>1.0.0</version>
+  <name>orders-api</name>
+  <properties>
+    <java.version>21</java.version>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-redis</artifactId>
+    </dependency>
+  </dependencies>
+  <build>
+    <finalName>orders-api</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>
+OB_EOF
+cat > "$APP/orders-api/src/main/java/com/orbitbazaar/orders/OrderController.java" <<'OB_EOF'
+package com.orbitbazaar.orders;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.net.InetAddress;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicLong;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+public class OrderController {
+
+    record OrderRequest(String sku, int qty, String phone) {}
+    record Order(long id, String sku, int qty, String phone, String createdAt, boolean eventPublished) {}
+
+    private static final String QUEUE = "orders:events";
+    private final List<Order> orders = new CopyOnWriteArrayList<>();
+    private final AtomicLong ids = new AtomicLong(1000);
+    private final StringRedisTemplate redis;
+    private final ObjectMapper json;
+    private final boolean eventsEnabled = System.getenv("REDIS_HOST") != null;
+
+    public OrderController(StringRedisTemplate redis, ObjectMapper json) {
+        this.redis = redis;
+        this.json = json;
+    }
+
+    @PostMapping("/orders")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Order create(@RequestBody OrderRequest req) {
+        long id = ids.incrementAndGet();
+        boolean published = false;
+        if (eventsEnabled) {
+            try {
+                Map<String, Object> event = Map.of("id", id, "sku", req.sku(), "qty", req.qty(), "phone", req.phone());
+                redis.opsForList().leftPush(QUEUE, json.writeValueAsString(event));
+                published = true;
+            } catch (Exception e) {
+                System.err.println("orders-api: could not publish order event: " + e.getMessage());
+            }
+        }
+        Order order = new Order(id, req.sku(), req.qty(), req.phone(), Instant.now().toString(), published);
+        orders.add(order);
+        System.out.println("orders-api: order #" + id + " " + req.qty() + " x " + req.sku() + " (event published: " + published + ")");
+        return order;
+    }
+
+    @GetMapping("/orders")
+    public List<Order> list() {
+        return orders;
+    }
+
+    @GetMapping("/version")
+    public Map<String, String> version() throws Exception {
+        return Map.of("service", "orders-api",
+                "version", System.getenv().getOrDefault("APP_VERSION", "unknown"),
+                "host", InetAddress.getLocalHost().getHostName());
+    }
+}
+OB_EOF
+cat > "$APP/orders-api/src/main/java/com/orbitbazaar/orders/OrdersApplication.java" <<'OB_EOF'
+package com.orbitbazaar.orders;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class OrdersApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(OrdersApplication.class, args);
+    }
+}
+OB_EOF
+cat > "$APP/orders-api/src/main/resources/application.properties" <<'OB_EOF'
+spring.application.name=orders-api
+server.port=8080
+server.shutdown=graceful
+spring.data.redis.host=${REDIS_HOST:localhost}
+spring.data.redis.port=${REDIS_PORT:6379}
+management.endpoints.web.exposure.include=health,info
+management.endpoint.health.probes.enabled=true
+management.health.redis.enabled=false
+OB_EOF
+cat > "$APP/prod.env" <<'OB_EOF'
+TAG=1.3.0
+REGISTRY=localhost:5000/ob
+OB_EOF
+cat > "$APP/storefront/Dockerfile" <<'OB_EOF'
+FROM nginx:1.28-alpine
+ARG VERSION=dev
+LABEL org.opencontainers.image.title="orbit-bazaar storefront" \
+      org.opencontainers.image.vendor="Orbit Bazaar" \
+      org.opencontainers.image.version="${VERSION}"
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY html/ /usr/share/nginx/html/
+HEALTHCHECK --interval=10s --timeout=3s --retries=3 CMD wget -q -O /dev/null http://127.0.0.1/healthz || exit 1
+OB_EOF
+cat > "$APP/storefront/html/index.html" <<'OB_EOF'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit Bazaar — Local sellers, delivered</title>
+  <style>
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #fff7ed; color: #1c1917; }
+    header { background: #7c2d12; color: #fff; padding: 20px 32px; }
+    header h1 { margin: 0; font-size: 26px; }
+    main { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+    #products { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .price { font-size: 21px; font-weight: 700; color: #15803d; }
+    button { margin-top: 10px; background: #ea580c; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+    #status { margin: 16px 0; padding: 12px; border-radius: 8px; background: #e2e8f0; font-family: monospace; }
+    footer { text-align: center; color: #78716c; padding: 24px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header><h1>Orbit Bazaar</h1><div>Local sellers, delivered across Bengaluru · Diwali Sale is live!</div></header>
+  <main>
+    <div id="status">Loading products from catalog-api…</div>
+    <div id="products"></div>
+  </main>
+  <footer>storefront → /api/catalog → catalog-api · /api/orders → orders-api → Redis → notifier-worker · a fictional company</footer>
+  <script>
+    const status = document.getElementById('status');
+    async function load() {
+      try {
+        const res = await fetch('/api/catalog/products');
+        const data = await res.json();
+        status.textContent = `catalog-api: ${data.count} products from ${data.source}`;
+        document.getElementById('products').innerHTML = data.products.map(p => `
+          <div class="card"><h3>${p.name}</h3><div>${p.seller}</div>
+          <div class="price">₹${p.price}</div>
+          <button onclick="order('${p.sku}')">Order 1</button></div>`).join('');
+      } catch (e) { status.textContent = 'catalog-api is not reachable: ' + e; }
+    }
+    async function order(sku) {
+      try {
+        const res = await fetch('/api/orders/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sku, qty: 1, phone: '+91-98450-00001' }) });
+        const o = await res.json();
+        status.textContent = `orders-api: order #${o.id} placed for ${o.sku} (event published: ${o.eventPublished})`;
+      } catch (e) { status.textContent = 'orders-api is not reachable: ' + e; }
+    }
+    load();
+  </script>
+</body>
+</html>
+OB_EOF
+cat > "$APP/storefront/nginx.conf" <<'OB_EOF'
+# Orbit Bazaar storefront: serves the website and routes /api/* to the backend services.
+server {
+    listen 80;
+    server_name _;
+
+    # Docker's embedded DNS server. Resolving at request time (through variables)
+    # means nginx starts even if an API container is not up yet.
+    resolver 127.0.0.11 valid=10s ipv6=off;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    location /api/catalog/ {
+        set $catalog_upstream http://catalog-api:8000;
+        rewrite ^/api/catalog/(.*)$ /$1 break;
+        proxy_pass $catalog_upstream;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    location /api/orders/ {
+        set $orders_upstream http://orders-api:8080;
+        rewrite ^/api/orders/(.*)$ /$1 break;
+        proxy_pass $orders_upstream;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}
+OB_EOF
+ok "source files in orbit-bazaar"
+mkdir -p "$APP/secrets" && chmod 700 "$APP/secrets"
+[ -s "$APP/secrets/db_password" ] || openssl rand -hex 16 > "$APP/secrets/db_password"
+printf 'postgresql://catalog:%s@postgres:5432/catalog\n' "$(cat "$APP/secrets/db_password")" > "$APP/secrets/db_url"
+chmod 600 "$APP/secrets/"*
+ok "secrets in orbit-bazaar/secrets (mode 600)"
+if ! command -v cosign >/dev/null; then
+  V=$(curl -s https://api.github.com/repos/sigstore/cosign/releases/latest | python3 -c 'import sys, json; print(json.load(sys.stdin)["tag_name"].lstrip("v"))' 2>/dev/null) || {
+    echo "  ! could not look up the Cosign version (GitHub API limit?). Install Cosign as in Lab 07-02 Step 7, then run this block again"; exit 1; }
+  curl -sSfL -o /tmp/cosign "https://github.com/sigstore/cosign/releases/download/v${V}/cosign-linux-amd64"
+  sudo install -m 0755 /tmp/cosign /usr/local/bin/cosign
+fi
+ok "$(cosign version 2>&1 | grep -i gitversion | tr -s ' ')"
+if [ ! -s "$WORK/cosign.key" ]; then
+  [ -s "$WORK/cosign.password" ] || { openssl rand -hex 16 > "$WORK/cosign.password"; chmod 600 "$WORK/cosign.password"; }
+  ( cd "$WORK" && COSIGN_PASSWORD=$(cat cosign.password) cosign generate-key-pair >/dev/null 2>&1 && chmod 600 cosign.key )
+fi
+ok "signing keys: cosign.key, cosign.pub, cosign.password (in $WORK)"
+AWS_REGION="${AWS_REGION:-ap-south-1}"
+ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+ECR="$ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com"
+for s in catalog-api orders-api notifier-worker storefront; do
+  aws ecr describe-repositories --region "$AWS_REGION" --repository-names "ob/$s" >/dev/null 2>&1 || \
+    aws ecr create-repository --region "$AWS_REGION" --repository-name "ob/$s" --image-scanning-configuration scanOnPush=true \
+      --image-tag-mutability IMMUTABLE --encryption-configuration encryptionType=AES256 \
+      --tags Key=Application,Value=orbit-bazaar Key=Owner,Value=platform >/dev/null
+done
+ok "ECR repositories ob/* (scan on push, immutable tags)"
+aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$ECR" >/dev/null && ok "logged in to $ECR"
+MISSING=""
+for s in catalog-api orders-api notifier-worker storefront; do
+  aws ecr describe-images --region "$AWS_REGION" --repository-name "ob/$s" --image-ids imageTag=1.3.0 >/dev/null 2>&1 || MISSING="$MISSING $s"
+done
+if [ -n "$MISSING" ]; then
+  echo "  … building and pushing 1.3.0 for:$MISSING (a few minutes)"
+  ( cd "$APP" && REGISTRY="$ECR/ob" TAG=1.3.0 docker compose build -q $MISSING && REGISTRY="$ECR/ob" TAG=1.3.0 docker compose push -q $MISSING )
+fi
+ok "ECR images ob/*:1.3.0"
+BUCKET="ob-releases-$ACCOUNT-$AWS_REGION"
+remote() {  # remote "<shell>" — run as root on the host, wait (up to 15 min), print stdout
+  local id st
+  id=$(aws ssm send-command --region "$AWS_REGION" --instance-ids "$IID" --document-name AWS-RunShellScript \
+    --parameters "$(python3 -c 'import json,sys; print(json.dumps({"commands":[sys.argv[1]]}))' "$1")" --query Command.CommandId --output text)
+  for _ in $(seq 90); do
+    st=$(aws ssm get-command-invocation --region "$AWS_REGION" --command-id "$id" --instance-id "$IID" --query Status --output text 2>/dev/null || echo Pending)
+    case "$st" in Success) break ;; Failed|Cancelled|TimedOut) aws ssm get-command-invocation --region "$AWS_REGION" --command-id "$id" --instance-id "$IID" --query StandardErrorContent --output text; return 1 ;; esac
+    sleep 10
+  done
+  aws ssm get-command-invocation --region "$AWS_REGION" --command-id "$id" --instance-id "$IID" --query StandardOutputContent --output text
+}
+IID=$(aws ec2 describe-instances --region "$AWS_REGION" --filters Name=tag:Name,Values=ob-docker-host Name=instance-state-name,Values=pending,running,stopping,stopped \
+  --query 'Reservations[0].Instances[0].InstanceId' --output text)
+if [ "$IID" != None ]; then
+  aws ec2 start-instances --region "$AWS_REGION" --instance-ids "$IID" >/dev/null 2>&1 || true
+  aws ec2 wait instance-running --region "$AWS_REGION" --instance-ids "$IID"
+  for _ in $(seq 30); do [ "$(aws ssm describe-instance-information --region "$AWS_REGION" --filters Key=InstanceIds,Values="$IID" --query 'InstanceInformationList[0].PingStatus' --output text)" = Online ] && break; sleep 10; done
+  H=$(remote "docker ps --filter label=com.docker.compose.project=orbit-bazaar-prod --format '{{.Status}}' | grep -c '(healthy)' || true" | tr -dc 0-9)
+  if [ "${H:-0}" -ge 6 ]; then echo "$IID" > "$WORK/instance-id.txt"; ok "ob-docker-host $IID is running with a healthy stack"; echo "READY — the starting point for Lab 08-02 is in $WORK"; exit 0; fi
+fi
+echo "  … preparing the Lab 08-01 host for you (about 15 minutes; safe to re-run if interrupted)"
+# 1 Release bucket and the production secret
+aws s3api head-bucket --bucket "$BUCKET" 2>/dev/null || { aws s3api create-bucket --bucket "$BUCKET" --region "$AWS_REGION" --create-bucket-configuration LocationConstraint="$AWS_REGION" >/dev/null
+  aws s3api put-public-access-block --bucket "$BUCKET" --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true; }
+aws ssm get-parameter --region "$AWS_REGION" --name /orbit-bazaar/prod/db_password >/dev/null 2>&1 || \
+  aws ssm put-parameter --region "$AWS_REGION" --name /orbit-bazaar/prod/db_password --type SecureString --value "$(openssl rand -hex 16)" >/dev/null
+ok "bucket $BUCKET and parameter /orbit-bazaar/prod/db_password"
+# 2 Role, instance profile, security group
+if ! aws iam get-role --role-name ob-docker-host-role >/dev/null 2>&1; then
+  aws iam create-role --role-name ob-docker-host-role --tags Key=Application,Value=orbit-bazaar --assume-role-policy-document \
+    '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"ec2.amazonaws.com"},"Action":"sts:AssumeRole"}]}' >/dev/null
+fi
+aws iam attach-role-policy --role-name ob-docker-host-role --policy-arn arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+aws iam attach-role-policy --role-name ob-docker-host-role --policy-arn arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly
+aws iam put-role-policy --role-name ob-docker-host-role --policy-name ob-release-read --policy-document "{\"Version\":\"2012-10-17\",\"Statement\":[
+ {\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":[\"arn:aws:s3:::$BUCKET/releases/*\",\"arn:aws:s3:::$BUCKET/bootstrap/*\"]},
+ {\"Effect\":\"Allow\",\"Action\":[\"ssm:GetParameter\",\"ssm:GetParameters\"],\"Resource\":\"arn:aws:ssm:$AWS_REGION:$ACCOUNT:parameter/orbit-bazaar/prod/*\"}]}"
+aws iam get-instance-profile --instance-profile-name ob-docker-host-profile >/dev/null 2>&1 || { aws iam create-instance-profile --instance-profile-name ob-docker-host-profile >/dev/null; sleep 5; }
+aws iam add-role-to-instance-profile --instance-profile-name ob-docker-host-profile --role-name ob-docker-host-role 2>/dev/null || true
+VPC=$(aws ec2 describe-vpcs --region "$AWS_REGION" --filters Name=is-default,Values=true --query 'Vpcs[0].VpcId' --output text)
+SUBNET=$(aws ec2 describe-subnets --region "$AWS_REGION" --filters Name=vpc-id,Values="$VPC" Name=default-for-az,Values=true --query 'Subnets[0].SubnetId' --output text)
+SG=$(aws ec2 describe-security-groups --region "$AWS_REGION" --filters Name=group-name,Values=ob-docker-host-sg Name=vpc-id,Values="$VPC" --query 'SecurityGroups[0].GroupId' --output text)
+[ "$SG" != None ] || SG=$(aws ec2 create-security-group --region "$AWS_REGION" --group-name ob-docker-host-sg --vpc-id "$VPC" \
+  --description "Orbit Bazaar Docker host - no inbound, admin via SSM" --query GroupId --output text)
+ok "role, instance profile and security group $SG (no inbound rules)"
+# 3 Images in ECR, all four 1.3.0 digests signed
+export COSIGN_PASSWORD=$(cat "$WORK/cosign.password")
+for s in catalog-api orders-api notifier-worker storefront; do
+  D=$(aws ecr describe-images --region "$AWS_REGION" --repository-name "ob/$s" --image-ids imageTag=1.3.0 --query 'imageDetails[0].imageDigest' --output text)
+  cosign verify --key "$WORK/cosign.pub" "$ECR/ob/$s@$D" >/dev/null 2>&1 || cosign sign --yes --key "$WORK/cosign.key" "$ECR/ob/$s@$D" >/dev/null 2>&1
+done
+ok "all four 1.3.0 digests signed with this lab's key"
+# 4 Bootstrap kit and release 1.3.0 in S3
+mkdir -p "$WORK/catchup"
+cat > "$WORK/catchup/deploy.sh" <<'DEPLOY_EOF'
+#!/usr/bin/env bash
+# Orbit Bazaar — deploy a release on this host:   deploy.sh <version>
+#   1 fetch the bundle from S3 (once)   2 every image pinned by digest AND signed   3 pull   4 up --wait   5 current → release
+set -euo pipefail
+V="${1:?usage: deploy.sh <version>}"
+BASE=/opt/orbit-bazaar; REL="$BASE/releases/$V"; REGION="${AWS_REGION:-ap-south-1}"
+ACCOUNT=$(aws sts get-caller-identity --query Account --output text); BUCKET="ob-releases-$ACCOUNT-$REGION"
+
+if [ ! -f "$REL/compose.digests.yaml" ]; then
+  mkdir -p "$REL"
+  aws s3 cp --region "$REGION" --only-show-errors "s3://$BUCKET/releases/$V.tar.gz" - | tar -xz -C "$REL"
+fi
+cd "$REL"
+
+FAIL=0
+N_IMG=$(grep -cE '^[[:space:]]+image:' compose.digests.yaml || true)
+N_PIN=$(grep -cE '^[[:space:]]+image: [^ ]+@sha256:[0-9a-f]{64}$' compose.digests.yaml || true)
+if [ "$N_IMG" -eq 0 ] || [ "$N_IMG" -ne "$N_PIN" ]; then echo "REJECTED  $((N_IMG - N_PIN)) image(s) not pinned by digest"; FAIL=1; fi
+for REF in $(grep -oE '[^ ]+@sha256:[0-9a-f]{64}' compose.digests.yaml); do
+  if cosign verify --key "$BASE/cosign.pub" "$REF" >/dev/null 2>&1; then echo "VERIFIED  $REF"
+  else echo "REJECTED  $REF"; FAIL=1; fi
+done
+if [ "$FAIL" -ne 0 ]; then echo "DEPLOY ABORTED — release $V was not started"; exit 1; fi
+
+ln -sfn "$BASE/secrets" "$REL/secrets"
+C="docker compose -p orbit-bazaar-prod --env-file prod.env -f compose.yaml -f compose.prod.yaml -f compose.secure.yaml -f compose.digests.yaml"
+$C pull --quiet
+$C up -d --remove-orphans --wait --wait-timeout 240
+ln -sfn "$REL" "$BASE/current"
+echo "$(date -Is) deployed $V by ${SUDO_USER:-$(id -un)}" >> "$BASE/deploy.log"
+$C ps --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}'
+DEPLOY_EOF
+cat > "$WORK/catchup/make-release.sh" <<'RELEASE_EOF'
+#!/usr/bin/env bash
+# Build a release bundle and upload it:   make-release.sh <release> [service=tag ...]
+#   default: every service uses tag <release>;   e.g. make-release.sh 1.3.1 catalog-api=1.3.1 orders-api=1.3.0 …
+set -euo pipefail
+: "${WORK:?}" "${APP:?}" "${ECR:?}" "${BUCKET:?}" "${AWS_REGION:?}"
+REL="${1:?usage: make-release.sh <release> [service=tag ...]}"; shift
+SERVICES="catalog-api orders-api notifier-worker storefront"
+declare -A TAGS; for s in $SERVICES; do TAGS[$s]="$REL"; done
+for kv in "$@"; do TAGS[${kv%%=*}]="${kv#*=}"; done
+
+D="$WORK/release-$REL"; rm -rf "$D"; mkdir -p "$D"
+cp "$APP/compose.yaml" "$APP/compose.prod.yaml" "$APP/compose.secure.yaml" "$D/"
+printf 'TAG=%s\nREGISTRY=%s/ob\nHOST_UID=1000\nHOST_GID=1000\n' "$REL" "$ECR" > "$D/prod.env"
+echo "# Release $REL — generated $(date -Is). Every image pinned by digest." > "$D/compose.digests.yaml"
+echo "services:" >> "$D/compose.digests.yaml"
+for s in $SERVICES; do
+  t="${TAGS[$s]}"
+  d=$(aws ecr describe-images --region "$AWS_REGION" --repository-name "ob/$s" --image-ids imageTag="$t" \
+        --query 'imageDetails[0].imageDigest' --output text)
+  printf '  %s:\n    image: %s/ob/%s:%s@%s\n' "$s" "$ECR" "$s" "$t" "$d" >> "$D/compose.digests.yaml"
+done
+tar -czf "$WORK/$REL.tar.gz" -C "$D" .
+aws s3 cp --only-show-errors "$WORK/$REL.tar.gz" "s3://$BUCKET/releases/$REL.tar.gz"
+echo "Release $REL uploaded to s3://$BUCKET/releases/$REL.tar.gz"; grep 'image:' "$D/compose.digests.yaml"
+RELEASE_EOF
+chmod +x "$WORK/catchup/"*.sh
+cp "$WORK/cosign.pub" "$WORK/catchup/cosign.pub"
+tar -czf "$WORK/catchup/bootstrap.tar.gz" -C "$WORK/catchup" deploy.sh cosign.pub
+aws s3 cp --only-show-errors "$WORK/catchup/bootstrap.tar.gz" "s3://$BUCKET/bootstrap/bootstrap.tar.gz"
+( export WORK="$WORK/catchup" APP ECR BUCKET AWS_REGION; "$WORK/make-release.sh" 1.3.0 >/dev/null )
+ok "bootstrap kit and release 1.3.0 uploaded"
+# 5 The instance (user data installs Docker Engine, ECR helper, Cosign, AWS CLI)
+cat > "$WORK/catchup/user-data.sh" <<'USERDATA_EOF'
+#!/bin/bash
+# Orbit Bazaar Docker host — first-boot setup (runs once, as root). Log: /var/log/cloud-init-output.log
+set -euxo pipefail
+export DEBIAN_FRONTEND=noninteractive
+
+# 1. Docker's daemon configuration — written BEFORE Docker is installed so the first start uses it
+mkdir -p /etc/docker
+cat > /etc/docker/daemon.json <<'JSON'
+{
+  "log-driver": "json-file",
+  "log-opts": { "max-size": "10m", "max-file": "3" },
+  "live-restore": true,
+  "no-new-privileges": true
+}
+JSON
+
+# 2. Docker Engine from Docker's own repository
+apt-get update
+apt-get install -y ca-certificates curl amazon-ecr-credential-helper
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+chmod a+r /etc/apt/keyrings/docker.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
+  > /etc/apt/sources.list.d/docker.list
+apt-get update
+apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+systemctl enable --now docker
+usermod -aG docker ubuntu
+
+# 3. Tools: AWS CLI, Cosign (same version as the laptop that signs)
+snap install aws-cli --classic
+curl -fsSL -o /usr/local/bin/cosign "https://github.com/sigstore/cosign/releases/download/__COSIGN_VERSION__/cosign-linux-amd64"
+chmod 755 /usr/local/bin/cosign
+
+# 4. ECR without passwords: Docker asks the credential helper, which uses the instance role
+install -d -o ubuntu -g ubuntu -m 700 /home/ubuntu/.docker
+echo '{ "credHelpers": { "__ECR__": "ecr-login" } }' > /home/ubuntu/.docker/config.json
+chown ubuntu:ubuntu /home/ubuntu/.docker/config.json
+
+# 5. Application layout
+install -d -o ubuntu -g ubuntu -m 750 /opt/orbit-bazaar /opt/orbit-bazaar/bin /opt/orbit-bazaar/releases
+install -d -o ubuntu -g ubuntu -m 700 /opt/orbit-bazaar/secrets
+echo "bootstrap complete $(date -Is)" > /var/log/ob-bootstrap.done
+USERDATA_EOF
+sed -i "s|__COSIGN_VERSION__|$(cosign version 2>/dev/null | awk '/GitVersion/{print $2}')|; s|__ECR__|$ECR|" "$WORK/catchup/user-data.sh"
+if [ "$IID" = None ]; then
+  AMI=$(aws ssm get-parameter --region "$AWS_REGION" --name /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id --query Parameter.Value --output text)
+  for _ in 1 2 3 4 5 6; do
+    IID=$(aws ec2 run-instances --region "$AWS_REGION" --image-id "$AMI" --instance-type t3.medium --subnet-id "$SUBNET" --security-group-ids "$SG" \
+      --iam-instance-profile Name=ob-docker-host-profile --metadata-options HttpTokens=required,HttpPutResponseHopLimit=1,HttpEndpoint=enabled \
+      --block-device-mappings 'DeviceName=/dev/sda1,Ebs={VolumeSize=20,VolumeType=gp3,Encrypted=true,DeleteOnTermination=true}' \
+      --user-data "file://$WORK/catchup/user-data.sh" \
+      --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=ob-docker-host},{Key=Application,Value=orbit-bazaar},{Key=Environment,Value=prod-training}]' \
+      --query 'Instances[0].InstanceId' --output text 2>/dev/null) && break
+    sleep 10   # a new instance profile needs a few seconds
+  done
+  aws ec2 wait instance-status-ok --region "$AWS_REGION" --instance-ids "$IID"
+  ok "instance $IID launched"
+fi
+for _ in $(seq 40); do [ "$(aws ssm describe-instance-information --region "$AWS_REGION" --filters Key=InstanceIds,Values="$IID" --query 'InstanceInformationList[0].PingStatus' --output text)" = Online ] && break; sleep 10; done
+# 6 Install the kit and deploy 1.3.0 on the host (Run Command, as ubuntu)
+remote "cloud-init status --wait >/dev/null
+cat > /tmp/ob-catchup.sh <<'X'
+set -e
+export AWS_REGION=$AWS_REGION
+B=ob-releases-\$(aws sts get-caller-identity --query Account --output text)-\$AWS_REGION
+rm -f /opt/orbit-bazaar/cosign.pub
+aws s3 cp --only-show-errors s3://\$B/bootstrap/bootstrap.tar.gz - | tar -xz -C /opt/orbit-bazaar
+mv -f /opt/orbit-bazaar/deploy.sh /opt/orbit-bazaar/bin/deploy.sh && chmod 755 /opt/orbit-bazaar/bin/deploy.sh && chmod 444 /opt/orbit-bazaar/cosign.pub
+P=\$(aws ssm get-parameter --name /orbit-bazaar/prod/db_password --with-decryption --query Parameter.Value --output text)
+( umask 077; printf '%s\n' \"\$P\" > /opt/orbit-bazaar/secrets/db_password; printf 'postgresql://catalog:%s@postgres:5432/catalog\n' \"\$P\" > /opt/orbit-bazaar/secrets/db_url )
+/opt/orbit-bazaar/bin/deploy.sh 1.3.0
+X
+sudo -iu ubuntu bash /tmp/ob-catchup.sh" | tail -8
+echo "$IID" > "$WORK/instance-id.txt"
+ok "ob-docker-host $IID is running Orbit Bazaar 1.3.0"
+echo "READY — the starting point for Lab 08-02 is in $WORK"
+START_SH
+chmod +x ~/labs/lab-08-02/start-lab.sh && ~/labs/lab-08-02/start-lab.sh
 ```
 
-✅ **Checkpoint:** `Online`.
+</details>
+
+✅ **Checkpoint:** the block ends with `READY — the starting point for Lab 08-02 is in …`. Run it again at any time to get back to a clean start.
+
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -89,14 +1223,16 @@ Laptop  ── aws ssm start-session (shell) · port forwarding 13000→3000, 19
 
 ## 🚀 Lab Steps
 
-### Step 0 — Variables (laptop)
+> ⭐ **Core** — everyone finishes these in class (about 60 minutes of hands-on) · 🚀 **Stretch** — for fast finishers, or as homework. `verify.sh` passes on the **core** checks alone; stretch checks are shown separately.
+
+### ⭐ Step 0 — Variables (laptop)
 
 ```bash
 export WORK=~/labs/lab-08-02
 export AWS_REGION=ap-south-1
 export ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 export BUCKET="ob-releases-$ACCOUNT-$AWS_REGION"
-export IID=$(cat ~/labs/lab-08-01/instance-id.txt)
+export IID=$(cat "$WORK/instance-id.txt")
 mkdir -p "$WORK"/{bin,monitoring/grafana/provisioning/datasources,monitoring/grafana/provisioning/dashboards,monitoring/grafana/dashboards} && cd "$WORK"
 echo "$IID $BUCKET"
 ```
@@ -108,7 +1244,7 @@ echo "$IID $BUCKET"
 > 🎫 **Ticket DKR-805 · from the on-call lead:** "When the pager goes off, I want one command that shows
 > the state of the host on one screen. Then I want everyone to know the next five commands by heart."
 
-### Step 1 — The Built-in Toolbox
+### ⭐ Step 1 — The Built-in Toolbox
 
 Open a session (`aws ssm start-session --region "$AWS_REGION" --target "$IID"`), then on the **server**:
 
@@ -145,7 +1281,7 @@ docker system df
 
 ✅ **Checkpoint:** six services healthy; `LogConfig` shows `"max-size":"10m"` and `"max-file":"3"`. Type `exit` twice.
 
-### Step 2 — `ob-status.sh`: One Screen, One Command
+### ⭐ Step 2 — `ob-status.sh`: One Screen, One Command
 
 On the **laptop**:
 
@@ -197,7 +1333,7 @@ the three largest log files, and a count of recent `die`/`oom`/`unhealthy` event
 > 🎫 **Ticket DKR-806 · from the on-call lead:** "Built-in tools show *now*. I need *history* and I need
 > to be *told*. Keep it on the host, reachable only through Session Manager."
 
-### Step 3 — The Monitoring Stack
+### ⭐ Step 3 — The Monitoring Stack
 
 <details>
 <summary>👉 <b>Click to view</b> — create <code>monitoring/compose.monitoring.yaml</code> and <code>.env</code></summary>
@@ -300,7 +1436,7 @@ EOF
 > would want. Keep the list of such exceptions short and written down, pin them by version (or digest),
 > and give them no network exposure. The Lab 07-01 audit will flag cAdvisor as `HIGH` — correctly.
 
-### Step 4 — Prometheus Scrapes and Alert Rules
+### ⭐ Step 4 — Prometheus Scrapes and Alert Rules
 
 <details>
 <summary>👉 <b>Click to view</b> — create <code>monitoring/prometheus.yml</code> and <code>monitoring/alerts.yml</code></summary>
@@ -374,7 +1510,7 @@ EOF
 | `ContainerCPUThrottled` | Slow, not broken: the CPU limit is the bottleneck | Share of scheduling periods in which the container was throttled |
 | `DiskWillFillWithin1h` | Logs or data growing fast | `predict_linear` extrapolates the last 10 minutes |
 
-### Step 5 — Grafana: Data Source and Dashboard
+### ⭐ Step 5 — Grafana: Data Source and Dashboard
 
 <details>
 <summary>👉 <b>Click to view</b> — create the Grafana provisioning files and the dashboard</summary>
@@ -427,7 +1563,7 @@ find "$WORK/monitoring" -type f | sort
 files at start-up — nothing is clicked together by hand, so a rebuilt host gets the same dashboard. The
 Python snippet writes the dashboard JSON with six panels that match the six alerts.
 
-### Step 6 — Ship the Ops Kit and Start Monitoring
+### ⭐ Step 6 — Ship the Ops Kit and Start Monitoring
 
 <details>
 <summary>👉 <b>Click to view</b> — create <code>bin/gameday.sh</code> (used in Part C — shipped now)</summary>
@@ -512,9 +1648,9 @@ line). The two `curl` lines ask Prometheus whether all three targets are `up` an
 
 Keep this session open — note the Grafana password.
 
-### Step 7 — Open the Dashboard
+### ⭐ Step 7 — Open the Dashboard
 
-Two new **laptop** terminals (`export IID=$(cat ~/labs/lab-08-01/instance-id.txt)` in each):
+Two new **laptop** terminals (`export IID=$(cat "$WORK/instance-id.txt")` in each):
 
 ```bash
 aws ssm start-session --region ap-south-1 --target "$IID" --document-name AWS-StartPortForwardingSession --parameters '{"portNumber":["3000"],"localPortNumber":["13000"]}'
@@ -585,7 +1721,7 @@ no unknown containers, and the alerts are green again within about five minutes.
 
 ---
 
-## Part D — Keeping the Host Clean  ·  ~10 min
+## 🚀 Part D — Keeping the Host Clean  ·  ~10 min  ·  *stretch*
 
 > 🎫 **Ticket DKR-808 · from the platform lead:** "Disks fill up slowly too — with old images and
 > releases. Agree a clean-up rule that never deletes what a rollback needs."
@@ -633,12 +1769,12 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 # Lab 08-02 — auto-checks (100 points). Saves $WORK/verify-result.txt
 set -u
 WORK="${WORK:-$HOME/labs/lab-08-02}"; AWS_REGION="${AWS_REGION:-ap-south-1}"
-IID=$(cat "$HOME/labs/lab-08-01/instance-id.txt" 2>/dev/null)
-SCORE=0; MAX=0; OUT=""
+IID=$(cat "$WORK/instance-id.txt" 2>/dev/null)
+SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {
-  local pts=$1 desc=$2 hint=$3 fn=$4; MAX=$((MAX + pts))
-  if "$fn" >/dev/null 2>&1; then SCORE=$((SCORE + pts)); line "$(printf '✅ %-56s %3s/%-3s' "$desc" "$pts" "$pts")"
+  local pts=$1 desc=$2 hint=$3 fn=$4; case "$desc" in "🚀"*) SMAX=$((SMAX + pts)) ;; *) MAX=$((MAX + pts)) ;; esac
+  if "$fn" >/dev/null 2>&1; then case "$desc" in "🚀"*) SSCORE=$((SSCORE + pts)) ;; *) SCORE=$((SCORE + pts)) ;; esac; line "$(printf '✅ %-56s %3s/%-3s' "$desc" "$pts" "$pts")"
   else line "$(printf '❌ %-56s %3s/%-3s' "$desc" 0 "$pts")"; line "      ↳ $hint"; fi
 }
 remote() {
@@ -670,8 +1806,8 @@ check 15 "Host clean: no ob-chatty, no loops, six healthy"      "gameday.sh stop
 check 5  "Every running container has 10m log rotation"         "ob-chatty must be gone" c_logcfg
 check 10 "gameday-notes.md has the four FAULT sections"         "Part C template" c_notes
 line "──────────────────────────────────────────────────────────────────────"
-line "Score: $SCORE/$MAX"
-if [ "$SCORE" -ge 70 ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
+line "Core score: $SCORE/$MAX$([ "$SMAX" -gt 0 ] && echo "   ·   Stretch: $SSCORE/$SMAX")"
+if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
 printf '%s' "$OUT" > "$WORK/verify-result.txt"; echo "Saved to $WORK/verify-result.txt"
 VERIFY_SH
 chmod +x "$WORK/verify.sh"
@@ -689,7 +1825,7 @@ cd "$WORK" && ./verify.sh
 | Status script | 10 |
 | Game day done and cleaned up | 30 |
 | Notes | 10 |
-| **Pass mark** | **70 / 100** |
+| **Pass mark** | **70% of the core points** (stretch checks are extra) |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

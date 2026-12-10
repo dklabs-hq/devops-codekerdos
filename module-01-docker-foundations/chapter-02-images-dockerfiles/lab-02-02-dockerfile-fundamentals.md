@@ -41,7 +41,7 @@ A **Dockerfile** is the recipe for that image:
 | Resource | Name |
 |---|---|
 | Lab folder | `~/labs/lab-02-02` |
-| Source code (shared by later labs) | `~/labs/orbit-bazaar/catalog-api` |
+| Source code (shared by later labs) | `~/labs/lab-02-02/orbit-bazaar/catalog-api` |
 | Images | `orbitbazaar/catalog-api:naive`, `orbitbazaar/catalog-api:1.0.0`, pushed as `localhost:5000/ob/catalog-api:1.0.0` |
 | Container | `ob-catalog-api` on port **8000** |
 
@@ -66,27 +66,44 @@ proper versioning, and a production-style run.
 
 ## 🧰 Prerequisites
 
-- Lab 02-01 completed; `ob-registry` running on `localhost:5000`
+- Docker Engine from [Lab 01-01](../../module-01-docker-foundations/chapter-01-docker-engine-containers/lab-01-01-docker-engine-first-containers.md), working without `sudo`
+- **No earlier lab is needed.** The **Start here** block creates this lab's starting point: the local registry `ob-registry` on `localhost:5000` (from Lab 02-01). Run it even if you did the previous lab — it only writes inside `~/labs/lab-02-02`.
+
+<details>
+<summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (always run it, even if you did the previous lab)</summary>
 
 ```bash
-docker ps --filter name=ob-registry --format '{{.Names}}: {{.Status}}'
-curl -s http://localhost:5000/v2/ && echo "registry OK"
-docker buildx version
+mkdir -p ~/labs/lab-02-02
+cat > ~/labs/lab-02-02/start-lab.sh <<'START_SH'
+#!/usr/bin/env bash
+# Lab 02-02 — Start here. Creates everything this lab starts from. Safe to run again.
+set -euo pipefail
+WORK="${WORK:-$HOME/labs/lab-02-02}"; APP="$WORK/orbit-bazaar"
+mkdir -p "$WORK" && cd "$WORK"
+ok() { printf '  ✔ %s\n' "$*"; }
+# Local registry from Lab 02-01 (started here if it is not running)
+if ! curl -s http://localhost:5000/v2/ >/dev/null 2>&1; then
+  docker start ob-registry >/dev/null 2>&1 || docker run -d --name ob-registry --restart unless-stopped -p 127.0.0.1:5000:5000 \
+    -v ob-registry-data:/var/lib/registry --label app=orbit-bazaar registry:3 >/dev/null
+  sleep 2
+fi
+curl -s http://localhost:5000/v2/ >/dev/null && ok "registry on localhost:5000"
+echo "READY — the starting point for Lab 02-02 is in $WORK"
+START_SH
+chmod +x ~/labs/lab-02-02/start-lab.sh && ~/labs/lab-02-02/start-lab.sh
 ```
 
-✅ **Checkpoint:**
+</details>
 
-| Check | Where | Expected |
-|---|---|---|
-| Registry | First two lines | `ob-registry: Up …` and `{}registry OK` |
-| BuildKit | Last line | A `buildx` version — `docker build` uses BuildKit |
+✅ **Checkpoint:** the block ends with `READY — the starting point for Lab 02-02 is in …`. Run it again at any time to get back to a clean start.
+
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ## 🏗️ Lab Architecture
 
 ```text
-~/labs/orbit-bazaar/catalog-api/          ← build context (what docker build can see)
+~/labs/lab-02-02/orbit-bazaar/catalog-api/          ← build context (what docker build can see)
 ├── app/main.py                           FastAPI app: /health /products /products/{id} /version
 ├── requirements.txt                      fastapi, uvicorn, psycopg — pinned versions
 ├── data/catalog-export.sql               150 MB developer data dump  (must NOT reach the image)
@@ -103,11 +120,13 @@ docker run  ─► ob-catalog-api  :8000  read-only · limits · health check fr
 
 ## 🚀 Lab Steps
 
-### Step 0 — Set Lab Variables and Create the Source Code
+> ⭐ **Core** — everyone finishes these in class (about 60 minutes of hands-on) · 🚀 **Stretch** — for fast finishers, or as homework. `verify.sh` passes on the **core** checks alone; stretch checks are shown separately.
+
+### ⭐ Step 0 — Set Lab Variables and Create the Source Code
 
 ```bash
 export WORK=~/labs/lab-02-02
-export APP=~/labs/orbit-bazaar
+export APP=~/labs/lab-02-02/orbit-bazaar
 export SRC="$APP/catalog-api"
 export REG="localhost:5000"
 mkdir -p "$WORK" "$SRC/app" && cd "$SRC"
@@ -269,7 +288,7 @@ du -sh "$SRC" "$SRC/data"
 > 🎫 **Ticket DKR-205 · from the catalog team:** "Please containerize catalog-api so we stop hearing
 > 'works on my machine'. We just need it to run."
 
-### Step 1 — Write and Build the Naive Dockerfile
+### ⭐ Step 1 — Write and Build the Naive Dockerfile
 
 ```bash
 cat > "$SRC/Dockerfile.naive" <<'EOF'
@@ -293,7 +312,7 @@ sleep 3; curl -s http://localhost:8001/products | head -c 150; echo
 - `COPY . /app` copies **everything** in the context — including the 150 MB dump.
 - `transferring context` shows how much was sent; `time` shows how long it all took.
 
-### Step 2 — Change One Line of Code and Rebuild
+### ⭐ Step 2 — Change One Line of Code and Rebuild
 
 ```bash
 sed -i 's/Filter Coffee Kit/Filter Coffee Kit (new!)/' "$SRC/app/main.py"
@@ -331,7 +350,7 @@ It runs — but it is 1.1 GB, ships a data dump to every server, and rebuilds ev
 > the image is over a gigabyte — with a customer data export inside! Fix the build: small, fast,
 > clean."
 
-### Step 3 — Keep Junk Out of the Context
+### ⭐ Step 3 — Keep Junk Out of the Context
 
 ```bash
 cat > "$SRC/.dockerignore" <<'EOF'
@@ -348,7 +367,7 @@ Dockerfile*
 EOF
 ```
 
-### Step 4 — Write the Production Dockerfile
+### ⭐ Step 4 — Write the Production Dockerfile
 
 ```bash
 cat > "$SRC/Dockerfile" <<'EOF'
@@ -402,7 +421,7 @@ docker image ls orbitbazaar/catalog-api --format 'table {{.Tag}}\t{{.Size}}'
 | `HEALTHCHECK` | Every container from this image checks `/health` itself — no `--health-cmd` needed. Slim images have no `curl`/`wget`, so Python does the request |
 | `CMD [ … ]` | **Exec form**: uvicorn runs as PID 1 directly and receives `SIGTERM` itself |
 
-### Step 5 — Prove the Cache Works
+### ⭐ Step 5 — Prove the Cache Works
 
 ```bash
 sed -i 's/Filter Coffee Kit (new!)/Filter Coffee Kit/' "$SRC/app/main.py"
@@ -428,7 +447,7 @@ Record both sizes and both rebuild times in `~/labs/lab-02-02/evidence.md`. Tick
 > 🎫 **Ticket DKR-207 · from the release manager:** "Every image must say which version it is — in
 > its tag, its labels and its API — and be in our registry."
 
-### Step 6 — Read the Version Everywhere and Push
+### ⭐ Step 6 — Read the Version Everywhere and Push
 
 ```bash
 docker image inspect orbitbazaar/catalog-api:1.0.0 \
@@ -439,7 +458,7 @@ docker tag orbitbazaar/catalog-api:1.0.0 "$REG/ob/catalog-api:1.0.0"
 docker push "$REG/ob/catalog-api:1.0.0"
 ```
 
-### Step 7 — Override the Command, and Meet ENTRYPOINT
+### 🚀 Step 7 — Override the Command, and Meet ENTRYPOINT  ·  *stretch*
 
 ```bash
 docker run --rm orbitbazaar/catalog-api:1.0.0 python -c "import app.main as m; print('import OK, version', m.APP_VERSION)"
@@ -474,7 +493,7 @@ Ticket DKR-207 is done.
 > 🎫 **Ticket DKR-208 · from the SRE lead:** "Run catalog-api with the Lab 01-01 production standard.
 > The health check must come from the image itself."
 
-### Step 8 — The Production Run
+### ⭐ Step 8 — The Production Run
 
 ```bash
 docker rm -f ob-catalog-naive
@@ -530,7 +549,7 @@ cat > "$WORK/break.sh" <<'BREAK_SH'
 #!/usr/bin/env bash
 # Lab 02-02 — Break it & Fix it.   ./break.sh  |  ./break.sh reset
 set -u
-WORK="${WORK:-$HOME/labs/lab-02-02}"; SRC="${SRC:-$HOME/labs/orbit-bazaar/catalog-api}"
+WORK="${WORK:-$HOME/labs/lab-02-02}"; SRC="${SRC:-$WORK/orbit-bazaar/catalog-api}"
 B="$WORK/broken"
 docker rm -f ob-break-3 >/dev/null 2>&1
 if [ "${1:-}" = "reset" ]; then rm -rf "$B"; docker image rm -f $(docker image ls 'ob-break-*' -q) >/dev/null 2>&1; echo "Reset done."; exit 0; fi
@@ -604,12 +623,12 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 02-02 — auto-checks (100 points). Saves $WORK/verify-result.txt
 set -u
-WORK="${WORK:-$HOME/labs/lab-02-02}"; SRC="${SRC:-$HOME/labs/orbit-bazaar/catalog-api}"; REG="${REG:-localhost:5000}"
-SCORE=0; MAX=0; OUT=""
+WORK="${WORK:-$HOME/labs/lab-02-02}"; SRC="${SRC:-$WORK/orbit-bazaar/catalog-api}"; REG="${REG:-localhost:5000}"
+SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {
-  local pts=$1 desc=$2 hint=$3 fn=$4; MAX=$((MAX + pts))
-  if "$fn" >/dev/null 2>&1; then SCORE=$((SCORE + pts)); line "$(printf '✅ %-56s %3s/%-3s' "$desc" "$pts" "$pts")"
+  local pts=$1 desc=$2 hint=$3 fn=$4; case "$desc" in "🚀"*) SMAX=$((SMAX + pts)) ;; *) MAX=$((MAX + pts)) ;; esac
+  if "$fn" >/dev/null 2>&1; then case "$desc" in "🚀"*) SSCORE=$((SSCORE + pts)) ;; *) SCORE=$((SCORE + pts)) ;; esac; line "$(printf '✅ %-56s %3s/%-3s' "$desc" "$pts" "$pts")"
   else line "$(printf '❌ %-56s %3s/%-3s' "$desc" 0 "$pts")"; line "      ↳ $hint"; fi
 }
 I=orbitbazaar/catalog-api:1.0.0
@@ -643,8 +662,8 @@ check 5  "ob-catalog-api runs read-only"                   "--read-only --tmpfs 
 check 5  "Pushed to localhost:5000/ob/catalog-api:1.0.0"   "Step 6" c_pushed
 check 10 "All four break-it images rebuilt as :fixed"      "Break it & Fix it" c_fixed
 line "──────────────────────────────────────────────────────────────────────"
-line "Score: $SCORE/$MAX"
-if [ "$SCORE" -ge 70 ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
+line "Core score: $SCORE/$MAX$([ "$SMAX" -gt 0 ] && echo "   ·   Stretch: $SSCORE/$SMAX")"
+if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
 printf '%s' "$OUT" > "$WORK/verify-result.txt"; echo "Saved to $WORK/verify-result.txt"
 VERIFY_SH
 chmod +x "$WORK/verify.sh"
@@ -661,7 +680,7 @@ cd "$WORK" && ./verify.sh
 | Image: exists, size, exec form, label, health check, `.dockerignore`, layer order | 55 |
 | Running container: healthy, version, read-only | 30 |
 | Pushed to the registry · break-it images fixed | 15 |
-| **Pass mark** | **70 / 100** |
+| **Pass mark** | **70% of the core points** (stretch checks are extra) |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

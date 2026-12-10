@@ -24,9 +24,25 @@ Everything so far ran someone else's image. This chapter opens the box: what an 
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+<!-- study:start -->
+## 📚 Study Materials
+
+| Lab | Lecture notes — read before or after class | Quiz — 10 questions · 15 min · pass 7/10 |
+|---|---|---|
+| Lab 02-01 | [notes-02-01-images-layers-tags-digests.md](notes-02-01-images-layers-tags-digests.md) | [quiz-02-01-images-layers-tags-digests.md](quiz-02-01-images-layers-tags-digests.md) |
+| Lab 02-02 | [notes-02-02-dockerfile-fundamentals.md](notes-02-02-dockerfile-fundamentals.md) | [quiz-02-02-dockerfile-fundamentals.md](quiz-02-02-dockerfile-fundamentals.md) |
+
+**Cheat sheet for the whole chapter:** [cheatsheet-02-images-dockerfiles.md](cheatsheet-02-images-dockerfiles.md) — keep it open during labs and the assignment.
+
+> Answers to the quizzes are kept with the trainer, not in this folder.
+<!-- study:end -->
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 ## 🧰 Before You Start
 
-- Chapter 01 completed
+- Docker Engine from [Lab 01-01](../../module-01-docker-foundations/chapter-01-docker-engine-containers/lab-01-01-docker-engine-first-containers.md), working without `sudo`
+- **No earlier lab is needed:** each lab works in its own folder (`~/labs/lab-NN-NN`); labs and assignments that build on earlier work open with a 🏁 **Start here** block that recreates that work. Run it even if you did the previous lab
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

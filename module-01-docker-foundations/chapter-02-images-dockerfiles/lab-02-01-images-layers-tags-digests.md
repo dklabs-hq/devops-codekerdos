@@ -65,7 +65,7 @@ internet. Before writing the rule, you prove how images really work.
 
 ## 🧰 Prerequisites
 
-- Chapter 1 completed; Docker Engine works without `sudo`
+- Docker Engine from [Lab 01-01](../../module-01-docker-foundations/chapter-01-docker-engine-containers/lab-01-01-docker-engine-first-containers.md), working without `sudo` — no other earlier lab is needed
 - Internet access to Docker Hub (or the trainer's `docker save` file for `nginx:1.28-alpine` and `registry:3`)
 
 ```bash
@@ -100,7 +100,9 @@ WSL2 · Docker Engine
 
 ## 🚀 Lab Steps
 
-### Step 0 — Set Lab Variables
+> ⭐ **Core** — everyone finishes these in class (about 60 minutes of hands-on) · 🚀 **Stretch** — for fast finishers, or as homework. `verify.sh` passes on the **core** checks alone; stretch checks are shown separately.
+
+### ⭐ Step 0 — Set Lab Variables
 
 ```bash
 export WORK=~/labs/lab-02-01
@@ -120,7 +122,7 @@ echo "$WORK | $BASE | $REG"
 > what is in them. Show us how an image is built up, and whether two images that share a base really
 > store it twice."
 
-### Step 1 — Read the Layers of an Official Image
+### ⭐ Step 1 — Read the Layers of an Official Image
 
 ```bash
 docker pull "$BASE"
@@ -148,7 +150,7 @@ docker image inspect "$BASE" --format 'OS={{.Os}} Arch={{.Architecture}} Cmd={{j
 
 ---
 
-### Step 2 — Build an Image on Top and Compare
+### ⭐ Step 2 — Build an Image on Top and Compare
 
 You will learn Dockerfiles properly in Lab 02-02; this one has just two lines:
 
@@ -193,7 +195,7 @@ Ticket DKR-201 is done.
 > 🎫 **Ticket DKR-202 · from the SRE lead:** "Staging and prod both say `ob/promo:1.0` but serve
 > different pages. Reproduce it, prove the cause, and show us how to deploy so this can never happen."
 
-### Step 3 — Start a Local Registry and Push Version 1
+### ⭐ Step 3 — Start a Local Registry and Push Version 1
 
 ```bash
 docker run -d --name ob-registry --restart unless-stopped -p 127.0.0.1:5000:5000 \
@@ -228,7 +230,7 @@ echo "$V1" | tee "$WORK/pinned.txt"
 
 ---
 
-### Step 4 — The Hotfix: Push a Different Image With the Same Tag
+### ⭐ Step 4 — The Hotfix: Push a Different Image With the Same Tag
 
 ```bash
 echo '<!DOCTYPE html><title>Orbit Bazaar — Flash Sale v1 HOTFIX</title><h1>Flash Sale v1 (hotfix)</h1>' > "$WORK/promo/index.html"
@@ -249,7 +251,7 @@ echo "Pinned: $(cat "$WORK/pinned.txt")"
 
 ---
 
-### Step 5 — Two "Servers" Pull: by Tag and by Digest
+### ⭐ Step 5 — Two "Servers" Pull: by Tag and by Digest
 
 ```bash
 docker image rm -f "$REG/ob/promo:1.0" "$(cat "$WORK/pinned.txt")" >/dev/null 2>&1
@@ -287,7 +289,7 @@ Ticket DKR-202 is done.
 > 🎫 **Ticket DKR-203 · from the cost team:** "AWS Graviton (arm64) servers are cheaper. Can our
 > images run there? What happens if someone pulls the wrong one?"
 
-### Step 6 — Inspect a Multi-Platform Image
+### ⭐ Step 6 — Inspect a Multi-Platform Image
 
 ```bash
 docker buildx imagetools inspect "$BASE" | head -30
@@ -303,7 +305,7 @@ docker buildx imagetools inspect "$REG/ob/promo:1.0" | grep -E 'MediaType|Platfo
 - When you `docker pull`, Docker picks the entry that matches your machine (`linux/amd64` on most
   laptops). Your own `ob/promo` was built only for your platform.
 
-### Step 7 — Run the Wrong Architecture
+### 🚀 Step 7 — Run the Wrong Architecture  ·  *stretch*
 
 ```bash
 docker run --rm --platform linux/arm64 "$BASE" uname -m; echo "exit code: $?"
@@ -336,7 +338,7 @@ Ticket DKR-203 is done — Lab 03-01's Architect Extension builds real multi-pla
 > on-premises with no internet. Ship them version 1.0 on a USB drive, in a way they can verify. Also:
 > why did our whole office get `toomanyrequests` from Docker Hub yesterday?"
 
-### Step 8 — Save, Checksum, Load
+### ⭐ Step 8 — Save, Checksum, Load
 
 ```bash
 docker pull "$(cat "$WORK/pinned.txt")"
@@ -358,7 +360,7 @@ docker run --rm ob/promo:1.0 cat /usr/share/nginx/html/index.html
   unchanged before anyone loads it.
 - `docker load` imports the archive with its tags.
 
-### Step 9 — Check Your Docker Hub Rate Limit
+### 🚀 Step 9 — Check Your Docker Hub Rate Limit  ·  *stretch*
 
 ```bash
 TOKEN=$(curl -s "https://auth.docker.io/token?service=registry.docker.io&scope=repository:ratelimitpreview/test:pull" \
@@ -464,11 +466,11 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 # Lab 02-01 — auto-checks (100 points). Saves $WORK/verify-result.txt
 set -u
 WORK="${WORK:-$HOME/labs/lab-02-01}"; REG="${REG:-localhost:5000}"
-SCORE=0; MAX=0; OUT=""
+SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {
-  local pts=$1 desc=$2 hint=$3 fn=$4; MAX=$((MAX + pts))
-  if "$fn" >/dev/null 2>&1; then SCORE=$((SCORE + pts)); line "$(printf '✅ %-56s %3s/%-3s' "$desc" "$pts" "$pts")"
+  local pts=$1 desc=$2 hint=$3 fn=$4; case "$desc" in "🚀"*) SMAX=$((SMAX + pts)) ;; *) MAX=$((MAX + pts)) ;; esac
+  if "$fn" >/dev/null 2>&1; then case "$desc" in "🚀"*) SSCORE=$((SSCORE + pts)) ;; *) SCORE=$((SCORE + pts)) ;; esac; line "$(printf '✅ %-56s %3s/%-3s' "$desc" "$pts" "$pts")"
   else line "$(printf '❌ %-56s %3s/%-3s' "$desc" 0 "$pts")"; line "      ↳ $hint"; fi
 }
 ACCEPT='Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json'
@@ -494,8 +496,8 @@ check 15 "Tarball and checksum verify"                  "Step 8" c_tarball
 check 10 "break-answers.md answers INC-1 to INC-4"      "Break it & Fix it" c_answers
 check 20 "INC-4 pinned reference is correct"            "Use the digest of tag 1.4.0 from the registry" c_inc4
 line "──────────────────────────────────────────────────────────────────────"
-line "Score: $SCORE/$MAX"
-if [ "$SCORE" -ge 70 ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
+line "Core score: $SCORE/$MAX$([ "$SMAX" -gt 0 ] && echo "   ·   Stretch: $SSCORE/$SMAX")"
+if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
 printf '%s' "$OUT" > "$WORK/verify-result.txt"; echo "Saved to $WORK/verify-result.txt"
 VERIFY_SH
 chmod +x "$WORK/verify.sh"
@@ -513,7 +515,7 @@ cd "$WORK" && ./verify.sh
 | `pinned.txt` format and content (version 1, not the hotfix) | 35 |
 | Tarball with a valid checksum | 15 |
 | Break-it answers, INC-4 digest correct | 30 |
-| **Pass mark** | **70 / 100** |
+| **Pass mark** | **70% of the core points** (stretch checks are extra) |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

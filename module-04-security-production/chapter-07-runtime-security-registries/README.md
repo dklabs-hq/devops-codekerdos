@@ -24,9 +24,26 @@ A pen-test finds a container escape path, and leadership wants only signed image
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+<!-- study:start -->
+## 📚 Study Materials
+
+| Lab | Lecture notes — read before or after class | Quiz — 10 questions · 15 min · pass 7/10 |
+|---|---|---|
+| Lab 07-01 | [notes-07-01-runtime-security-least-privilege.md](notes-07-01-runtime-security-least-privilege.md) | [quiz-07-01-runtime-security-least-privilege.md](quiz-07-01-runtime-security-least-privilege.md) |
+| Lab 07-02 | [notes-07-02-registries-ecr-signing.md](notes-07-02-registries-ecr-signing.md) | [quiz-07-02-registries-ecr-signing.md](quiz-07-02-registries-ecr-signing.md) |
+
+**Cheat sheet for the whole chapter:** [cheatsheet-07-runtime-security-registries.md](cheatsheet-07-runtime-security-registries.md) — keep it open during labs and the assignment.
+
+> Answers to the quizzes are kept with the trainer, not in this folder.
+<!-- study:end -->
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 ## 🧰 Before You Start
 
-- Chapter 06 completed · AWS CLI signed in
+- Docker Engine from [Lab 01-01](../../module-01-docker-foundations/chapter-01-docker-engine-containers/lab-01-01-docker-engine-first-containers.md), working without `sudo`
+- **No earlier lab is needed:** each lab works in its own folder (`~/labs/lab-NN-NN`); labs and assignments that build on earlier work open with a 🏁 **Start here** block that recreates that work. Run it even if you did the previous lab
+- AWS CLI v2 signed in to the training account (Setup 00 Part F) — needed for Lab 07-02 and Assignment 07
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

@@ -41,6 +41,275 @@ database), `pay-admin-net` (adminer ↔ database). Nginx routes `/api/payouts/` 
 
 ## 🧰 Before You Start
 
+**No earlier lab or assignment is needed.** The **Start here** block creates what this assignment starts from: the catalog API source and image `orbitbazaar/catalog-api:1.0.0`, and the `seller-payouts` source and image `orbitbazaar/seller-payouts:1.0.0` (built from **your own** Assignment 02 Dockerfile if it exists, otherwise from a working baseline). It only writes inside `~/labs/assignment-05` and is safe to run again.
+
+<details>
+<summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (always run it first)</summary>
+
+```bash
+mkdir -p ~/labs/assignment-05
+cat > ~/labs/assignment-05/start-lab.sh <<'START_SH'
+#!/usr/bin/env bash
+# Assignment 05 — Start here. Creates everything this assignment starts from. Safe to run again.
+set -euo pipefail
+WORK="${WORK:-$HOME/labs/assignment-05}"; APP="$WORK/orbit-bazaar"
+mkdir -p "$WORK" && cd "$WORK"
+ok() { printf '  ✔ %s\n' "$*"; }
+mkdir -p "$APP/catalog-api" "$APP/catalog-api/app"
+cat > "$APP/catalog-api/.dockerignore" <<'OB_EOF'
+# Never send these to the builder
+data/
+tests/
+**/__pycache__/
+**/*.pyc
+.venv/
+.git/
+*.log
+Dockerfile*
+.dockerignore
+OB_EOF
+cat > "$APP/catalog-api/Dockerfile" <<'OB_EOF'
+FROM python:3.13-slim
+
+ARG APP_VERSION=dev
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    APP_VERSION=${APP_VERSION}
+
+LABEL org.opencontainers.image.title="orbit-bazaar catalog-api" \
+      org.opencontainers.image.vendor="Orbit Bazaar" \
+      org.opencontainers.image.version="${APP_VERSION}"
+
+WORKDIR /app
+
+# 1. Dependencies first: this layer is rebuilt only when requirements.txt changes
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+# 2. Application code last: changes often, rebuilds in seconds
+COPY app/ ./app/
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
+  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+OB_EOF
+cat > "$APP/catalog-api/app/main.py" <<'OB_EOF'
+"""Orbit Bazaar catalog-api — products and prices.
+
+Without DATABASE_URL it serves a built-in product list ("memory").
+With DATABASE_URL (or DATABASE_URL_FILE) it reads products from PostgreSQL ("postgres").
+"""
+import os
+import socket
+
+from contextlib import asynccontextmanager
+
+import psycopg
+from fastapi import FastAPI, HTTPException, Response
+
+APP_VERSION = os.getenv("APP_VERSION", "dev")
+
+SEED = [
+    ("OB-FILTER-COFFEE", "Filter Coffee Kit", 449, "Kaveri Roasters"),
+    ("OB-ILKAL-SAREE", "Handloom Cotton Saree", 1299, "Ilkal Weavers Co-op"),
+    ("OB-MILLET-BOX", "Millet Snack Box", 299, "Namma Millets"),
+    ("OB-CHANNAPATNA", "Channapatna Wooden Toy Set", 649, "Channapatna Crafts"),
+]
+
+
+def database_url():
+    url = os.getenv("DATABASE_URL")
+    path = os.getenv("DATABASE_URL_FILE")
+    if not url and path:
+        with open(path, encoding="utf-8") as f:
+            url = f.read().strip()
+    return url
+
+
+def rows_to_products(rows):
+    return [{"id": r[0], "sku": r[1], "name": r[2], "price": r[3], "seller": r[4]} for r in rows]
+
+
+def init_db(url):
+    with psycopg.connect(url, connect_timeout=5) as conn:
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS products ("
+            " id SERIAL PRIMARY KEY, sku TEXT UNIQUE NOT NULL, name TEXT NOT NULL,"
+            " price INTEGER NOT NULL, seller TEXT NOT NULL)"
+        )
+        if conn.execute("SELECT count(*) FROM products").fetchone()[0] == 0:
+            conn.cursor().executemany(
+                "INSERT INTO products (sku, name, price, seller) VALUES (%s, %s, %s, %s)", SEED
+            )
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    url = database_url()
+    if url:
+        init_db(url)
+        print("catalog-api: using PostgreSQL", flush=True)
+    else:
+        print("catalog-api: no DATABASE_URL, serving the built-in product list", flush=True)
+    yield
+
+
+app = FastAPI(title="Orbit Bazaar catalog-api", version=APP_VERSION, lifespan=lifespan)
+
+
+def load_products():
+    url = database_url()
+    if not url:
+        return "memory", rows_to_products([(i + 1, *p) for i, p in enumerate(SEED)])
+    with psycopg.connect(url, connect_timeout=3) as conn:
+        rows = conn.execute("SELECT id, sku, name, price, seller FROM products ORDER BY id").fetchall()
+    return "postgres", rows_to_products(rows)
+
+
+@app.get("/health")
+def health(response: Response):
+    url = database_url()
+    if not url:
+        return {"status": "ok", "database": "not configured"}
+    try:
+        with psycopg.connect(url, connect_timeout=2) as conn:
+            conn.execute("SELECT 1")
+        return {"status": "ok", "database": "connected"}
+    except Exception as exc:  # noqa: BLE001 — report any database error as unhealthy
+        response.status_code = 503
+        return {"status": "error", "database": str(exc).splitlines()[0]}
+
+
+@app.get("/products")
+def products():
+    source, items = load_products()
+    return {"source": source, "count": len(items), "products": items}
+
+
+@app.get("/products/{product_id}")
+def product(product_id: int):
+    _, items = load_products()
+    for item in items:
+        if item["id"] == product_id:
+            return item
+    raise HTTPException(status_code=404, detail="product not found")
+
+
+@app.get("/version")
+def version():
+    return {"service": "catalog-api", "version": APP_VERSION, "host": socket.gethostname()}
+OB_EOF
+cat > "$APP/catalog-api/requirements.txt" <<'OB_EOF'
+fastapi==0.115.6
+uvicorn==0.34.0
+psycopg[binary]==3.2.3
+OB_EOF
+ok "source files in orbit-bazaar"
+mkdir -p "$WORK/seller-payouts"
+cat > "$WORK/seller-payouts/app.py" <<'OB_EOF'
+"""Orbit Bazaar seller-payouts — how much each seller is paid this week."""
+import os
+import socket
+
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+APP_VERSION = os.getenv("APP_VERSION", "dev")
+COMMISSION = float(os.getenv("COMMISSION_RATE", "0.08"))
+
+SALES = {
+    "kaveri-roasters": [449, 449, 898, 449],
+    "ilkal-weavers": [1299, 2598],
+    "namma-millets": [299, 598, 299, 299, 897],
+}
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/payouts")
+def payouts():
+    seller = request.args.get("seller")
+    sellers = [seller] if seller else sorted(SALES)
+    result = []
+    for s in sellers:
+        if s not in SALES:
+            return jsonify(error=f"unknown seller {s}"), 404
+        gross = sum(SALES[s])
+        fee = round(gross * COMMISSION, 2)
+        result.append({"seller": s, "orders": len(SALES[s]), "gross": gross, "commission": fee, "payout": round(gross - fee, 2)})
+    return {"commission_rate": COMMISSION, "payouts": result}
+
+
+@app.get("/version")
+def version():
+    return {"service": "seller-payouts", "version": APP_VERSION, "host": socket.gethostname()}
+OB_EOF
+cat > "$WORK/seller-payouts/requirements.txt" <<'OB_EOF'
+flask==3.1.0
+gunicorn==23.0.0
+OB_EOF
+ok "source files in seller-payouts"
+mkdir -p "$WORK/seller-payouts"
+cat > "$WORK/seller-payouts/.dockerignore" <<'OB_EOF'
+local.env
+tests/
+docs/
+data/
+__pycache__/
+*.pyc
+.git
+Dockerfile*
+.dockerignore
+OB_EOF
+cat > "$WORK/seller-payouts/Dockerfile" <<'OB_EOF'
+# Baseline Dockerfile (Assignment 02 reference) — your own one is used instead if it exists
+FROM python:3.13-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+ARG APP_VERSION=dev
+ENV APP_VERSION=$APP_VERSION
+LABEL org.opencontainers.image.title="seller-payouts" \
+      org.opencontainers.image.version="$APP_VERSION" \
+      org.opencontainers.image.source="https://git.orbitbazaar.example/finance/seller-payouts"
+COPY app.py .
+USER 10001
+EXPOSE 8090
+HEALTHCHECK --interval=10s --timeout=3s --retries=3 \
+  CMD ["python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=2).status == 200 else 1)"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8090", "--workers", "2", "--worker-tmp-dir", "/tmp", "app:app"]
+OB_EOF
+ok "source files in seller-payouts"
+prev=$HOME/labs/assignment-02/seller-payouts
+if [ -s "$prev/Dockerfile" ]; then cp "$prev/Dockerfile" "$WORK/seller-payouts/Dockerfile"; [ -f "$prev/.dockerignore" ] && cp "$prev/.dockerignore" "$WORK/seller-payouts/"; ok "seller-payouts: your own Dockerfile"; else ok "seller-payouts: baseline Dockerfile"; fi
+image() {  # image <name:tag> <context> [build args…] — build only if it is missing
+  local name=$1 ctx=$2; shift 2
+  if ! docker image inspect "$name" >/dev/null 2>&1; then
+    echo "  … building $name (the first build can take a few minutes)"
+    docker build -q "$@" -t "$name" "$ctx" >/dev/null
+  fi
+  ok "image $name"
+}
+image orbitbazaar/catalog-api:1.0.0 "$APP/catalog-api" --build-arg APP_VERSION=1.0.0
+image orbitbazaar/seller-payouts:1.0.0 "$WORK/seller-payouts" --build-arg APP_VERSION=1.0.0
+echo "READY — the starting point for Assignment 05 is in $WORK"
+START_SH
+chmod +x ~/labs/assignment-05/start-lab.sh && ~/labs/assignment-05/start-lab.sh
+```
+
+</details>
+
+
 ```bash
 export WORK=~/labs/assignment-05
 mkdir -p "$WORK"/{secrets,backups,web/html} && chmod 700 "$WORK/secrets" && cd "$WORK"

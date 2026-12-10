@@ -59,14 +59,199 @@ every storage type, and that a backup can actually be **restored** — the only 
 
 ## 🧰 Prerequisites
 
-- Chapter 4 completed; `orbitbazaar/catalog-api:1.0.0` exists (Lab 02-02)
+- Docker Engine from [Lab 01-01](../../module-01-docker-foundations/chapter-01-docker-engine-containers/lab-01-01-docker-engine-first-containers.md), working without `sudo`
+- **No earlier lab is needed.** The **Start here** block creates this lab's starting point: the catalog API source and the image `orbitbazaar/catalog-api:1.0.0`. Run it even if you did the previous lab — it only writes inside `~/labs/lab-05-01`.
+
+<details>
+<summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (always run it, even if you did the previous lab)</summary>
 
 ```bash
-docker image ls orbitbazaar/catalog-api:1.0.0 --format '{{.Repository}}:{{.Tag}}'
-docker ps -a --filter name=ob-postgres --format '{{.Names}}' | grep . && echo "remove old ob-postgres first" || echo "clean"
+mkdir -p ~/labs/lab-05-01
+cat > ~/labs/lab-05-01/start-lab.sh <<'START_SH'
+#!/usr/bin/env bash
+# Lab 05-01 — Start here. Creates everything this lab starts from. Safe to run again.
+set -euo pipefail
+WORK="${WORK:-$HOME/labs/lab-05-01}"; APP="$WORK/orbit-bazaar"
+mkdir -p "$WORK" && cd "$WORK"
+ok() { printf '  ✔ %s\n' "$*"; }
+mkdir -p "$APP/catalog-api" "$APP/catalog-api/app"
+cat > "$APP/catalog-api/.dockerignore" <<'OB_EOF'
+# Never send these to the builder
+data/
+tests/
+**/__pycache__/
+**/*.pyc
+.venv/
+.git/
+*.log
+Dockerfile*
+.dockerignore
+OB_EOF
+cat > "$APP/catalog-api/Dockerfile" <<'OB_EOF'
+FROM python:3.13-slim
+
+ARG APP_VERSION=dev
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    APP_VERSION=${APP_VERSION}
+
+LABEL org.opencontainers.image.title="orbit-bazaar catalog-api" \
+      org.opencontainers.image.vendor="Orbit Bazaar" \
+      org.opencontainers.image.version="${APP_VERSION}"
+
+WORKDIR /app
+
+# 1. Dependencies first: this layer is rebuilt only when requirements.txt changes
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+# 2. Application code last: changes often, rebuilds in seconds
+COPY app/ ./app/
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
+  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+OB_EOF
+cat > "$APP/catalog-api/app/main.py" <<'OB_EOF'
+"""Orbit Bazaar catalog-api — products and prices.
+
+Without DATABASE_URL it serves a built-in product list ("memory").
+With DATABASE_URL (or DATABASE_URL_FILE) it reads products from PostgreSQL ("postgres").
+"""
+import os
+import socket
+
+from contextlib import asynccontextmanager
+
+import psycopg
+from fastapi import FastAPI, HTTPException, Response
+
+APP_VERSION = os.getenv("APP_VERSION", "dev")
+
+SEED = [
+    ("OB-FILTER-COFFEE", "Filter Coffee Kit", 449, "Kaveri Roasters"),
+    ("OB-ILKAL-SAREE", "Handloom Cotton Saree", 1299, "Ilkal Weavers Co-op"),
+    ("OB-MILLET-BOX", "Millet Snack Box", 299, "Namma Millets"),
+    ("OB-CHANNAPATNA", "Channapatna Wooden Toy Set", 649, "Channapatna Crafts"),
+]
+
+
+def database_url():
+    url = os.getenv("DATABASE_URL")
+    path = os.getenv("DATABASE_URL_FILE")
+    if not url and path:
+        with open(path, encoding="utf-8") as f:
+            url = f.read().strip()
+    return url
+
+
+def rows_to_products(rows):
+    return [{"id": r[0], "sku": r[1], "name": r[2], "price": r[3], "seller": r[4]} for r in rows]
+
+
+def init_db(url):
+    with psycopg.connect(url, connect_timeout=5) as conn:
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS products ("
+            " id SERIAL PRIMARY KEY, sku TEXT UNIQUE NOT NULL, name TEXT NOT NULL,"
+            " price INTEGER NOT NULL, seller TEXT NOT NULL)"
+        )
+        if conn.execute("SELECT count(*) FROM products").fetchone()[0] == 0:
+            conn.cursor().executemany(
+                "INSERT INTO products (sku, name, price, seller) VALUES (%s, %s, %s, %s)", SEED
+            )
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    url = database_url()
+    if url:
+        init_db(url)
+        print("catalog-api: using PostgreSQL", flush=True)
+    else:
+        print("catalog-api: no DATABASE_URL, serving the built-in product list", flush=True)
+    yield
+
+
+app = FastAPI(title="Orbit Bazaar catalog-api", version=APP_VERSION, lifespan=lifespan)
+
+
+def load_products():
+    url = database_url()
+    if not url:
+        return "memory", rows_to_products([(i + 1, *p) for i, p in enumerate(SEED)])
+    with psycopg.connect(url, connect_timeout=3) as conn:
+        rows = conn.execute("SELECT id, sku, name, price, seller FROM products ORDER BY id").fetchall()
+    return "postgres", rows_to_products(rows)
+
+
+@app.get("/health")
+def health(response: Response):
+    url = database_url()
+    if not url:
+        return {"status": "ok", "database": "not configured"}
+    try:
+        with psycopg.connect(url, connect_timeout=2) as conn:
+            conn.execute("SELECT 1")
+        return {"status": "ok", "database": "connected"}
+    except Exception as exc:  # noqa: BLE001 — report any database error as unhealthy
+        response.status_code = 503
+        return {"status": "error", "database": str(exc).splitlines()[0]}
+
+
+@app.get("/products")
+def products():
+    source, items = load_products()
+    return {"source": source, "count": len(items), "products": items}
+
+
+@app.get("/products/{product_id}")
+def product(product_id: int):
+    _, items = load_products()
+    for item in items:
+        if item["id"] == product_id:
+            return item
+    raise HTTPException(status_code=404, detail="product not found")
+
+
+@app.get("/version")
+def version():
+    return {"service": "catalog-api", "version": APP_VERSION, "host": socket.gethostname()}
+OB_EOF
+cat > "$APP/catalog-api/requirements.txt" <<'OB_EOF'
+fastapi==0.115.6
+uvicorn==0.34.0
+psycopg[binary]==3.2.3
+OB_EOF
+ok "source files in orbit-bazaar"
+image() {  # image <name:tag> <context> [build args…] — build only if it is missing
+  local name=$1 ctx=$2; shift 2
+  if ! docker image inspect "$name" >/dev/null 2>&1; then
+    echo "  … building $name (the first build can take a few minutes)"
+    docker build -q "$@" -t "$name" "$ctx" >/dev/null
+  fi
+  ok "image $name"
+}
+image orbitbazaar/catalog-api:1.0.0 "$APP/catalog-api" --build-arg APP_VERSION=1.0.0
+# Leftovers from an earlier attempt would block the names this lab uses
+docker rm -f ob-postgres ob-catalog-api ob-pg-demo ob-pg-bind ob-postgres-restored >/dev/null 2>&1 || true
+docker volume rm ob-postgres-data >/dev/null 2>&1 || true
+ok "no old ob-postgres / ob-catalog-api containers"
+echo "READY — the starting point for Lab 05-01 is in $WORK"
+START_SH
+chmod +x ~/labs/lab-05-01/start-lab.sh && ~/labs/lab-05-01/start-lab.sh
 ```
 
-✅ **Checkpoint:** the image is listed and the second line prints `clean`.
+</details>
+
+✅ **Checkpoint:** the block ends with `READY — the starting point for Lab 05-01 is in …`. Run it again at any time to get back to a clean start.
+
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -90,7 +275,9 @@ Backups (Part D)
 
 ## 🚀 Lab Steps
 
-### Step 0 — Variables, Secrets and the Network
+> ⭐ **Core** — everyone finishes these in class (about 60 minutes of hands-on) · 🚀 **Stretch** — for fast finishers, or as homework. `verify.sh` passes on the **core** checks alone; stretch checks are shown separately.
+
+### ⭐ Step 0 — Variables, Secrets and the Network
 
 ```bash
 export WORK=~/labs/lab-05-01
@@ -112,7 +299,7 @@ docker pull -q "$PG" && docker pull -q alpine:3.21
 > 🎫 **Ticket DKR-501 · from the catalog team:** "We ran Postgres in a container, did `docker rm`, and
 > started it again. The database is empty. What happened, and can we get the data back?"
 
-### Step 1 — Reproduce the Accident
+### ⭐ Step 1 — Reproduce the Accident
 
 ```bash
 docker run -d --name ob-pg-demo -e POSTGRES_PASSWORD=demo "$PG"
@@ -127,7 +314,7 @@ sleep 6
 docker exec ob-pg-demo psql -U postgres -c "SELECT * FROM orders;"
 ```
 
-### Step 2 — Find the Orphan and Recover the Data
+### ⭐ Step 2 — Find the Orphan and Recover the Data
 
 ```bash
 docker volume ls --filter dangling=true
@@ -174,7 +361,7 @@ Ticket DKR-501 is done: the data was recoverable by luck. The rest of the lab re
 > 🎫 **Ticket DKR-502 · from the data team:** "Run the catalog database properly: a volume with a name,
 > a password from a file, a seed on first start — and prove the data survives replacing the container."
 
-### Step 3 — Seed Script and Named Volume
+### ⭐ Step 3 — Seed Script and Named Volume
 
 ```bash
 cat > "$WORK/initdb/10-seller-notes.sql" <<'EOF'
@@ -200,7 +387,7 @@ sleep 10; docker ps --filter name=ob-postgres --format '{{.Names}}: {{.Status}}'
 docker logs ob-postgres 2>&1 | grep -E 'initdb.d/10|ready to accept' | tail -3
 ```
 
-### Step 4 — Connect the Catalog API and Add Data
+### ⭐ Step 4 — Connect the Catalog API and Add Data
 
 ```bash
 docker run -d --name ob-catalog-api --network ob-data-net -p 8000:8000 \
@@ -216,7 +403,7 @@ docker exec ob-postgres psql -U catalog -d catalog -c \
 curl -s http://localhost:8000/products/5; echo
 ```
 
-### Step 5 — Replace the Database Container
+### ⭐ Step 5 — Replace the Database Container
 
 ```bash
 docker rm -f ob-postgres
@@ -266,7 +453,7 @@ Ticket DKR-502 is done.
 > 🎫 **Ticket DKR-503 · from the platform team:** "Developers keep asking: why not just mount a folder
 > from the host for the database? Show them what happens."
 
-### Step 6 — A Database in a Bind Mount
+### 🚀 Step 6 — A Database in a Bind Mount  ·  *stretch*
 
 ```bash
 mkdir -p "$WORK/pgdata-bind" && ls -ldn "$WORK/pgdata-bind"
@@ -313,7 +500,7 @@ Ticket DKR-503 is done.
 > 🎫 **Ticket DKR-504 · from the SRE lead:** "A backup nobody has restored is a hope, not a backup.
 > Take a logical and a physical backup, then restore both into fresh databases and prove the data is there."
 
-### Step 7 — Logical Backup With `pg_dump`
+### ⭐ Step 7 — Logical Backup With `pg_dump`
 
 ```bash
 STAMP=$(date +%Y%m%d-%H%M)
@@ -322,7 +509,7 @@ ls -lh "$WORK/backups/"
 docker run --rm -v "$WORK/backups:/b:ro" "$PG" pg_restore --list "/b/catalog-$STAMP.dump" | grep -E 'TABLE DATA'
 ```
 
-### Step 8 — Physical Backup of the Volume
+### ⭐ Step 8 — Physical Backup of the Volume
 
 ```bash
 docker stop ob-catalog-api ob-postgres
@@ -342,7 +529,7 @@ tar tzf "$WORK/backups/ob-postgres-data-$STAMP.tgz" | grep -E '^\./PG_VERSION$'
   **read-only** and your `backups` folder, and writes a tar archive. Postgres is **stopped** first —
   copying data files of a running database can produce a backup that will not start.
 
-### Step 9 — Disaster, Then Two Restores
+### ⭐ Step 9 — Disaster, Then Two Restores
 
 ```bash
 docker exec ob-postgres psql -U catalog -d catalog -c "DROP TABLE products;"
@@ -463,11 +650,11 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 # Lab 05-01 — auto-checks (100 points). Saves $WORK/verify-result.txt
 set -u
 WORK="${WORK:-$HOME/labs/lab-05-01}"; PG="${PG:-postgres:17-alpine}"
-SCORE=0; MAX=0; OUT=""
+SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {
-  local pts=$1 desc=$2 hint=$3 fn=$4; MAX=$((MAX + pts))
-  if "$fn" >/dev/null 2>&1; then SCORE=$((SCORE + pts)); line "$(printf '✅ %-56s %3s/%-3s' "$desc" "$pts" "$pts")"
+  local pts=$1 desc=$2 hint=$3 fn=$4; case "$desc" in "🚀"*) SMAX=$((SMAX + pts)) ;; *) MAX=$((MAX + pts)) ;; esac
+  if "$fn" >/dev/null 2>&1; then case "$desc" in "🚀"*) SSCORE=$((SSCORE + pts)) ;; *) SCORE=$((SCORE + pts)) ;; esac; line "$(printf '✅ %-56s %3s/%-3s' "$desc" "$pts" "$pts")"
   else line "$(printf '❌ %-56s %3s/%-3s' "$desc" 0 "$pts")"; line "      ↳ $hint"; fi
 }
 q() { docker exec "$1" psql -U catalog -d catalog -tAc "$2" 2>/dev/null; }
@@ -493,8 +680,8 @@ check 10 "A valid volume archive exists"                    "Step 8" c_tgz
 check 15 "ob-postgres-restored has 5 products + 2 notes"    "Step 9" c_restored
 check 10 "incidents.md covers INC-1 to INC-4"               "Break it & Fix it" c_inc
 line "──────────────────────────────────────────────────────────────────────"
-line "Score: $SCORE/$MAX"
-if [ "$SCORE" -ge 70 ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
+line "Core score: $SCORE/$MAX$([ "$SMAX" -gt 0 ] && echo "   ·   Stretch: $SSCORE/$SMAX")"
+if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
 printf '%s' "$OUT" > "$WORK/verify-result.txt"; echo "Saved to $WORK/verify-result.txt"
 VERIFY_SH
 chmod +x "$WORK/verify.sh"
@@ -512,7 +699,7 @@ cd "$WORK" && ./verify.sh
 | Data survived; API on Postgres | 25 |
 | Backups valid and restored | 40 |
 | Break-it write-up | 10 |
-| **Pass mark** | **70 / 100** |
+| **Pass mark** | **70% of the core points** (stretch checks are extra) |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

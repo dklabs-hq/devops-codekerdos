@@ -24,9 +24,25 @@ The security team's scanner blocks the release, and a password turns up in a pub
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+<!-- study:start -->
+## 📚 Study Materials
+
+| Lab | Lecture notes — read before or after class | Quiz — 10 questions · 15 min · pass 7/10 |
+|---|---|---|
+| Lab 04-01 | [notes-04-01-image-scanning-sbom.md](notes-04-01-image-scanning-sbom.md) | [quiz-04-01-image-scanning-sbom.md](quiz-04-01-image-scanning-sbom.md) |
+| Lab 04-02 | [notes-04-02-secrets-build-runtime.md](notes-04-02-secrets-build-runtime.md) | [quiz-04-02-secrets-build-runtime.md](quiz-04-02-secrets-build-runtime.md) |
+
+**Cheat sheet for the whole chapter:** [cheatsheet-04-image-security-secrets.md](cheatsheet-04-image-security-secrets.md) — keep it open during labs and the assignment.
+
+> Answers to the quizzes are kept with the trainer, not in this folder.
+<!-- study:end -->
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 ## 🧰 Before You Start
 
-- Chapter 03 completed
+- Docker Engine from [Lab 01-01](../../module-01-docker-foundations/chapter-01-docker-engine-containers/lab-01-01-docker-engine-first-containers.md), working without `sudo`
+- **No earlier lab is needed:** each lab works in its own folder (`~/labs/lab-NN-NN`); labs and assignments that build on earlier work open with a 🏁 **Start here** block that recreates that work. Run it even if you did the previous lab
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

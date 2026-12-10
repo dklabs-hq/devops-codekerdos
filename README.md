@@ -1,5 +1,8 @@
 # Docker Engineer Program — Beginner to Expert
 
+> **Version 1.0-rc · December 2026.** Environment: WSL2 + Docker Engine on the learner's laptop (decided
+> December 2026). Becomes **1.0** after the trainer pilot run passes.
+
 | Audience | Format | Lectures | Total time | Environments | Scope |
 |---|---|---|---|---|---|
 | Freshers to architects (tech and non-tech backgrounds) in one batch | 100% hands-on labs, no slides | 16 lab lectures + 2 capstone sessions | 36 hours (18 × 2 hrs) + 8 take-home assignments | Own laptop · WSL2 (Ubuntu 24.04) · AWS EC2 and ECR | Docker Engine → images → security → storage and networking → Compose → registries → production host. **Out of scope:** Kubernetes, CI/CD (separate programs) |
@@ -23,8 +26,11 @@ docker-engineer-program/
 │   │   │   └── lab-01-02-lifecycle-exit-codes.svg
 │   │   ├── lab-01-01-docker-engine-first-containers.md
 │   │   ├── lab-01-02-container-operations-troubleshooting.md
-│   │   └── assignment-01-production-container-runbook.md
-│   └── chapter-02-images-dockerfiles/                 same layout: README, images/, 2 labs, 1 assignment
+│   │   ├── assignment-01-production-container-runbook.md
+│   │   ├── notes-01-01-….md · notes-01-02-….md        lecture notes, one per lab
+│   │   ├── quiz-01-01-….md · quiz-01-02-….md          10-question quiz, one per lab
+│   │   └── cheatsheet-01-docker-engine-containers.md  one-page reference for the chapter
+│   └── chapter-02-images-dockerfiles/                 same layout: README, images/, 2 labs, 1 assignment, notes, quizzes, cheat sheet
 ├── module-02-production-images/
 │   ├── chapter-03-image-optimization/
 │   └── chapter-04-image-security-secrets/
@@ -34,8 +40,13 @@ docker-engineer-program/
 ├── module-04-security-production/
 │   ├── chapter-07-runtime-security-registries/
 │   └── chapter-08-production-operations/
-└── capstone/
-    └── README.md                                      Pulse Clinics brief, source code, self-check, rubric
+├── capstone/
+│   └── README.md                                      Pulse Clinics brief, source code, self-check, rubric
+└── answer-keys/                                       TRAINERS ONLY — remove before sharing with learners
+    ├── README.md                                      how to mark: bands, moderation, integrity checks
+    ├── assignment-01…08-…-key.md                      sample answers + marking guide for the 40 manual points
+    ├── capstone-pulse-clinics-key.md                  reference solution and marking guide
+    └── quiz-NN-NN-…-key.md                            answers and explanations for all 16 quizzes
 ```
 
 | Item | Pattern | Example |
@@ -102,7 +113,7 @@ real team: finance, security, SRE, marketing, developers.
 | Networks · volumes | `ob-<tier>-net` · `ob-<service>-data` | `ob-backend-net` · `ob-postgres-data` |
 | Labels on everything | `app=orbit-bazaar`, `env=<env>`, `owner=<team>` | `owner=platform` |
 | AWS resources | `ob-<purpose>` + tags `Application`, `Environment` | `ob-docker-host`, `ob-releases-<account>-<region>` |
-| Working folders | `~/labs/lab-<chapter>-<lab>`, `~/labs/assignment-NN` | `~/labs/lab-03-01` |
+| Working folders | `~/labs/lab-<chapter>-<lab>`, `~/labs/assignment-NN` — each one self-contained, with its own copy of the app in `orbit-bazaar/` | `~/labs/lab-06-02/orbit-bazaar` |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -193,9 +204,10 @@ and the rubric. See [capstone/README.md](capstone/README.md). ✅
 
 | What | Weight | How it is checked |
 |---|---|---|
-| Lab completion (16) | 20% | `verify.sh` result saved in each lab folder (≥ 70/100 to pass) |
+| Lab completion (16) | 20% | `verify.sh` result saved in each lab folder (pass = 70% of the ⭐ core points; 🚀 stretch checks are extra) |
 | Assignments (8) | 40% | 60 points auto-checked by the assignment's `verify.sh`, 40 points by the trainer's rubric (incident reports, runbooks, design notes) |
 | Capstone | 40% | Capstone rubric |
+| Quizzes (16) | formative | 10 questions per lab, 15 minutes, pass 7/10 — used to spot who needs help, not graded into the final mark |
 
 **Auto-checkable** means every lab and assignment includes a `verify.sh` (inside the md file) that
 inspects the learner's real containers, images, files and AWS resources and prints ✅/❌ per check with
@@ -203,13 +215,25 @@ a score. Learners run it as often as they like and submit the saved result.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+## 📚 Study materials
+
+Every chapter folder also has, for each lab, **lecture notes** (`notes-NN-NN-*.md`: the idea in one
+line, key concepts, diagram, essential commands, common mistakes, production practice, five interview
+questions with model answers, official docs) and a **quiz** (`quiz-NN-NN-*.md`: 10 questions at
+Recall / Apply / Analyse level), plus one **cheat sheet** per chapter (`cheatsheet-NN-*.md`: commands,
+rules and a symptom → check → cause table). The chapter README links them under 📚 Study Materials.
+Quiz answers, assignment sample answers and the capstone reference solution are in `answer-keys/`,
+which is for trainers only.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 ## 📄 Lab file format
 
 1. Metadata table — Module · Chapter · Lecture · Duration · Cost · Tools
 2. 🌍 Overview — the problem, analogy table, a diagram from `images/`, 🤔 Quick checks, Naming, Your Scenario
-3. 🎯 Learning Objectives · 🧰 Prerequisites (check commands + ✅ checkpoint)
+3. 🎯 Learning Objectives · 🧰 Prerequisites — with a 🏁 **Start here** block when the lab builds on earlier work, so every lab can be done on its own
 4. 🏗️ Lab Architecture — a text tree of everything the lab builds
-5. 🚀 Lab Steps — Step 0 variables, then Parts A–D, each opening with a 🎫 ticket; every step has commands, 🔍 *What the commands do* and a ✅ *Checkpoint* table
+5. 🚀 Lab Steps — Step 0 variables, then Parts A–D, each opening with a 🎫 ticket; every step is tagged ⭐ Core (everyone, in class) or 🚀 Stretch (fast finishers or homework) and has commands, 🔍 *What the commands do* and a ✅ *Checkpoint* table
 6. 🧪 Break it & Fix it — the break script in a **👉 Click to view** block
 7. 🔎 Final Verification — `verify.sh` in a **👉 Click to view** block · 📸 Evidence to Save
 8. 🏛️ Architect Extension (optional) · 🛠️ Troubleshooting · 🧹 Cleanup

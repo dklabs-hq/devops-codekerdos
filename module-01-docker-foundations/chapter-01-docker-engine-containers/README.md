@@ -27,6 +27,21 @@ evidence instead of guesswork.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+<!-- study:start -->
+## 📚 Study Materials
+
+| Lab | Lecture notes — read before or after class | Quiz — 10 questions · 15 min · pass 7/10 |
+|---|---|---|
+| Lab 01-01 | [notes-01-01-docker-engine-first-containers.md](notes-01-01-docker-engine-first-containers.md) | [quiz-01-01-docker-engine-first-containers.md](quiz-01-01-docker-engine-first-containers.md) |
+| Lab 01-02 | [notes-01-02-container-operations-troubleshooting.md](notes-01-02-container-operations-troubleshooting.md) | [quiz-01-02-container-operations-troubleshooting.md](quiz-01-02-container-operations-troubleshooting.md) |
+
+**Cheat sheet for the whole chapter:** [cheatsheet-01-docker-engine-containers.md](cheatsheet-01-docker-engine-containers.md) — keep it open during labs and the assignment.
+
+> Answers to the quizzes are kept with the trainer, not in this folder.
+<!-- study:end -->
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 ## 🧰 Before You Start
 
 - **[Setup 00](../../module-00-prework/chapter-00-setup/setup-00-workstation-wsl2-aws.md)** done (`setup-check.sh` Linux part ≥ 55/65): WSL2 with Ubuntu 24.04 on Windows 10 22H2 or Windows 11

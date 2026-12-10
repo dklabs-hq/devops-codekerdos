@@ -36,7 +36,7 @@ flags and an attacker can use.
 | Resource | Name |
 |---|---|
 | Lab folder | `~/labs/lab-03-01` |
-| Source code | `~/labs/orbit-bazaar/orders-api` |
+| Source code | `~/labs/lab-03-01/orbit-bazaar/orders-api` |
 | Images | `orbitbazaar/orders-api:naive`, `:stage2`, `:1.0.0`, `:1.0.1`; pushed as `localhost:5000/ob/orders-api` |
 | Container | `ob-orders-api` on port **8080** |
 
@@ -61,22 +61,45 @@ image. You will rebuild their image properly.
 
 ## 🧰 Prerequisites
 
-- Chapter 2 completed; `ob-registry` running on `localhost:5000`
+- Docker Engine from [Lab 01-01](../../module-01-docker-foundations/chapter-01-docker-engine-containers/lab-01-01-docker-engine-first-containers.md), working without `sudo`
 - 4 GB free disk and a good connection — the first Maven build downloads about 150 MB
+- **No earlier lab is needed.** The **Start here** block creates this lab's starting point: the local registry `ob-registry` on `localhost:5000`. Run it even if you did the previous lab — it only writes inside `~/labs/lab-03-01`.
+
+<details>
+<summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (always run it, even if you did the previous lab)</summary>
 
 ```bash
-docker ps --filter name=ob-registry --format '{{.Names}}: {{.Status}}'
-df -h ~ | awk 'NR==2 {print "Free disk:", $4}'
+mkdir -p ~/labs/lab-03-01
+cat > ~/labs/lab-03-01/start-lab.sh <<'START_SH'
+#!/usr/bin/env bash
+# Lab 03-01 — Start here. Creates everything this lab starts from. Safe to run again.
+set -euo pipefail
+WORK="${WORK:-$HOME/labs/lab-03-01}"; APP="$WORK/orbit-bazaar"
+mkdir -p "$WORK" && cd "$WORK"
+ok() { printf '  ✔ %s\n' "$*"; }
+# Local registry from Lab 02-01 (started here if it is not running)
+if ! curl -s http://localhost:5000/v2/ >/dev/null 2>&1; then
+  docker start ob-registry >/dev/null 2>&1 || docker run -d --name ob-registry --restart unless-stopped -p 127.0.0.1:5000:5000 \
+    -v ob-registry-data:/var/lib/registry --label app=orbit-bazaar registry:3 >/dev/null
+  sleep 2
+fi
+curl -s http://localhost:5000/v2/ >/dev/null && ok "registry on localhost:5000"
+echo "READY — the starting point for Lab 03-01 is in $WORK"
+START_SH
+chmod +x ~/labs/lab-03-01/start-lab.sh && ~/labs/lab-03-01/start-lab.sh
 ```
 
-✅ **Checkpoint:** the registry is `Up`, and at least 4 GB is free.
+</details>
+
+✅ **Checkpoint:** the block ends with `READY — the starting point for Lab 03-01 is in …`. Run it again at any time to get back to a clean start.
+
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ## 🏗️ Lab Architecture
 
 ```text
-~/labs/orbit-bazaar/orders-api/            Spring Boot 3.4 · Java 21 · POST/GET /orders · /actuator/health
+~/labs/lab-03-01/orbit-bazaar/orders-api/            Spring Boot 3.4 · Java 21 · POST/GET /orders · /actuator/health
 ├── pom.xml · src/main/java/…  · src/main/resources/application.properties
 ├── Dockerfile.naive        Part A  single stage: Maven image ships to prod          (~800 MB)
 ├── Dockerfile.stage2       Part B  two stages: build → JRE                           (~220 MB)
@@ -91,11 +114,13 @@ docker run ► ob-orders-api :8080 · 384 MiB · JVM uses 75% of the limit · re
 
 ## 🚀 Lab Steps
 
-### Step 0 — Set Lab Variables and Create the Source Code
+> ⭐ **Core** — everyone finishes these in class (about 60 minutes of hands-on) · 🚀 **Stretch** — for fast finishers, or as homework. `verify.sh` passes on the **core** checks alone; stretch checks are shown separately.
+
+### ⭐ Step 0 — Set Lab Variables and Create the Source Code
 
 ```bash
 export WORK=~/labs/lab-03-01
-export APP=~/labs/orbit-bazaar
+export APP=~/labs/lab-03-01/orbit-bazaar
 export SRC="$APP/orders-api"
 export REG="localhost:5000"
 mkdir -p "$WORK" "$SRC/src/main/java/com/orbitbazaar/orders" "$SRC/src/main/resources" && cd "$SRC"
@@ -270,7 +295,7 @@ find "$SRC" -type f | sort
 > 🎫 **Ticket DKR-301 · from the orders team:** "Here's orders-api. We build it with `mvn package` —
 > please containerize it the same way."
 
-### Step 1 — Build and Run the Naive Image
+### ⭐ Step 1 — Build and Run the Naive Image
 
 ```bash
 cat > "$SRC/Dockerfile.naive" <<'EOF'
@@ -292,7 +317,7 @@ curl -s -X POST http://localhost:8081/orders -H 'Content-Type: application/json'
 curl -s http://localhost:8081/actuator/health; echo
 ```
 
-### Step 2 — Look at What Ships to Production
+### ⭐ Step 2 — Look at What Ships to Production
 
 ```bash
 docker run --rm orbitbazaar/orders-api:naive sh -c 'which mvn javac; du -sh /root/.m2 /src; ls /src'
@@ -324,7 +349,7 @@ Ticket DKR-301 is "done" — but nobody should ship this.
 > 🎫 **Ticket DKR-302 · from the security team:** "Our scanner found a compiler, Maven and your source
 > code in the production orders image. Production images contain the runtime and the app — nothing else."
 
-### Step 3 — The First Multi-Stage Dockerfile
+### ⭐ Step 3 — The First Multi-Stage Dockerfile
 
 ```bash
 cat > "$SRC/Dockerfile.stage2" <<'EOF'
@@ -371,7 +396,7 @@ Ticket DKR-302 is done.
 > 🎫 **Ticket DKR-303 · from the orders team lead:** "A one-line Java change takes 4–6 minutes to
 > build, because Maven downloads everything again. Make it fast."
 
-### Step 4 — Measure the Problem
+### ⭐ Step 4 — Measure the Problem
 
 ```bash
 sed -i 's/order #/order no. /' "$SRC/src/main/java/com/orbitbazaar/orders/OrderController.java"
@@ -381,7 +406,7 @@ time docker build --progress=plain -f Dockerfile.stage2 -t orbitbazaar/orders-ap
 `COPY . .` copies the changed source, so the `RUN mvn` step is not cached: Maven starts with an empty
 `/root/.m2` and downloads every plugin and library again.
 
-### Step 5 — Dependency Layer + Cache Mount
+### ⭐ Step 5 — Dependency Layer + Cache Mount
 
 ```bash
 cat > "$SRC/Dockerfile" <<'EOF'
@@ -459,7 +484,7 @@ Record the three times in `~/labs/lab-03-01/evidence.md`. Ticket DKR-303 is done
 > 🎫 **Ticket DKR-304 · from the SRE lead:** "Each release pushes a 25 MB fat jar to every server even
 > when one class changed. And pick the runtime base we standardize on — with reasons."
 
-### Step 6 — Release 1.0.1 and Watch What Gets Pushed
+### ⭐ Step 6 — Release 1.0.1 and Watch What Gets Pushed
 
 ```bash
 docker tag orbitbazaar/orders-api:1.0.0 "$REG/ob/orders-api:1.0.0" && docker push "$REG/ob/orders-api:1.0.0" | tail -2
@@ -479,7 +504,7 @@ docker image history orbitbazaar/orders-api:1.0.1 --format 'table {{.CreatedBy}}
   for the base and the 20+ MB `dependencies` layer, and pushes only the small `application` layer.
 - `diff` of the two layer lists shows exactly which layer changed.
 
-### Step 7 — Compare Runtime Bases
+### 🚀 Step 7 — Compare Runtime Bases  ·  *stretch*
 
 ```bash
 for base in eclipse-temurin:21-jre eclipse-temurin:21-jre-alpine gcr.io/distroless/java21-debian12; do
@@ -499,7 +524,7 @@ docker run --rm --entrypoint sh gcr.io/distroless/java21-debian12 -c 'echo hi' 2
 
 Write your choice and reasons in `evidence.md` — there is no single right answer.
 
-### Step 8 — Run It Like Production
+### ⭐ Step 8 — Run It Like Production
 
 ```bash
 docker rm -f ob-orders-naive
@@ -552,7 +577,7 @@ cat > "$WORK/break.sh" <<'BREAK_SH'
 #!/usr/bin/env bash
 # Lab 03-01 — Break it & Fix it.   ./break.sh  |  ./break.sh reset
 set -u
-WORK="${WORK:-$HOME/labs/lab-03-01}"; SRC="${SRC:-$HOME/labs/orbit-bazaar/orders-api}"; B="$WORK/broken"
+WORK="${WORK:-$HOME/labs/lab-03-01}"; SRC="${SRC:-$WORK/orbit-bazaar/orders-api}"; B="$WORK/broken"
 if [ "${1:-}" = "reset" ]; then rm -rf "$B"; docker image rm -f $(docker image ls 'ob-break-*' -q) >/dev/null 2>&1; echo "Reset done."; exit 0; fi
 rm -rf "$B"
 for n in 1 2 3 4; do mkdir -p "$B/$n"; cp -r "$SRC/pom.xml" "$SRC/src" "$SRC/.dockerignore" "$B/$n/"; done
@@ -619,12 +644,12 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 03-01 — auto-checks (100 points). Saves $WORK/verify-result.txt
 set -u
-WORK="${WORK:-$HOME/labs/lab-03-01}"; SRC="${SRC:-$HOME/labs/orbit-bazaar/orders-api}"; REG="${REG:-localhost:5000}"
-SCORE=0; MAX=0; OUT=""
+WORK="${WORK:-$HOME/labs/lab-03-01}"; SRC="${SRC:-$WORK/orbit-bazaar/orders-api}"; REG="${REG:-localhost:5000}"
+SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {
-  local pts=$1 desc=$2 hint=$3 fn=$4; MAX=$((MAX + pts))
-  if "$fn" >/dev/null 2>&1; then SCORE=$((SCORE + pts)); line "$(printf '✅ %-56s %3s/%-3s' "$desc" "$pts" "$pts")"
+  local pts=$1 desc=$2 hint=$3 fn=$4; case "$desc" in "🚀"*) SMAX=$((SMAX + pts)) ;; *) MAX=$((MAX + pts)) ;; esac
+  if "$fn" >/dev/null 2>&1; then case "$desc" in "🚀"*) SSCORE=$((SSCORE + pts)) ;; *) SCORE=$((SCORE + pts)) ;; esac; line "$(printf '✅ %-56s %3s/%-3s' "$desc" "$pts" "$pts")"
   else line "$(printf '❌ %-56s %3s/%-3s' "$desc" 0 "$pts")"; line "      ↳ $hint"; fi
 }
 I=orbitbazaar/orders-api:1.0.1
@@ -656,8 +681,8 @@ check 5  "384 MiB limit and read-only"                   "Step 8 flags" c_limits
 check 5  "1.0.0 and 1.0.1 pushed"                        "Step 6" c_pushed
 check 5  "All four break-it images rebuilt as :fixed"    "Break it & Fix it" c_fixed
 line "──────────────────────────────────────────────────────────────────────"
-line "Score: $SCORE/$MAX"
-if [ "$SCORE" -ge 70 ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
+line "Core score: $SCORE/$MAX$([ "$SMAX" -gt 0 ] && echo "   ·   Stretch: $SSCORE/$SMAX")"
+if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
 printf '%s' "$OUT" > "$WORK/verify-result.txt"; echo "Saved to $WORK/verify-result.txt"
 VERIFY_SH
 chmod +x "$WORK/verify.sh"
@@ -674,7 +699,7 @@ cd "$WORK" && ./verify.sh
 | Image: size, no build tools, stages, cache mount, layers, label | 55 |
 | Running service: healthy, accepts orders, limits | 30 |
 | Releases pushed · break-it fixed | 15 |
-| **Pass mark** | **70 / 100** |
+| **Pass mark** | **70% of the core points** (stretch checks are extra) |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
