@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Host, bridge and none network modes compared">
+<title>Host, bridge and none network modes compared</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker><marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect x="0" y="0" width="960" height="380" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0017 · host · bridge · none</text>
+<rect x="30" y="80" width="280" height="210" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="44" y="104" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">--network host</text>
+<text x="44" y="126" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">same IPs + hostname as host</text>
+<text x="44" y="143" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">httpd :8090 → reachable, no -p</text>
+<text x="44" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">-p is discarded</text>
+<text x="44" y="177" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">port clashes · NO isolation</text>
+<text x="44" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">use: host monitoring agents</text>
+<rect x="340" y="80" width="280" height="210" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="354" y="104" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">user-defined bridge</text>
+<text x="354" y="126" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">own IP per container</text>
+<text x="354" y="143" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">-p 8091:8090 maps ports</text>
+<text x="354" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">DNS by name, isolation</text>
+<text x="354" y="177" font-size="12" font-weight="normal" fill="#334155" text-anchor="start"></text>
+<text x="354" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">use: almost everything</text>
+<rect x="650" y="80" width="280" height="210" rx="10" fill="#e0ebff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="664" y="104" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">--network none</text>
+<text x="664" y="126" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">only lo (127.0.0.1)</text>
+<text x="664" y="143" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">no DNS, no internet</text>
+<text x="664" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">sha256sum payment files</text>
+<text x="664" y="177" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">with --read-only</text>
+<text x="664" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">use: jobs that must not talk</text>
+</svg>

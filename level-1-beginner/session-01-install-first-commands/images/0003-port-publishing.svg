@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Browser on Windows opens localhost 8080; Docker forwards it to port 80 of the nginx container">
+<title>Browser on Windows opens localhost 8080; Docker forwards it to port 80 of the nginx container</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker><marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect x="0" y="0" width="960" height="380" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0003 · Publishing a port: -p 8080:80</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">HOST port 8080 (left)  →  CONTAINER port 80 (right)</text>
+<rect x="20" y="85" width="250" height="270" rx="10" fill="#e0ebff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="40" y="112" font-size="15" font-weight="bold" fill="#1d63ed" text-anchor="start">Windows</text>
+<rect x="40" y="130" width="210" height="70" rx="10" fill="#fff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="55" y="160" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="start">Browser</text>
+<text x="55" y="184" font-size="13" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">localhost:8080</text>
+<text x="40" y="240" font-size="12" font-weight="normal" fill="#64748b" text-anchor="start">WSL forwards localhost</text>
+<text x="40" y="258" font-size="12" font-weight="normal" fill="#64748b" text-anchor="start">from Windows into Ubuntu</text>
+<rect x="300" y="85" width="640" height="270" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="320" y="112" font-size="15" font-weight="bold" fill="#15803d" text-anchor="start">Ubuntu (WSL2) with Docker Engine</text>
+<rect x="320" y="130" width="170" height="70" rx="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="335" y="160" font-size="13" font-weight="normal" fill="#334155" text-anchor="start">host port</text>
+<text x="335" y="184" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">0.0.0.0:8080</text>
+<line x1="250" y1="165" x2="318" y2="165" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<rect x="560" y="125" width="360" height="210" rx="10" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+<text x="580" y="152" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start" font-family="Consolas, Menlo, monospace">container  ob-welcome</text>
+<text x="580" y="174" font-size="12" font-weight="normal" fill="#64748b" text-anchor="start">image nginx:1.30-alpine · own IP 172.17.0.x</text>
+<rect x="580" y="190" width="150" height="56" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="595" y="223" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start" font-family="Consolas, Menlo, monospace">nginx :80</text>
+<rect x="745" y="190" width="160" height="56" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="755" y="214" font-size="11" font-weight="normal" fill="#b45309" text-anchor="start" font-family="Consolas, Menlo, monospace">/usr/share/nginx/</text>
+<text x="755" y="232" font-size="11" font-weight="normal" fill="#b45309" text-anchor="start" font-family="Consolas, Menlo, monospace">html/index.html</text>
+<text x="580" y="276" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">writable layer: your changes live here…</text>
+<text x="580" y="296" font-size="12" font-weight="bold" fill="#dc2626" text-anchor="start">…and are deleted with  docker rm</text>
+<line x1="490" y1="165" x2="578" y2="210" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<text x="522" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">-p</text>
+<rect x="320" y="230" width="232" height="105" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="335" y="254" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">curl localhost:8080</text>
+<text x="335" y="271" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">docker logs ob-welcome</text>
+<text x="335" y="288" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">docker exec -it ob-welcome sh</text>
+<text x="335" y="305" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">docker stop / start / rm</text>
+</svg>

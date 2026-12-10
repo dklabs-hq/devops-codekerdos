@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Three tiers: web on front and back networks, api and cache on internal back network">
+<title>Three tiers: web on front and back networks, api and cache on internal back network</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker><marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect x="0" y="0" width="960" height="430" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0018 · One door in, nothing out</text>
+<rect x="30" y="70" width="900" height="120" rx="10" fill="#e0ebff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="50" y="94" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">ob-front (bridge)</text>
+<rect x="30" y="220" width="900" height="180" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="50" y="244" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">ob-back (bridge, --internal: no internet)</text>
+<rect x="380" y="110" width="200" height="240" rx="10" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+<text x="480" y="140" font-size="15" font-weight="bold" fill="#7c3aed" text-anchor="middle" font-family="Consolas, Menlo, monospace">ob-web</text>
+<text x="480" y="162" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle">nginx reverse proxy</text>
+<text x="480" y="182" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">127.0.0.1:8080 → 80</text>
+<rect x="60" y="110" width="220" height="60" rx="10" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+<text x="170" y="136" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="middle" font-family="Consolas, Menlo, monospace">ob-outsider</text>
+<text x="170" y="156" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="middle">can't resolve api/cache</text>
+<rect x="640" y="290" width="120" height="60" rx="10" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="700" y="318" font-size="14" font-weight="bold" fill="#0f766e" text-anchor="middle" font-family="Consolas, Menlo, monospace">ob-api</text>
+<text x="700" y="338" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle">:3000 non-root</text>
+<rect x="800" y="290" width="120" height="60" rx="10" fill="#fff" stroke="#ea580c" stroke-width="1.5"/>
+<text x="860" y="318" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="middle" font-family="Consolas, Menlo, monospace">ob-cache</text>
+<text x="860" y="338" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle">redis :6379</text>
+<line x1="580" y1="320" x2="638" y2="320" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="760" y1="320" x2="798" y2="320" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<text x="700" y="380" font-size="12" font-weight="bold" fill="#dc2626" text-anchor="middle">✗ no route to the internet</text>
+</svg>

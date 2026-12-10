@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Lab 0028: the laptop builds, signs and uploads a release bundle to S3 and stores the database password in Parameter Store; an EC2 host with no inbound rules, IMDSv2 hop limit 1 and an instance profile pulls signed images from ECR; deploy.sh verifies signatures and digests before starting the Compose stack; admins connect with Session Manager">
+<title>Lab 0028: the laptop builds, signs and uploads a release bundle to S3 and stores the database password in Parameter Store; an EC2 host with no inbound rules, IMDSv2 hop limit 1 and an instance profile pulls signed images from ECR; deploy.sh verifies signatures and digests before starting the Compose stack; admins connect with Session Manager</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker><marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect x="0" y="0" width="1200" height="720" fill="#ffffff"/>
+<text x="30" y="44" font-size="24" font-weight="bold" fill="#0f172a" text-anchor="start">Lab 0028 · A production Docker host</text>
+<text x="30" y="70" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Built by script · no way in except Session Manager · runs only signed digests</text>
+<rect x="30" y="100" width="280" height="230" rx="10" fill="#e0ebff" stroke="#1d63ed" stroke-width="1.8"/>
+<text x="170.0" y="124" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="middle">Laptop (WSL2)</text>
+<text x="48" y="152" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">docker compose build · push → ECR</text>
+<text x="48" y="175" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">cosign sign &lt;digest&gt;</text>
+<text x="48" y="198" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">make-release.sh 1.3.0 → S3</text>
+<text x="48" y="221" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">  compose files + prod.env</text>
+<text x="48" y="244" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">  + compose.digests.yaml</text>
+<text x="48" y="267" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">put-parameter → Parameter Store</text>
+<text x="48" y="290" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">aws ssm start-session → host</text>
+<rect x="30" y="360" width="280" height="74" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="170.0" y="384" font-size="14" font-weight="bold" fill="#0f766e" text-anchor="middle">S3  ob-releases-…</text>
+<text x="170.0" y="406" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="middle">bootstrap/ · releases/&lt;v&gt;.tar.gz</text>
+<rect x="30" y="450" width="280" height="74" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="170.0" y="474" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="middle">SSM Parameter Store</text>
+<text x="170.0" y="496" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="middle">/orbit-bazaar/prod/db_password</text>
+<rect x="30" y="540" width="280" height="74" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.8"/>
+<text x="170.0" y="564" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="middle">Amazon ECR</text>
+<text x="170.0" y="586" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="middle">ob/* · signed digests · IMMUTABLE</text>
+<line x1="170" y1="330" x2="170" y2="358" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="370" y="95" width="800" height="600" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="390" y="122" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="start">AWS · ap-south-1 · default VPC</text>
+<rect x="390" y="140" width="760" height="535" rx="12" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+<text x="410" y="166" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="start">EC2  ob-docker-host  ·  t3.medium · Ubuntu 24.04 · gp3 20 GB encrypted</text>
+<rect x="410" y="180" width="350" height="150" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="585" y="204" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="middle">Front door</text>
+<text x="426" y="228" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">SG ob-docker-host-sg: inbound NONE</text>
+<text x="426" y="250" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">no SSH port · no key pair</text>
+<text x="426" y="272" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">IMDSv2 required · hop limit 1</text>
+<text x="426" y="294" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">  → containers can't reach the role</text>
+<rect x="780" y="180" width="350" height="150" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+<text x="955" y="204" font-size="14" font-weight="bold" fill="#15803d" text-anchor="middle">Identity: instance profile</text>
+<text x="796" y="228" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">AmazonSSMManagedInstanceCore</text>
+<text x="796" y="250" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">AmazonEC2ContainerRegistryReadOnly</text>
+<text x="796" y="272" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">ob-release-read: s3 releases/* ·</text>
+<text x="796" y="294" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">  ssm parameter /orbit-bazaar/prod/*</text>
+<rect x="410" y="345" width="350" height="135" rx="10" fill="#e0ebff" stroke="#1d63ed" stroke-width="1.6"/>
+<text x="585" y="369" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="middle">User data (first boot)</text>
+<text x="426" y="393" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">daemon.json: log rotation, live-restore,</text>
+<text x="426" y="414" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">  no-new-privileges</text>
+<text x="426" y="435" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">Docker Engine · ecr-login helper</text>
+<text x="426" y="456" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">aws-cli · cosign (pinned)</text>
+<rect x="780" y="345" width="350" height="135" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="955" y="369" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="middle" font-family="Consolas, Menlo, monospace">deploy.sh &lt;version&gt;</text>
+<text x="796" y="393" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">1 fetch bundle from S3</text>
+<text x="796" y="414" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">2 every image @sha256 + cosign verify</text>
+<text x="796" y="435" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">  with /opt/orbit-bazaar/cosign.pub</text>
+<text x="796" y="456" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start">3 pull · up --wait · current → release</text>
+<rect x="410" y="495" width="720" height="165" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.6"/>
+<text x="430" y="520" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">orbit-bazaar-prod  (compose.yaml + prod + secure + digests)</text>
+<rect x="430" y="535" width="215" height="38" rx="8" fill="#fff" stroke="#ea580c" stroke-width="1.5"/>
+<text x="537" y="559" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">postgres</text>
+<rect x="660" y="535" width="215" height="38" rx="8" fill="#fff" stroke="#ea580c" stroke-width="1.5"/>
+<text x="767" y="559" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">redis</text>
+<rect x="890" y="535" width="215" height="38" rx="8" fill="#fff" stroke="#ea580c" stroke-width="1.5"/>
+<text x="997" y="559" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">catalog-api</text>
+<rect x="430" y="583" width="215" height="38" rx="8" fill="#fff" stroke="#ea580c" stroke-width="1.5"/>
+<text x="537" y="607" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">orders-api</text>
+<rect x="660" y="583" width="215" height="38" rx="8" fill="#fff" stroke="#ea580c" stroke-width="1.5"/>
+<text x="767" y="607" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">notifier-worker</text>
+<rect x="890" y="583" width="215" height="38" rx="8" fill="#fff" stroke="#ea580c" stroke-width="1.5"/>
+<text x="997" y="607" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">storefront</text>
+<text x="430" y="650" font-size="11.5" font-weight="normal" fill="#334155" text-anchor="start">storefront → 127.0.0.1:9080 only · secrets/ from Parameter Store (600) · releases/1.3.0, 1.3.1 kept for rollback</text>
+<line x1="312" y1="397" x2="388" y2="397" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<text x="350" y="389" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="middle" font-style="italic">bundle</text>
+<line x1="312" y1="487" x2="388" y2="487" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<text x="350" y="479" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="middle" font-style="italic">secret</text>
+<line x1="312" y1="577" x2="388" y2="577" stroke="#ea580c" stroke-width="2" marker-end="url(#arro)"/>
+<text x="350" y="569" font-size="10.5" font-weight="normal" fill="#ea580c" text-anchor="middle" font-style="italic">images</text>
+</svg>

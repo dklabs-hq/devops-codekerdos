@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="WordPress mini project architecture">
+<title>WordPress mini project architecture</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker><marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect x="0" y="0" width="960" height="440" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0021 · Mini Project 5A — the Orbit Bazaar blog</text>
+<rect x="30" y="70" width="900" height="110" rx="10" fill="#e0ebff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="50" y="94" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">frontend</text>
+<rect x="30" y="200" width="900" height="150" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="50" y="224" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">backend (internal)</text>
+<rect x="340" y="100" width="260" height="200" rx="10" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+<text x="470" y="128" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="middle" font-family="Consolas, Menlo, monospace">blog  (ob/blog:1.0.0)</text>
+<text x="355" y="152" font-size="11" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">FROM wordpress:7.1-php8.4-apache</text>
+<text x="355" y="168" font-size="11" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">uploads.ini · ServerTokens Prod</text>
+<text x="355" y="184" font-size="11" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">HEALTHCHECK wp-login.php</text>
+<text x="355" y="200" font-size="11" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">127.0.0.1:8080 → 80</text>
+<text x="355" y="216" font-size="11" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">WORDPRESS_DB_PASSWORD_FILE</text>
+<rect x="660" y="240" width="250" height="90" rx="10" fill="#fff" stroke="#ea580c" stroke-width="1.5"/>
+<text x="785" y="266" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="middle" font-family="Consolas, Menlo, monospace">db  (mysql:8.4)</text>
+<text x="785" y="290" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle">volume db-data · mysqladmin ping</text>
+<text x="785" y="310" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle" font-family="Consolas, Menlo, monospace">MYSQL_*_PASSWORD_FILE</text>
+<line x1="600" y1="270" x2="658" y2="285" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="60" y="240" width="240" height="90" rx="10" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="180" y="266" font-size="13" font-weight="bold" fill="#0f766e" text-anchor="middle" font-family="Consolas, Menlo, monospace">wpcli (profile tools)</text>
+<text x="180" y="290" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle">user 33:33 · volume wp-html</text>
+<text x="180" y="310" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle" font-family="Consolas, Menlo, monospace">wp core install · wp post create</text>
+<rect x="30" y="370" width="900" height="52" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="50" y="402" font-size="13" font-weight="bold" fill="#b45309" text-anchor="start">backups/: mysqldump --single-transaction + wp-content.tgz  →  restore test in a fresh MySQL  →  RUNBOOK.md</text>
+</svg>

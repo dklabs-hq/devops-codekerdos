@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="compose.yaml with web, api, cache services, front and back networks, cache-data volume, depends_on service_healthy">
+<title>compose.yaml with web, api, cache services, front and back networks, cache-data volume, depends_on service_healthy</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker><marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect x="0" y="0" width="960" height="400" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0019 · compose.yaml = the whole stack</text>
+<rect x="30" y="80" width="280" height="120" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="44" y="104" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">web</text>
+<text x="44" y="126" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">nginx:1.30-alpine</text>
+<text x="44" y="143" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">ports 127.0.0.1:8080:80</text>
+<text x="44" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">networks front + back</text>
+<line x1="310" y1="140" x2="338" y2="140" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="340" y="80" width="280" height="120" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="354" y="104" font-size="14" font-weight="bold" fill="#0f766e" text-anchor="start">api</text>
+<text x="354" y="126" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">build ./api</text>
+<text x="354" y="143" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">ob/catalog-api:${APP_VERSION:?}</text>
+<text x="354" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">read_only · back only</text>
+<line x1="620" y1="140" x2="648" y2="140" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="650" y="80" width="280" height="120" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="664" y="104" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">cache</text>
+<text x="664" y="126" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">redis:8.2-alpine</text>
+<text x="664" y="143" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">volume cache-data:/data</text>
+<text x="664" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">back only</text>
+<text x="320" y="128" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle">waits for</text>
+<text x="630" y="128" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle">waits for</text>
+<rect x="30" y="230" width="900" height="130" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="50" y="258" font-size="13" font-weight="normal" fill="#334155" text-anchor="start">every service: healthcheck · restart: unless-stopped · deploy.resources.limits · logging (10m × 3) · labels</text>
+<text x="50" y="277" font-size="13" font-weight="normal" fill="#334155" text-anchor="start">networks: front {} · back { internal: true }      volumes: cache-data (kept by down, deleted by down -v)</text>
+<text x="50" y="296" font-size="13" font-weight="normal" fill="#334155" text-anchor="start">depends_on: { api: { condition: service_healthy } } — real start order</text>
+<text x="50" y="315" font-size="13" font-weight="normal" fill="#334155" text-anchor="start">docker compose up -d --build · ps · logs · exec · down</text>
+</svg>

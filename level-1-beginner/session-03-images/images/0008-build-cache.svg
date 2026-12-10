@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Dockerfile instructions become layers; unchanged steps come from cache; a changed step and everything after rebuild">
+<title>Dockerfile instructions become layers; unchanged steps come from cache; a changed step and everything after rebuild</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker><marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect x="0" y="0" width="960" height="430" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0008 · docker build and the cache</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Rarely-changing steps first, often-changing steps last</text>
+<rect x="30" y="90" width="270" height="300" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="48" y="116" font-size="12" font-weight="bold" fill="#334155" text-anchor="start">build context  ~/labs/0008/toolbox</text>
+<text x="48" y="142" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">Dockerfile</text>
+<text x="48" y="159" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">motd.txt</text>
+<text x="48" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">.dockerignore</text>
+<text x="48" y="193" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace"></text>
+<text x="48" y="210" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">excluded by .dockerignore:</text>
+<text x="48" y="227" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">  .git/</text>
+<text x="48" y="244" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">  old-backup.tar (80 MB)</text>
+<line x1="300" y1="240" x2="350" y2="240" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<text x="325" y="230" font-size="11" font-weight="normal" fill="#1d63ed" text-anchor="middle">send</text>
+<rect x="355" y="100" width="440" height="46" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="372" y="128" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">FROM ubuntu:24.04</text>
+<rect x="810" y="109" width="110" height="28" rx="14.0" fill="#15803d"/>
+<text x="865.0" y="127.68" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">CACHED</text>
+<rect x="355" y="158" width="440" height="46" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="372" y="186" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">RUN apt-get update &amp;&amp; install curl &amp;&amp; rm lists</text>
+<rect x="810" y="167" width="110" height="28" rx="14.0" fill="#15803d"/>
+<text x="865.0" y="185.68" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">CACHED</text>
+<rect x="355" y="216" width="440" height="46" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="372" y="244" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">WORKDIR /opt/orbit</text>
+<rect x="810" y="225" width="110" height="28" rx="14.0" fill="#15803d"/>
+<text x="865.0" y="243.68" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">CACHED</text>
+<rect x="355" y="274" width="440" height="46" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="372" y="302" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">COPY motd.txt .        ← file changed</text>
+<rect x="810" y="283" width="110" height="28" rx="14.0" fill="#ea580c"/>
+<text x="865.0" y="301.68" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">REBUILT</text>
+<rect x="355" y="332" width="440" height="46" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="372" y="360" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">CMD ["cat", "/opt/orbit/motd.txt"]</text>
+<rect x="810" y="341" width="110" height="28" rx="14.0" fill="#ea580c"/>
+<text x="865.0" y="359.68" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">REBUILT</text>
+<text x="355" y="410" font-size="13" font-weight="bold" fill="#334155" text-anchor="start">One changed step rebuilds itself and every step after it.</text>
+</svg>

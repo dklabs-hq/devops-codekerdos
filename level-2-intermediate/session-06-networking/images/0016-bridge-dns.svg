@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Default bridge without DNS, user-defined bridge with embedded DNS, isolation between networks">
+<title>Default bridge without DNS, user-defined bridge with embedded DNS, isolation between networks</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker><marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect x="0" y="0" width="960" height="400" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0016 · Default bridge vs user-defined bridge</text>
+<rect x="30" y="80" width="280" height="150" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="44" y="104" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">default bridge</text>
+<text x="44" y="126" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">ob-a ── ping 172.17.0.3 ✓</text>
+<text x="44" y="143" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">ob-a ── ping ob-b ✗ bad address</text>
+<text x="44" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">no DNS · IPs change</text>
+<rect x="340" y="80" width="300" height="220" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="354" y="104" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">ob-shop-net (user-defined)</text>
+<text x="354" y="126" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">DNS 127.0.0.11 inside each container</text>
+<text x="354" y="143" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ob-client → http://ob-web ✓</text>
+<text x="354" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">alias catalog → ob-catalog-1, -2</text>
+<text x="354" y="177" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">no -p needed between members</text>
+<rect x="670" y="80" width="260" height="150" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="684" y="104" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">ob-other-net</text>
+<text x="684" y="126" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ob-stranger → ob-web ✗</text>
+<text x="684" y="143" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">network connect ob-shop-net</text>
+<text x="684" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ ✓  · disconnect → ✗</text>
+<line x1="668" y1="200" x2="642" y2="200" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<text x="30" y="350" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">Every app gets its own user-defined network; names, not IPs.</text>
+</svg>

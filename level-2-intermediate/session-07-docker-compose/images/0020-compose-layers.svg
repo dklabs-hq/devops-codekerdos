@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="compose.yaml merged with compose.override.yaml for dev and compose.prod.yaml for prod">
+<title>compose.yaml merged with compose.override.yaml for dev and compose.prod.yaml for prod</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker><marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect x="0" y="0" width="960" height="400" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0020 · One app, two environments</text>
+<rect x="340" y="80" width="280" height="120" rx="10" fill="#e0ebff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="354" y="104" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">compose.yaml (base)</text>
+<text x="354" y="126" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">services · networks · secrets</text>
+<text x="354" y="143" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">redis-tools in profile 'tools'</text>
+<text x="354" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">no build, no debug, no hardening</text>
+<rect x="30" y="240" width="300" height="120" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="44" y="264" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">+ compose.override.yaml (AUTO)</text>
+<text x="44" y="286" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">build ./api · NODE_ENV=development</text>
+<text x="44" y="303" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">bind-mount api.js (live code)</text>
+<text x="44" y="320" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">debug ports 3000, 6379</text>
+<rect x="630" y="240" width="300" height="120" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="644" y="264" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">+ compose.prod.yaml (-f)</text>
+<text x="644" y="286" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">NODE_ENV=production · read_only</text>
+<text x="644" y="303" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">restart · limits · log rotation</text>
+<text x="644" y="320" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">COMPOSE_FILE pins it on servers</text>
+<line x1="420" y1="200" x2="200" y2="238" stroke="#ea580c" stroke-width="2" marker-end="url(#arro)"/>
+<line x1="540" y1="200" x2="760" y2="238" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="360" y="250" width="240" height="100" rx="10" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+<text x="480" y="276" font-size="13" font-weight="bold" fill="#dc2626" text-anchor="middle" font-family="Consolas, Menlo, monospace">secrets: partner_token</text>
+<text x="480" y="300" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" font-family="Consolas, Menlo, monospace">→ /run/secrets/partner_token</text>
+<text x="480" y="324" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle">inspect shows the PATH only</text>
+</svg>

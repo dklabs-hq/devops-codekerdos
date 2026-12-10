@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Windows laptop runs WSL2 with Ubuntu 24.04; VS Code and the browser stay on Windows">
+<title>Windows laptop runs WSL2 with Ubuntu 24.04; VS Code and the browser stay on Windows</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker><marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect x="0" y="0" width="960" height="470" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0000 · Your Docker workstation</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Prepared before Session 1 — Docker Engine itself is installed in lab 0001</text>
+<rect x="20" y="85" width="920" height="365" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="40" y="112" font-size="15" font-weight="bold" fill="#334155" text-anchor="start">Windows laptop  ·  8 GB RAM (16 GB better)  ·  virtualization ON</text>
+<rect x="40" y="130" width="300" height="60" rx="10" fill="#e0ebff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="56" y="156" font-size="15" font-weight="bold" fill="#1d63ed" text-anchor="start">Windows Terminal</text>
+<text x="56" y="177" font-size="13" font-weight="normal" fill="#334155" text-anchor="start">Ubuntu tab = your Linux shell</text>
+<rect x="40" y="204" width="300" height="60" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="56" y="230" font-size="15" font-weight="bold" fill="#7c3aed" text-anchor="start">VS Code + WSL extension</text>
+<text x="56" y="251" font-size="13" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">code ~/labs  edits Linux files</text>
+<rect x="40" y="278" width="300" height="60" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="56" y="304" font-size="15" font-weight="bold" fill="#0f766e" text-anchor="start">Browser</text>
+<text x="56" y="325" font-size="13" font-weight="normal" fill="#334155" text-anchor="start">http://localhost:8080  (from 0003)</text>
+<rect x="40" y="352" width="300" height="60" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="56" y="378" font-size="15" font-weight="bold" fill="#dc2626" text-anchor="start">Docker Desktop</text>
+<text x="56" y="399" font-size="13" font-weight="normal" fill="#334155" text-anchor="start">not used — integration OFF</text>
+<rect x="390" y="130" width="530" height="300" rx="10" fill="#fff" stroke="#15803d" stroke-width="2"/>
+<text x="410" y="156" font-size="15" font-weight="bold" fill="#15803d" text-anchor="start">WSL2 lightweight VM — a real Linux kernel</text>
+<rect x="410" y="170" width="490" height="245" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="430" y="196" font-size="16" font-weight="bold" fill="#15803d" text-anchor="start">Ubuntu 24.04 LTS</text>
+<text x="430" y="224" font-size="13" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">systemd = process 1     (/etc/wsl.conf: systemd=true)</text>
+<text x="430" y="243" font-size="13" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">~/labs                  all course work (never /mnt/c)</text>
+<text x="430" y="262" font-size="13" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">curl · wget · git · jq · tree · python3</text>
+<text x="430" y="281" font-size="13" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">~/labs/0000/setup-check.sh  →  setup-result.txt</text>
+<text x="430" y="300" font-size="13" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace"></text>
+<text x="430" y="319" font-size="13" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">Session 1 adds: Docker Engine (lab 0001)</text>
+<line x1="340" y1="160" x2="408" y2="200" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<line x1="340" y1="234" x2="408" y2="250" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="340" y1="308" x2="408" y2="300" stroke="#334155" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+<text x="30" y="462" font-size="12" font-weight="normal" fill="#64748b" text-anchor="start">Windows %UserProfile%\.wslconfig limits memory · processors · swap for the whole WSL2 VM</text>
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Container states created, running, paused, exited and removed, with commands and exit codes">
+<title>Container states created, running, paused, exited and removed, with commands and exit codes</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker><marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect x="0" y="0" width="960" height="470" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0004 · The life of a container</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Every command moves a container from one state to another — and leaves evidence</text>
+<rect x="40" y="110" width="150" height="64" rx="10" fill="#e0ebff" stroke="#1d63ed" stroke-width="2"/>
+<text x="115" y="140" font-size="17" font-weight="bold" fill="#1d63ed" text-anchor="middle" font-family="Consolas, Menlo, monospace">created</text>
+<text x="115" y="160" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle">files, no process</text>
+<rect x="300" y="110" width="150" height="64" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="375" y="140" font-size="17" font-weight="bold" fill="#15803d" text-anchor="middle" font-family="Consolas, Menlo, monospace">running</text>
+<text x="375" y="160" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle">main program runs</text>
+<rect x="560" y="110" width="150" height="64" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+<text x="635" y="140" font-size="17" font-weight="bold" fill="#7c3aed" text-anchor="middle" font-family="Consolas, Menlo, monospace">paused</text>
+<text x="635" y="160" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle">frozen in memory</text>
+<rect x="300" y="260" width="150" height="64" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+<text x="375" y="290" font-size="17" font-weight="bold" fill="#ea580c" text-anchor="middle" font-family="Consolas, Menlo, monospace">exited</text>
+<text x="375" y="310" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle">exit code kept</text>
+<rect x="560" y="260" width="150" height="64" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+<text x="635" y="290" font-size="17" font-weight="bold" fill="#dc2626" text-anchor="middle" font-family="Consolas, Menlo, monospace">(removed)</text>
+<text x="635" y="310" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle">writable layer gone</text>
+<line x1="190" y1="135" x2="298" y2="135" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<text x="244" y="126" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">start</text>
+<line x1="450" y1="128" x2="558" y2="128" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<text x="504" y="120" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">pause</text>
+<line x1="558" y1="152" x2="452" y2="152" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<text x="504" y="168" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">unpause</text>
+<line x1="360" y1="174" x2="360" y2="258" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<text x="352" y="205" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" font-family="Consolas, Menlo, monospace">stop · kill</text>
+<text x="352" y="221" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end">program ends</text>
+<line x1="400" y1="258" x2="400" y2="176" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<text x="408" y="222" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">start</text>
+<line x1="450" y1="292" x2="558" y2="292" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<text x="504" y="284" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">rm</text>
+<text x="40" y="210" font-size="13" font-weight="bold" fill="#334155" text-anchor="start">docker run =</text>
+<text x="40" y="228" font-size="13" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">create + start</text>
+<rect x="740" y="100" width="200" height="220" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="755" y="124" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="start">Evidence</text>
+<text x="755" y="148" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">docker ps -a</text>
+<text x="755" y="165" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">docker logs &lt;name&gt;</text>
+<text x="755" y="182" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">docker inspect &lt;name&gt;</text>
+<text x="755" y="199" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">docker events</text>
+<text x="755" y="240" font-size="12" font-weight="bold" fill="#dc2626" text-anchor="start">Read it BEFORE</text>
+<text x="755" y="258" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">you restart or remove</text>
+<rect x="20" y="350" width="920" height="105" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="40" y="376" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="start">Exit codes</text>
+<rect x="40" y="390" width="138" height="52" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="52" y="412" font-size="16" font-weight="bold" fill="#15803d" text-anchor="start" font-family="Consolas, Menlo, monospace">0</text>
+<text x="52" y="432" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">finished OK</text>
+<rect x="190" y="390" width="138" height="52" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="202" y="412" font-size="16" font-weight="bold" fill="#ea580c" text-anchor="start" font-family="Consolas, Menlo, monospace">1</text>
+<text x="202" y="432" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">app error → logs</text>
+<rect x="340" y="390" width="138" height="52" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="352" y="412" font-size="16" font-weight="bold" fill="#7c3aed" text-anchor="start" font-family="Consolas, Menlo, monospace">125</text>
+<text x="352" y="432" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">docker refused</text>
+<rect x="490" y="390" width="138" height="52" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="502" y="412" font-size="16" font-weight="bold" fill="#7c3aed" text-anchor="start" font-family="Consolas, Menlo, monospace">127</text>
+<text x="502" y="432" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">command not found</text>
+<rect x="640" y="390" width="138" height="52" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="652" y="412" font-size="16" font-weight="bold" fill="#dc2626" text-anchor="start" font-family="Consolas, Menlo, monospace">137</text>
+<text x="652" y="432" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">SIGKILL · OOM?</text>
+<rect x="790" y="390" width="138" height="52" rx="10" fill="#e0ebff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="802" y="412" font-size="16" font-weight="bold" fill="#1d63ed" text-anchor="start" font-family="Consolas, Menlo, monospace">143</text>
+<text x="802" y="432" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">SIGTERM (stop)</text>
+</svg>

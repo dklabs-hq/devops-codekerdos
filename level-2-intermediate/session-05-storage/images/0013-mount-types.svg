@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Bind mount, volume and tmpfs mount compared">
+<title>Bind mount, volume and tmpfs mount compared</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker><marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect x="0" y="0" width="960" height="400" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0013 · Three ways to keep data outside the container</text>
+<rect x="30" y="80" width="290" height="170" rx="10" fill="#e0ebff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="44" y="104" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Bind mount</text>
+<text x="44" y="126" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">host folder YOU choose</text>
+<text x="44" y="143" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">~/labs/0013/site → /usr/share/nginx/html</text>
+<text x="44" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">add readonly; --mount fails on typos</text>
+<text x="44" y="230" font-size="13" font-weight="bold" fill="#1d63ed" text-anchor="start">use for: dev, config files</text>
+<rect x="340" y="80" width="290" height="170" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="354" y="104" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">Volume</text>
+<text x="354" y="126" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">managed by Docker</text>
+<text x="354" y="143" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ob-pgdata → /var/lib/postgresql/data</text>
+<text x="354" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">survives docker rm; back it up!</text>
+<text x="354" y="230" font-size="13" font-weight="bold" fill="#15803d" text-anchor="start">use for: databases, app data</text>
+<rect x="650" y="80" width="290" height="170" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="664" y="104" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">tmpfs</text>
+<text x="664" y="126" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">in MEMORY only</text>
+<text x="664" y="143" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">/cache size=32m</text>
+<text x="664" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">gone on stop; counts as RAM</text>
+<text x="664" y="230" font-size="13" font-weight="bold" fill="#7c3aed" text-anchor="start">use for: temp files, secrets</text>
+<rect x="30" y="280" width="900" height="90" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="50" y="308" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">container writable layer</text>
+<text x="50" y="334" font-size="13" font-weight="normal" fill="#334155" text-anchor="start">everything NOT in a mount lives here — and is deleted with docker rm</text>
+</svg>

@@ -10,7 +10,7 @@
 
 | Problem | Symptom | Expected fix |
 |---|---|---|
-| No lockfiles | `npm ci` fails | Generate in a container: `docker run --rm -v "$PWD/web":/w -w /w node:22-alpine npm install --package-lock-only --no-audit --no-fund` (same for `reminder-worker`) and commit them |
+| No lockfiles | `npm ci` fails | Generate in a container: `docker run --rm -v "$PWD/web":/w -w /w node:26-alpine npm install --package-lock-only --no-audit --no-fund` (same for `reminder-worker`) and commit them |
 | Worker ignores `SIGTERM` | `docker stop` takes the full grace period, exit 137 | Handle `SIGTERM` in code (below) and/or `init: true`; exec-form `CMD` |
 | API exits if the DB is not ready | Crash loop at first start | `depends_on: db: condition: service_healthy` + DB health check |
 | `init.sql` only on an empty volume | Schema missing after a "fix" | Named volume; understand `/docker-entrypoint-initdb.d` runs once |
@@ -75,7 +75,7 @@ main().catch((err) => {
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM node:22-alpine@sha256:<digest> AS build
+FROM node:26-alpine@sha256:<digest> AS build
 WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -138,12 +138,12 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM node:22-alpine@sha256:<digest> AS deps
+FROM node:26-alpine@sha256:<digest> AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund
 
-FROM node:22-alpine@sha256:<digest>
+FROM node:26-alpine@sha256:<digest>
 ARG VERSION=dev
 ARG GIT_SHA=unknown
 LABEL org.opencontainers.image.title="reminder-worker" org.opencontainers.image.version="$VERSION" \
@@ -190,7 +190,7 @@ services:
     environment:
       DATABASE_URL_FILE: /run/secrets/database_url
       REDIS_URL: redis://cache:6379/0
-    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"   # can read the 600 secret file owned by you (Lab 07-01 pattern)
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"   # can read the 600 secret file owned by you (Lab 0026 pattern)
     secrets: [database_url]
     networks: [front, queue, data]
     depends_on:
@@ -228,7 +228,7 @@ services:
       retries: 10
 
   cache:
-    image: redis:7.4-alpine
+    image: redis:8.2-alpine
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     security_opt: ["no-new-privileges:true"]
     networks: [queue]
@@ -293,13 +293,13 @@ resolve `db` at all.
 ## 4 · Delivery and operations (what to see in the repo and on EC2)
 
 - **ECR:** `pc/web`, `pc/booking-api`, `pc/reminder-worker` with `scanOnPush`, `IMMUTABLE`, lifecycle
-  (Lab 07-02 commands with `pc/` names). Signed digests (Cosign).
-- **Host:** Lab 08-01 pattern — scripts for role/SG/user data, no inbound rules, IMDSv2 hop 1, Parameter
+  (Lab 0027 commands with `pc/` names). Signed digests (Cosign).
+- **Host:** Lab 0028 pattern — scripts for role/SG/user data, no inbound rules, IMDSv2 hop 1, Parameter
   Store for the DB password, a deploy script that verifies signatures and deploys `compose.digests.yaml`.
-- **Backup/restore (Lab 05-01):** `docker compose exec db pg_dump -U pulse -Fc pulse > backups/pulse-<ts>.dump`
+- **Backup/restore (Lab 0014):** `docker compose exec db pg_dump -U pulse -Fc pulse > backups/pulse-<ts>.dump`
   on a timer; restore live with `pg_restore --clean --if-exists` into the running DB **or** into a fresh
   volume, then check `/api/appointments`.
-- **Monitoring (Lab 08-02):** the six alerts with `name=~"pulse-clinics-.+"`, plus booking-specific
+- **Monitoring (Lab 0029):** the six alerts with `name=~"pulse-clinics-.+"`, plus booking-specific
   ideas (5xx rate from nginx logs, queue length `LLEN reminders`).
 - **Runbook:** deploy, roll back (previous digests file), rotate the DB password (change Parameter Store →
   `ALTER USER pulse PASSWORD …` → rewrite both secret files → restart API — no rebuild), restore, logs.
