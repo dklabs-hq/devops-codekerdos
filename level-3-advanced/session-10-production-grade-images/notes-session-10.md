@@ -62,6 +62,26 @@ A production image runs as a non-root user that cannot change its own code, stop
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+
+## 🤖 AI Insight (10 min)
+
+**Goal:** compare an AI hardening review with your tools' review.
+
+**Try it:** paste today's Dockerfile and ask: *"Review this Dockerfile for production security and
+reliability. List problems by severity."*
+
+**Prove it:** run hadolint and `image-policy-check.sh` from the lab on the same file. Make a three-column table: found by
+AI only · found by tools only · found by both.
+
+**What to look for:** AI catches design problems tools miss (no graceful shutdown, health check that
+always passes); tools catch exact rule violations AI misses (unpinned packages, missing `--no-install-recommends`).
+
+**Takeaway:** use both. AI for judgement, linters for consistency, and you as the final reviewer.
+
+> Follow the [AI guidelines](../../ai-guidelines.md): never paste secrets, `.env` files or full `docker inspect` output into an online AI tool.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 ## 💼 Interview Questions
 
 Answer out loud first, then open the model answer.

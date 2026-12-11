@@ -4,7 +4,8 @@
 > EC2) from Session 14. Becomes **1.0** after the first batch has run every session.
 
 A hands-on Docker track for the bootcamp's Docker stage. It starts gently (your first container before any
-theory) and ends with scanned, signed images running on a hardened EC2 host. Every lab is a ticket from
+theory) and ends with scanned, signed images running on a hardened EC2 host, plus AI models run and shipped
+the Docker way. Every lab is a ticket from
 **Orbit Bazaar**, a fictional online shop; the course ends with the **Pulse Clinics** capstone.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -30,12 +31,19 @@ theory) and ends with scanned, signed images running on a hardened EC2 host. Eve
 | | 14 | [Registries, ECR & signing](level-3-advanced/session-14-registries-ecr-signing/notes-session-14.md) | [0027](level-3-advanced/session-14-registries-ecr-signing/0027-registries-ecr-signing.md) · 📝 [Assignment 3C](level-3-advanced/session-14-registries-ecr-signing/assignment-level-3c-secure-supply-chain.md) |
 | | 15 | [Production host on EC2](level-3-advanced/session-15-production-host-ec2/notes-session-15.md) | [0028](level-3-advanced/session-15-production-host-ec2/0028-production-host-ec2.md) · [cheat sheet 15–16](level-3-advanced/session-15-production-host-ec2/cheatsheet-sessions-15-16.md) |
 | | 16 | [Observability & game day](level-3-advanced/session-16-observability-game-day/notes-session-16.md) | [0029](level-3-advanced/session-16-observability-game-day/0029-observability-troubleshooting.md) · 📝 [Assignment 3D](level-3-advanced/session-16-observability-game-day/assignment-level-3d-game-day-incident-report.md) |
-| **Capstone** | 17–18 | Build day · demo and review day | 🏆 [Pulse Clinics](level-3-advanced/session-17-capstone/capstone-pulse-clinics.md) |
+| | 17 | [🤖 AI models with Docker](level-3-advanced/session-17-ai-models-docker-model-runner/notes-session-17.md) | [0030 — Docker Model Runner](level-3-advanced/session-17-ai-models-docker-model-runner/0030-docker-model-runner.md) · [0031 — An AI feature in Compose](level-3-advanced/session-17-ai-models-docker-model-runner/0031-ai-feature-compose.md) |
+| **Capstone** | 18–19 | Build day · demo and review day | 🏆 [Pulse Clinics](level-3-advanced/session-18-capstone/capstone-pulse-clinics.md) |
 
 Every session folder also has `notes-session-NN.md` and `quiz-session-NN.md` (10 questions, 15 minutes).
 
+> 🤖 **AI in every session.** Each session's notes end with a 10-minute **AI Insight**: an AI-generated
+> draft (a Dockerfile, a Compose file, a policy, a log summary) that learners prove or break with real Docker
+> commands. Session 17 runs models locally with Docker Model Runner. Rules for AI use, including what never to
+> paste into an AI tool: [**AI guidelines**](ai-guidelines.md).
+
 > **Bootcamp fit:** Sessions 1–8 cover the bootcamp TOC's Docker Essentials (images, containers, volumes,
-> networks, Compose) and **Mini Project 5A**. Sessions 9–18 take learners to expert level.
+> networks, Compose) and **Mini Project 5A**. Sessions 9–19 take learners to expert level,
+> and Session 17 covers the syllabus's AI items (AI-assisted YAML, log anomaly detection, AI APIs).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -62,9 +70,10 @@ Architect Extension.
 ```text
 docker-beginner-to-expert/
 ├── README.md
+├── ai-guidelines.md         how learners may (and may not) use AI tools
 ├── level-1-beginner/        sessions 01–04  (+ pre-class setup, Assignment Level 1)
 ├── level-2-intermediate/    sessions 05–08  (+ Mini Project 5A)
-├── level-3-advanced/        sessions 09–17  (+ Assignments 3A–3D, cheat sheets, capstone)
+├── level-3-advanced/        sessions 09–18  (+ Assignments 3A–3D, cheat sheets, AI session, capstone)
 └── answer-keys/             TRAINERS ONLY: quiz keys, assignment keys, mini-project and capstone keys
 ```
 
@@ -92,5 +101,6 @@ Never accept `secrets/` or `backups/` folders in submissions.
 | Docker Engine · Compose | 29.x · v2 plugin (`docker compose`) from Docker's apt repository |
 | Base and service images | `ubuntu:24.04`, `alpine:3.24`, `nginx:1.30-alpine`, `node:26-alpine` (Node.js 26 LTS), `python:3.13-slim`, `postgres:17-alpine`, `mysql:8.4`, `redis:8.2-alpine`, `wordpress:7.1-php8.4-apache`, `registry:3` |
 | Level 3 tooling | BuildKit/buildx, Trivy, Syft, Cosign, AWS CLI v2, Amazon ECR, EC2 (IMDSv2, Session Manager) |
+| AI (Session 17) | Docker Model Runner (`docker-model-plugin`, API on port 12434), `ai/smollm2:360M-Q4_K_M` and `135M-Q4_K_M`, Compose 2.38+ `models:` |
 
 Pin new versions deliberately: update the tag here, run the affected labs end to end, then release.

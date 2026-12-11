@@ -65,6 +65,31 @@ Build the host from code, not by hand: **user data** installs Docker, an **insta
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+
+## 🤖 AI Insight (10 min)
+
+**Goal:** least privilege for AI-written IAM policies and user data.
+
+**Try it:** ask: *"Write an IAM policy for an EC2 instance that pulls images from ECR and reads one SSM
+parameter."*
+
+**Prove it:**
+
+```bash
+aws accessanalyzer validate-policy --policy-type IDENTITY_POLICY --policy-document file://policy.json
+```
+
+Compare the actions and resources with today's instance profile.
+
+**What to look for:** `"Resource": "*"` where a specific ARN works, `ssm:*` or `ecr:*`, permission to **push**
+images from a server that only pulls, and long-lived access keys in user data.
+
+**Takeaway:** every `*` in a policy needs a reason. Usually there isn't one.
+
+> Follow the [AI guidelines](../../ai-guidelines.md): never paste secrets, `.env` files or full `docker inspect` output into an online AI tool.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 ## 💼 Interview Questions
 
 Answer out loud first, then open the model answer.

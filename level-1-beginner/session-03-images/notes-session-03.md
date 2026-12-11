@@ -2,7 +2,7 @@
 
 | Level | Session | Labs | Read time |
 |---|---|---|---|
-| 1 · Beginner | 3 of 17 | [0007](0007-image-layers-commit.md) · [0008](0008-first-dockerfile.md) · [0009](0009-tags-digests-registries.md) | 10 minutes |
+| 1 · Beginner | 3 of 19 | [0007](0007-image-layers-commit.md) · [0008](0008-first-dockerfile.md) · [0009](0009-tags-digests-registries.md) | 10 minutes |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -23,6 +23,10 @@ because tags can move and digests can't.
 | 0:40–1:15 | Lab [0008](0008-first-dockerfile.md): Dockerfile, build, cache, `.dockerignore` |
 | 1:15–1:50 | Lab [0009](0009-tags-digests-registries.md): private registry, moving tags, pinning by digest |
 | 1:50–2:00 | Recap and [quiz](quiz-session-03.md) |
+
+> 🤖 The **AI Insight** below runs in the recap if time allows; otherwise it's 10 minutes of homework.
+
+> 🤖 The **AI Insight** below runs in the recap if time allows; otherwise it's 10 minutes of homework.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -85,6 +89,45 @@ because tags can move and digests can't.
 - Every build gets a unique version tag; release tags are **immutable** in the registry.
 - Deployments reference `name:tag@sha256:…`. Base images are pinned by digest and updated by reviewed PRs.
 - A secret found in any image layer is **leaked**: delete the image and rotate the secret.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+## 🤖 AI Insight (10 min)
+
+**Goal:** audit an AI-written Dockerfile with what you learned today.
+
+**Try it:** ask your assistant: *"Write a Dockerfile that serves a static index.html with Nginx and has curl
+installed for debugging."* If its answer looks perfect, audit this typical AI draft instead:
+
+<details>
+<summary>👉 <b>Click to view</b> — a typical AI draft</summary>
+
+```dockerfile
+FROM nginx:latest
+RUN apt-get update
+RUN apt-get install -y curl
+COPY . /usr/share/nginx/html
+EXPOSE 80
+```
+
+</details>
+
+**Prove it:**
+
+```bash
+docker build --check .
+```
+
+Then score the draft against today's checklist (one point each): pinned tag · `update` + `install` + cleanup in
+one `RUN` · no `COPY . .` without `.dockerignore` · small base (`-alpine`) · does it need `curl` at all?
+
+**What to look for:** `latest`, separate `apt-get` layers with no cleanup, `COPY .` sending everything
+(including `.env` and `.git`) into the image. The typical draft scores 1/5.
+
+**Takeaway:** AI writes Dockerfiles that *work*; your job is to make them *correct*.
+
+> Follow the [AI guidelines](../../ai-guidelines.md): never paste secrets, `.env` files or full `docker inspect` output into an online AI tool.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

@@ -384,6 +384,7 @@ Write `~/labs/0021/blog/RUNBOOK.md` with these sections (use real commands from 
 | **Upgrade** | How to move to a new WordPress or MySQL version safely (backup first, pin versions, test) |
 | **Rotate the DB password** | The no-outage order from Part E |
 | **Troubleshooting** | At least three symptoms with causes and fixes from this project |
+| **AI usage note** *(only if you used AI)* | Tool, what for, what you changed, how you verified it ([AI guidelines](../../ai-guidelines.md)) |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

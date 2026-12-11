@@ -2,7 +2,7 @@
 
 | Level | Session | Labs | Read time |
 |---|---|---|---|
-| 2 · Intermediate | 6 of 17 | [0016](0016-bridge-networks-dns.md) · [0017](0017-host-none-networks.md) · [0018](0018-multi-tier-network.md) | 10 minutes |
+| 2 · Intermediate | 6 of 19 | [0016](0016-bridge-networks-dns.md) · [0017](0017-host-none-networks.md) · [0018](0018-multi-tier-network.md) | 10 minutes |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -23,6 +23,10 @@ across networks, data stores sit on **internal** networks, only the entry point 
 | 0:40–1:00 | Lab [0017](0017-host-none-networks.md): host and none networks |
 | 1:00–1:45 | Lab [0018](0018-multi-tier-network.md): three tiers, internal network, reverse proxy, isolation tests |
 | 1:45–2:00 | Recap and [quiz](quiz-session-06.md) |
+
+> 🤖 The **AI Insight** below runs in the recap if time allows; otherwise it's 10 minutes of homework.
+
+> 🤖 The **AI Insight** below runs in the recap if time allows; otherwise it's 10 minutes of homework.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -78,6 +82,33 @@ across networks, data stores sit on **internal** networks, only the entry point 
 - Entry point bound to `127.0.0.1` or a private interface behind a load balancer.
 - `host` networking only for host-level agents, with a written reason.
 - Isolation is **tested** (from the attacker's side), not assumed.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+## 🤖 AI Insight (10 min)
+
+**Goal:** use AI to explain a network layout, then check its claims against `docker network inspect`.
+
+**Try it:** with lab 0018 running:
+
+```bash
+for n in ob-front ob-back; do docker network inspect $n --format '{{.Name}} internal={{.Internal}} {{range .Containers}}{{.Name}} {{end}}'; done
+```
+
+```text
+Here is my Docker network layout. Which containers can reach which, and can any of them reach the internet?
+<paste the two lines>
+```
+
+**Prove it:** test **every** claim the AI makes from the container it's about (`docker exec ob-outsider wget …`).
+
+**What to look for:** AI often assumes containers on different networks can still talk "through the host", or
+forgets that an `--internal` network has no internet route.
+
+**Takeaway:** a diagram or an AI explanation is a hypothesis; a test from the attacker's side is proof.
+
+> Follow the [AI guidelines](../../ai-guidelines.md): never paste secrets, `.env` files or full `docker inspect` output into an online AI tool.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

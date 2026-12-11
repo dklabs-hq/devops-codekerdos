@@ -59,6 +59,32 @@ Build with the full toolchain in one stage, ship only the runtime and the applic
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+
+## 🤖 AI Insight (10 min)
+
+**Goal:** let AI convert a single-stage Dockerfile to multi-stage, then measure whether it really helped.
+
+**Try it:** give your assistant the single-stage Dockerfile from today's lab (before your changes) and ask:
+*"Convert this to a multi-stage build that produces the smallest secure runtime image."*
+
+**Prove it:**
+
+```bash
+docker build -t ai-try:multistage -f Dockerfile.ai .
+docker image ls ai-try:multistage
+docker history ai-try:multistage | head
+docker run --rm --entrypoint sh ai-try:multistage -c 'which mvn javac gcc 2>/dev/null || echo "no build tools"'
+```
+
+**What to look for:** build tools copied into the final stage, a final stage that's still a full JDK, cache
+mounts missing, or a "distroless" image that no longer starts because the entrypoint changed.
+
+**Takeaway:** the measure of a multi-stage build is the final image: size, contents, and does it still run.
+
+> Follow the [AI guidelines](../../ai-guidelines.md): never paste secrets, `.env` files or full `docker inspect` output into an online AI tool.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 ## 💼 Interview Questions
 
 Answer out loud first, then open the model answer.

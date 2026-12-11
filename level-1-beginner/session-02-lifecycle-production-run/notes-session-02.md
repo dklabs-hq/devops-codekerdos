@@ -2,7 +2,7 @@
 
 | Level | Session | Labs | Read time |
 |---|---|---|---|
-| 1 · Beginner | 2 of 17 | [0004](0004-lifecycle-logs-exit-codes.md) · [0005](0005-restart-policies-limits.md) · [0006](0006-production-docker-run.md) | 10 minutes |
+| 1 · Beginner | 2 of 19 | [0004](0004-lifecycle-logs-exit-codes.md) · [0005](0005-restart-policies-limits.md) · [0006](0006-production-docker-run.md) | 10 minutes |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -23,6 +23,10 @@ rotation and labels.
 | 0:45–1:15 | Lab [0005](0005-restart-policies-limits.md): restart policies, OOM, CPU limits, `docker update` |
 | 1:15–1:50 | Lab [0006](0006-production-docker-run.md): environment variables, the production `docker run`, healing proof |
 | 1:50–2:00 | Recap and [quiz](quiz-session-02.md) |
+
+> 🤖 The **AI Insight** below runs in the recap if time allows; otherwise it's 10 minutes of homework.
+
+> 🤖 The **AI Insight** below runs in the recap if time allows; otherwise it's 10 minutes of homework.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -90,6 +94,34 @@ rotation and labels.
   rotation, `app`/`env`/`owner` labels, all written down in a Compose file (Session 7).
 - OOM kills and crash loops are **alerts**, not something to tune away silently.
 - Apps handle SIGTERM so deploys don't lose in-flight work.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+## 🤖 AI Insight (10 min)
+
+**Goal:** let AI help with diagnosis **without** leaking secrets, and check it against evidence.
+
+**Try it:** take a crashed container from lab 0004 and send only the **state**, never the full `inspect`:
+
+```bash
+docker inspect ob-exit-137 --format '{{json .State}}' | python3 -m json.tool
+```
+
+```text
+This is the State of a Docker container that stopped. What happened, and what should I check first?
+<paste the State JSON>
+```
+
+**Prove it:** compare the AI's answer with your `exit-codes.md` from lab 0004. Did it notice
+`"OOMKilled": true`? Did it suggest raising the memory limit **and** checking for a leak, or only "restart it"?
+
+**What to look for:** advice to restart before reading logs; ignoring `OOMKilled`; and, if you had pasted the
+full `docker inspect`, every environment variable (passwords included) would have gone to the AI tool.
+
+**Takeaway:** share the minimum evidence, and make the AI's diagnosis match the evidence, not the other way round.
+
+> Follow the [AI guidelines](../../ai-guidelines.md): never paste secrets, `.env` files or full `docker inspect` output into an online AI tool.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

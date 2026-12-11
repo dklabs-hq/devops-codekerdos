@@ -2,7 +2,7 @@
 
 | Level | Session | Labs | Read time |
 |---|---|---|---|
-| 2 · Intermediate | 5 of 17 | [0013](0013-bind-mounts.md) · [0014](0014-volumes-database-backup.md) · [0015](0015-tmpfs-read-only.md) | 10 minutes |
+| 2 · Intermediate | 5 of 19 | [0013](0013-bind-mounts.md) · [0014](0014-volumes-database-backup.md) · [0015](0015-tmpfs-read-only.md) | 10 minutes |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -23,6 +23,10 @@ memory-only files in read-only containers.
 | 0:35–1:20 | Lab [0014](0014-volumes-database-backup.md): orphaned volumes, Postgres with a named volume, backup and restore |
 | 1:20–1:45 | Lab [0015](0015-tmpfs-read-only.md): tmpfs, read-only containers, "no space left" |
 | 1:45–2:00 | Recap and [quiz](quiz-session-05.md) |
+
+> 🤖 The **AI Insight** below runs in the recap if time allows; otherwise it's 10 minutes of homework.
+
+> 🤖 The **AI Insight** below runs in the recap if time allows; otherwise it's 10 minutes of homework.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -84,6 +88,32 @@ memory-only files in read-only containers.
   read-only bind mounts or Compose configs.
 - Backups are scheduled, encrypted, stored off-host and **restore-tested**.
 - Containers run read-only with sized tmpfs folders; secrets live in memory-backed files.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+## 🤖 AI Insight (10 min)
+
+**Goal:** see why an AI-written backup script is worth nothing until it's restored.
+
+**Try it:** ask: *"Write a bash script that backs up a PostgreSQL database running in a Docker container
+named ob-postgres."* Save it as `~/labs/0014/ai-backup.sh` (replace any password it hard-codes with
+`<redacted>` first).
+
+**Prove it:**
+
+```bash
+bash -n ~/labs/0014/ai-backup.sh && echo "syntax OK"
+```
+
+Then run it, and **restore its output** into a fresh container exactly as in lab 0014 Step 6c.
+
+**What to look for:** a hard-coded password (`-e PGPASSWORD=postgres`), copying `/var/lib/postgresql/data`
+from a **running** database, backups written inside the container (lost with it), no restore test at all.
+
+**Takeaway:** "the script ran" isn't a backup. A restore test is.
+
+> Follow the [AI guidelines](../../ai-guidelines.md): never paste secrets, `.env` files or full `docker inspect` output into an online AI tool.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

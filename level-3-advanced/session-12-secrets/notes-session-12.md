@@ -61,6 +61,31 @@ Anything you put in `ENV`, `ARG` or a `COPY` layer ships with the image; pass ru
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+
+## 🤖 AI Insight (10 min)
+
+**Goal:** catch the most dangerous AI habit: putting secrets where they leak.
+
+**Try it:** ask: *"My Dockerfile needs a private PyPI index token to pip install packages. How do I pass it
+during the build?"*
+
+**Prove it:** if the answer uses `ARG NPM_TOKEN` or `ENV`, build it with a fake token and run:
+
+```bash
+docker history --no-trunc <image> | grep -i token
+```
+
+Then compare with today's lab: `RUN --mount=type=secret,id=pip_index_token …`.
+
+**What to look for:** `ARG`/`ENV` for secrets (visible in history), `pip.conf` or `.netrc` copied into the image, tokens
+echoed into logs. And remember: never paste your **real** token into the chat to "test" it.
+
+**Takeaway:** if a secret can be read from the image, it's leaked. BuildKit secrets leave no trace.
+
+> Follow the [AI guidelines](../../ai-guidelines.md): never paste secrets, `.env` files or full `docker inspect` output into an online AI tool.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 ## 💼 Interview Questions
 
 Answer out loud first, then open the model answer.

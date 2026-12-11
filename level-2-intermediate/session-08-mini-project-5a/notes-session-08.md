@@ -2,7 +2,7 @@
 
 | Level | Session | Project | Read time |
 |---|---|---|---|
-| 2 · Intermediate | 8 of 17 | [0021 — Mini Project 5A](0021-mini-project-wordpress.md) | 10 minutes |
+| 2 · Intermediate | 8 of 19 | [0021 — Mini Project 5A](0021-mini-project-wordpress.md) | 10 minutes |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -23,6 +23,10 @@ write the runbook.
 | 0:30–1:20 | Part B: `compose.yaml` from requirements; Part C: install with WP-CLI |
 | 1:20–1:45 | Part D: backup and restore test |
 | 1:45–2:00 | Part E: the password-rotation incident; [quiz](quiz-session-08.md). Part F (runbook) is take-home |
+
+> 🤖 The **AI Insight** below runs in the recap if time allows; otherwise it's 10 minutes of homework.
+
+> 🤖 The **AI Insight** below runs in the recap if time allows; otherwise it's 10 minutes of homework.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -69,6 +73,29 @@ write the runbook.
 | `wpcli` without the `wp-html` volume | `This does not seem to be a WordPress installation` | Share `/var/www/html` |
 | Changing the password file and expecting MySQL to follow | `Error establishing a database connection` | `ALTER USER` first |
 | Deleting the volume to "fix" the password | All posts lost | Never in production |
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+## 🤖 AI Insight (10 min)
+
+**Goal:** use AI as a helper on a real project, honestly.
+
+**In the mini project** AI is allowed (see the [AI guidelines](../../ai-guidelines.md)), with an **AI usage
+note** at the end of `RUNBOOK.md`.
+
+**Good uses:** explaining an error from `docker compose logs`; a first draft of the runbook's structure;
+explaining `mysqldump` options.
+
+**Prove it:** every command in the runbook must be one you actually ran. The trainer will pick one at random
+and ask you to run it live.
+
+**What to look for:** AI runbooks often say `docker-compose` (the old command), invent `--backup` flags, or
+skip the restore test.
+
+**Takeaway:** AI can speed up writing; it can't take responsibility for the system. You can.
+
+> Follow the [AI guidelines](../../ai-guidelines.md): never paste secrets, `.env` files or full `docker inspect` output into an online AI tool.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

@@ -2,7 +2,7 @@
 
 | Level | Session | Labs | Read time |
 |---|---|---|---|
-| 2 · Intermediate | 7 of 17 | [0019](0019-compose-full-stack.md) · [0020](0020-compose-environments.md) | 10 minutes |
+| 2 · Intermediate | 7 of 19 | [0019](0019-compose-full-stack.md) · [0020](0020-compose-environments.md) | 10 minutes |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -22,6 +22,10 @@ file-based secrets.
 | 0:10–1:00 | Lab [0019](0019-compose-full-stack.md): the three-tier shop as `compose.yaml`; day-two operations |
 | 1:00–1:45 | Lab [0020](0020-compose-environments.md): dev/prod layers, `env_file`, secrets, profiles |
 | 1:45–2:00 | Recap and [quiz](quiz-session-07.md); preview of the Mini Project |
+
+> 🤖 The **AI Insight** below runs in the recap if time allows; otherwise it's 10 minutes of homework.
+
+> 🤖 The **AI Insight** below runs in the recap if time allows; otherwise it's 10 minutes of homework.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -80,6 +84,48 @@ file-based secrets.
 - Servers pull versioned images; they don't build.
 - Every service: health check, `restart`, limits, rotated logs, labels; only the entry point publishes.
 - Secrets arrive as files; settings as environment variables; debug tools behind profiles.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+## 🤖 AI Insight (10 min)
+
+**Goal:** the syllabus's "AI-assisted YAML generation", done safely.
+
+**Try it:** ask: *"Write a docker-compose.yml for an Nginx reverse proxy, a Node.js API and Redis."* If the
+answer looks fine, audit this typical draft:
+
+<details>
+<summary>👉 <b>Click to view</b> — a typical AI draft</summary>
+
+```yaml
+version: "3.8"
+services:
+  web:
+    image: nginx
+    ports: ["80:80"]
+    depends_on: [api]
+  api:
+    build: .
+    ports: ["3000:3000"]
+    environment:
+      - REDIS_PASSWORD=supersecret
+    depends_on: [redis]
+  redis:
+    image: redis
+    ports: ["6379:6379"]
+```
+
+</details>
+
+**Prove it:** `docker compose config --quiet`, then score it against lab 0019's rules.
+
+**What to look for:** obsolete `version:` key · no tags · every service published, on all interfaces · password in
+`environment:` · `depends_on` without health checks · no networks, limits, log rotation or restart policy.
+
+**Takeaway:** valid YAML ≠ a production stack. `docker compose config` checks syntax; you check security.
+
+> Follow the [AI guidelines](../../ai-guidelines.md): never paste secrets, `.env` files or full `docker inspect` output into an online AI tool.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

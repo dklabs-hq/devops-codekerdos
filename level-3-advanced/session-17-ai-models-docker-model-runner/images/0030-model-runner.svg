@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Docker Model Runner on Docker Engine in WSL: CLI, runner container with llama.cpp, OpenAI-compatible API on port 12434, reached from host and containers">
+<title>Docker Model Runner on Docker Engine in WSL: CLI, runner container with llama.cpp, OpenAI-compatible API on port 12434, reached from host and containers</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker><marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect x="0" y="0" width="960" height="440" fill="#ffffff"/>
+<text x="30" y="40" font-size="20" font-weight="bold" fill="#0f172a" text-anchor="start">0030 · Docker Model Runner: models pulled like images, served like an API</text>
+<rect x="30" y="80" width="260" height="150" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="44" y="104" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">Docker Hub · ai/ namespace</text>
+<text x="44" y="126" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ai/smollm2:360M-Q4_K_M  ~256 MB</text>
+<text x="44" y="143" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ai/smollm2:135M-Q4_K_M  ~99 MB</text>
+<text x="44" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">OCI artifacts, not images</text>
+<text x="44" y="177" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">pin the tag, like images</text>
+<rect x="350" y="80" width="280" height="230" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="364" y="104" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">runner container (Engine)</text>
+<text x="364" y="126" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">llama.cpp · CPU, no GPU needed</text>
+<text x="364" y="143" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">loads a model on first request</text>
+<text x="364" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">unloads it when idle</text>
+<text x="364" y="177" font-size="12" font-weight="normal" fill="#334155" text-anchor="start"></text>
+<text x="364" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">OpenAI-compatible API</text>
+<text x="364" y="211" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">:12434/engines/v1/models</text>
+<text x="364" y="228" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">:12434/engines/v1/chat/completions</text>
+<line x1="290" y1="150" x2="348" y2="150" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<text x="296" y="140" font-size="12" font-weight="bold" fill="#1d63ed" text-anchor="start">pull</text>
+<rect x="690" y="80" width="240" height="110" rx="10" fill="#e0ebff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="704" y="104" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">host (WSL Ubuntu)</text>
+<text x="704" y="126" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">docker model run …</text>
+<text x="704" y="143" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">curl localhost:12434</text>
+<text x="704" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">ask.sh</text>
+<line x1="688" y1="135" x2="632" y2="135" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="690" y="220" width="240" height="150" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="704" y="244" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">a container</text>
+<text x="704" y="266" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">localhost = ITSELF ✗</text>
+<text x="704" y="283" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">model-runner.docker.internal</text>
+<text x="704" y="300" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  (--add-host …:host-gateway) ✓</text>
+<text x="704" y="317" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">or the bridge gateway</text>
+<text x="704" y="334" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  172.17.0.1:12434 ✓</text>
+<line x1="688" y1="290" x2="632" y2="260" stroke="#ea580c" stroke-width="2" marker-end="url(#arro)"/>
+<rect x="30" y="330" width="600" height="80" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="50" y="358" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">Same API shape as OpenAI → change the base URL, not the code.</text>
+<text x="50" y="384" font-size="13" font-weight="normal" fill="#334155" text-anchor="start">Data never leaves the laptop · no API key · small models are fast but make things up.</text>
+</svg>

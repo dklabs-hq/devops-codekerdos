@@ -64,6 +64,31 @@ Know exactly what runs in production: push to a registry with **immutable tags, 
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+
+## 🤖 AI Insight (10 min)
+
+**Goal:** validate AI-written AWS policies before they touch an account.
+
+**Try it:** ask: *"Write an Amazon ECR lifecycle policy that keeps the last 10 release images and deletes
+untagged images after 7 days."*
+
+**Prove it:** save it as `lifecycle.json`, then preview it without applying:
+
+```bash
+python3 -m json.tool lifecycle.json >/dev/null && echo "valid JSON"
+aws ecr start-lifecycle-policy-preview --repository-name <repo> --lifecycle-policy-text file://lifecycle.json
+aws ecr get-lifecycle-policy-preview --repository-name <repo>
+```
+
+**What to look for:** rules in the wrong priority order, a `tagStatus: any` rule that deletes **release**
+images, or a policy that expires the image currently in production.
+
+**Takeaway:** for anything that deletes or grants access, preview or dry-run first: AI or not.
+
+> Follow the [AI guidelines](../../ai-guidelines.md): never paste secrets, `.env` files or full `docker inspect` output into an online AI tool.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 ## 💼 Interview Questions
 
 Answer out loud first, then open the model answer.

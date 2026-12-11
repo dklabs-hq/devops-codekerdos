@@ -2,7 +2,7 @@
 
 | Sessions | Team size | Environment | Cost | Builds on |
 |---|---|---|---|---|
-| S17 build day · S18 demo and review day (2 hrs each) + take-home between them | 2–3 | WSL2 + AWS ECR + AWS EC2 | 🟡 Low (around US$1 per team with strict cleanup) | All 16 sessions |
+| S18 build day · S19 demo and review day (2 hrs each) + take-home between them | 2–3 | WSL2 + AWS ECR + AWS EC2 | 🟡 Low (around US$1 per team with strict cleanup) | All 17 sessions |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -442,6 +442,7 @@ find "$PC" -type f | sort
 6. A database backup and a demonstrated restore (Lab 0014)
 7. Monitoring with at least the six alerts from Lab 0029, adapted to Pulse Clinics
 8. `RUNBOOK.md`: deploy, roll back, rotate the database password, restore the database, where the logs are
+   — plus an **AI usage note** if your team used AI tools ([AI guidelines](../../ai-guidelines.md))
 9. **Architect track (optional bonus):** multi-arch images for Graviton (`linux/arm64`), an ECR
    pull-through cache for Docker Hub images, and a one-page design note: *when should Pulse Clinics move
    to Kubernetes or ECS — and why not yet?*
@@ -450,10 +451,10 @@ find "$PC" -type f | sort
 
 | When | Goal |
 |---|---|
-| S17 · first hour | Lockfiles, three Dockerfiles, `compose.yaml` running locally; booking works end-to-end |
-| S17 · second hour | Hardening, scans, SBOMs, ECR repositories, first signed push |
+| S18 · first hour | Lockfiles, three Dockerfiles, `compose.yaml` running locally; booking works end-to-end |
+| S18 · second hour | Hardening, scans, SBOMs, ECR repositories, first signed push |
 | Take-home | Production overlay, EC2 host from scripts, deploy by digest, backup/restore, monitoring, runbook |
-| S18 | Rehearse the demo; run the self-check; demo + chaos check |
+| S19 | Rehearse the demo; run the self-check; demo + chaos check |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -526,7 +527,7 @@ cd "$PC" && ./capstone-check.sh
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-## 🎬 Demo Day (Session 18)
+## 🎬 Demo Day (Session 19)
 
 Each team gets 10 minutes to demo live on EC2 (through Session Manager port forwarding), then the trainer
 runs a **chaos check**:
@@ -564,4 +565,4 @@ entries, and the IAM role, instance profile and security group created for the c
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-**Previous:** Sessions 15–16 — Production Operations · **Program:** Docker: Beginner to Expert
+**Previous:** [Session 17 — AI Models with Docker](../session-17-ai-models-docker-model-runner/notes-session-17.md) · **Program:** Docker: Beginner to Expert

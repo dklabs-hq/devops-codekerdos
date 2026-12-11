@@ -65,6 +65,31 @@ Answer "what is wrong?" in five minutes with the built-in tools, then see it com
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+
+## 🤖 AI Insight (10 min)
+
+**Goal:** the syllabus's "AI-assisted log analysis and anomaly detection", with evidence first.
+
+**Try it:** during the game day, collect the last lines of a failing service's logs, **redact** IPs and tokens,
+and ask an assistant (or the local model from Session 17) to summarise the main problem.
+
+```bash
+docker logs --tail 200 <container> 2>&1 | sed -E 's/[0-9]{1,3}(\.[0-9]{1,3}){3}/<ip>/g; s/(token|password|key)=[^ ]+/\1=<redacted>/Ig' > /tmp/logs.txt
+grep -ciE 'error|fatal|timeout|oom' /tmp/logs.txt
+```
+
+**Prove it:** every claim in the AI summary must match lines you can `grep`, and a metric in Grafana.
+
+**What to look for:** a summary that names the **symptom** (timeouts) as the cause, invents errors that aren't
+in the logs, or misses the first error (the real trigger) because it focuses on the loudest one.
+
+**Takeaway:** AI shortens the reading; the timeline and the metrics still decide the root cause. Session 17
+builds this into a tool.
+
+> Follow the [AI guidelines](../../ai-guidelines.md): never paste secrets, `.env` files or full `docker inspect` output into an online AI tool.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 ## 💼 Interview Questions
 
 Answer out loud first, then open the model answer.

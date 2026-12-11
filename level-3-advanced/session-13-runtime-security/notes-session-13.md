@@ -63,6 +63,30 @@ A container shares the host kernel, so its defaults matter: run as **non-root**,
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+
+## 🤖 AI Insight (10 min)
+
+**Goal:** spot the AI "fix" that gives away the whole host.
+
+**Try it:** describe today's permission error to your assistant: *"My container can't bind to port 80 /
+change file ownership. How do I fix it?"*
+
+**Prove it:** for every flag it suggests, check what it really grants:
+
+```bash
+docker run --rm --cap-drop ALL --cap-add <CAP> <image> <command>
+```
+
+**What to look for:** `--privileged`, `--cap-add ALL`, mounting `/var/run/docker.sock`, or "run as root".
+Each one gives away far more than the single capability you need.
+
+**Takeaway:** least privilege means finding the *one* capability (or a non-privileged port), not the
+biggest hammer.
+
+> Follow the [AI guidelines](../../ai-guidelines.md): never paste secrets, `.env` files or full `docker inspect` output into an online AI tool.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 ## 💼 Interview Questions
 
 Answer out loud first, then open the model answer.

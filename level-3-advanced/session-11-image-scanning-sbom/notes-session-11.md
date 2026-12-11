@@ -63,6 +63,32 @@ A scanner gives you a list, not a decision: triage each finding by **fix availab
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+
+## 🤖 AI Insight (10 min)
+
+**Goal:** use AI to *understand* CVEs, never to dismiss them.
+
+**Try it:** pick one HIGH finding from today's Trivy report and ask: *"Explain CVE-XXXX-YYYY in package Z in
+plain English. Does it affect a container that runs a web API?"*
+
+**Prove it:**
+
+```bash
+trivy image --severity HIGH,CRITICAL --format table <your-image> | grep CVE-XXXX-YYYY
+```
+
+Check the **installed** and **fixed** versions, and open the advisory link Trivy prints.
+
+**What to look for:** AI may describe a different CVE with a similar number, claim "not exploitable in
+containers" without evidence, or suggest a fixed version that doesn't exist.
+
+**Takeaway:** triage decisions (fix, new base, documented exception) need evidence. AI helps you read; it
+doesn't decide.
+
+> Follow the [AI guidelines](../../ai-guidelines.md): never paste secrets, `.env` files or full `docker inspect` output into an online AI tool.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 ## 💼 Interview Questions
 
 Answer out loud first, then open the model answer.

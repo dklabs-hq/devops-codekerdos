@@ -2,7 +2,7 @@
 
 | Level | Session | Labs | Read time |
 |---|---|---|---|
-| 1 · Beginner | 1 of 17 | [0000](0000-pre-class-setup-wsl2.md) (before class) · [0001](0001-install-docker-engine-wsl2.md) · [0002](0002-docker-command-basics.md) · [0003](0003-first-web-container.md) | 10 minutes |
+| 1 · Beginner | 1 of 19 | [0000](0000-pre-class-setup-wsl2.md) (before class) · [0001](0001-install-docker-engine-wsl2.md) · [0002](0002-docker-command-basics.md) · [0003](0003-first-web-container.md) | 10 minutes |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -23,6 +23,10 @@ inside it disappears when it's removed.
 | 0:40–1:15 | Lab [0002](0002-docker-command-basics.md): daily commands, life of a container |
 | 1:15–1:45 | Lab [0003](0003-first-web-container.md): web server, ports, logs, `exec`, `cp`, stop vs remove |
 | 1:45–2:00 | Recap and [quiz](quiz-session-01.md) |
+
+> 🤖 The **AI Insight** below runs in the recap if time allows; otherwise it's 10 minutes of homework.
+
+> 🤖 The **AI Insight** below runs in the recap if time allows; otherwise it's 10 minutes of homework.
 
 > 🚀 Stretch steps and any unfinished Fix-it are **homework**. Submit every lab's `verify-result.txt`
 > before Session 2.
@@ -93,6 +97,35 @@ inside it disappears when it's removed.
 - `/etc/docker/daemon.json` sets engine-wide defaults such as **log rotation**, and is validated
   (`dockerd --validate`) before every restart.
 - Production containers are never fixed by hand inside. Fix the image and replace the container.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+## 🤖 AI Insight (10 min)
+
+**Goal:** use AI to *explain* Docker, and catch it when it invents things.
+
+**Try it** (any AI assistant):
+
+```text
+Explain what "docker run -d --name web -p 8080:80 nginx:1.30-alpine" does, flag by flag.
+Then tell me the docker run flag that limits a container's disk usage to 1 GB.
+```
+
+**Prove it:**
+
+```bash
+docker run --help | grep -E -- '--detach|--name|--publish'
+docker run --help | grep -iE 'disk|storage'
+```
+
+**What to look for:** the first answer is usually right. The second often **invents** a flag (such as
+`--disk-limit`) or gives one that works only with special storage drivers. `docker run --help` is the
+truth. If the flag isn't there, it doesn't exist.
+
+**Takeaway:** AI explanations are a starting point; `--help`, the docs and a real run are the proof.
+
+> Follow the [AI guidelines](../../ai-guidelines.md): never paste secrets, `.env` files or full `docker inspect` output into an online AI tool.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

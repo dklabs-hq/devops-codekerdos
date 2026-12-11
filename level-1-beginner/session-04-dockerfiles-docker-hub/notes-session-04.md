@@ -2,7 +2,7 @@
 
 | Level | Session | Labs | Read time |
 |---|---|---|---|
-| 1 · Beginner | 4 of 17 | [0010](0010-containerize-node-app.md) · [0011](0011-cmd-entrypoint-signals.md) · [0012](0012-push-docker-hub.md) · [Level 1 assignment](assignment-level-1-containerize-python-app.md) | 10 minutes |
+| 1 · Beginner | 4 of 19 | [0010](0010-containerize-node-app.md) · [0011](0011-cmd-entrypoint-signals.md) · [0012](0012-push-docker-hub.md) · [Level 1 assignment](assignment-level-1-containerize-python-app.md) | 10 minutes |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -23,6 +23,10 @@ to a registry with a least-privilege token and handed over by digest.
 | 0:50–1:25 | Lab [0011](0011-cmd-entrypoint-signals.md): `CMD` vs `ENTRYPOINT`, `ARG` vs `ENV`, start scripts and `exec` |
 | 1:25–1:50 | Lab [0012](0012-push-docker-hub.md): access tokens, push, pull by digest |
 | 1:50–2:00 | Recap, [quiz](quiz-session-04.md), and the [Level 1 assignment](assignment-level-1-containerize-python-app.md) |
+
+> 🤖 The **AI Insight** below runs in the recap if time allows; otherwise it's 10 minutes of homework.
+
+> 🤖 The **AI Insight** below runs in the recap if time allows; otherwise it's 10 minutes of homework.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -86,6 +90,43 @@ to a registry with a least-privilege token and handed over by digest.
 - Pipelines push with their own expiring Read & Write tokens; servers pull with read-only credentials
   stored by a credential helper.
 - Releases are handed over by digest.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+## 🤖 AI Insight (10 min)
+
+**Goal:** review an AI-written Node.js Dockerfile line by line, like a senior engineer in a pull request.
+
+**Try it:** ask: *"Write a Dockerfile for a Node.js Express API on port 3000."* Compare its answer with lab
+0010, or audit this typical draft:
+
+<details>
+<summary>👉 <b>Click to view</b> — a typical AI draft</summary>
+
+```dockerfile
+FROM node:18
+WORKDIR /app
+COPY . .
+RUN npm install
+ENV API_KEY=sk-live-1234
+EXPOSE 3000
+CMD npm start
+```
+
+</details>
+
+**Prove it:** `docker build --check .`, `docker buildx imagetools inspect node:18` (is it still supported?),
+then the lab 0010 checklist.
+
+**What to look for (seven problems):** Node 18 is past end of life · `COPY . .` before install breaks the
+cache · `npm install` instead of `npm ci` · no `.dockerignore` · **a secret in `ENV`** · runs as root ·
+shell-form `CMD` (no graceful stop).
+
+**Takeaway:** write your review as pull-request comments: line, problem, fix. That's exactly the skill an
+interviewer tests.
+
+> Follow the [AI guidelines](../../ai-guidelines.md): never paste secrets, `.env` files or full `docker inspect` output into an online AI tool.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
