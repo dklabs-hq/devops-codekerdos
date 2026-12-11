@@ -37,7 +37,7 @@ acceptable — and know exactly what is inside every image.
 
 | Resource | Name |
 |---|---|
-| Lab folder | `~/labs/0024` (scans, SBOMs, reports) |
+| Lab folder | `~/codekerdos/labs/0024` (scans, SBOMs, reports) |
 | Images | `orbitbazaar/catalog-api:legacy` (old base, old libraries) → `orbitbazaar/catalog-api:1.0.2` (fixed) |
 | Tool images | `aquasec/trivy:<version>`, `anchore/syft:v<version>` — versions looked up and pinned in Step 0 |
 | Volume | `trivy-cache` (vulnerability database, downloaded once) |
@@ -66,18 +66,18 @@ turn the panic into a repeatable process.
 
 - Docker Engine from [Lab 0006](../../level-1-beginner/session-02-lifecycle-production-run/0006-production-docker-run.md), working without `sudo`
 - Internet access: Trivy downloads its vulnerability database (about 70–100 MB) on the first scan; at least 3 GB free disk
-- **No earlier lab is needed.** The **Start here** block creates this lab's starting point: the catalog API source (`orbit-bazaar/catalog-api`, similar to Lab 0010) and the image `orbitbazaar/catalog-api:1.0.0`. Run it even if you did the previous lab — it only writes inside `~/labs/0024`.
+- **No earlier lab is needed.** The **Start here** block creates this lab's starting point: the catalog API source (`orbit-bazaar/catalog-api`, similar to Lab 0010) and the image `orbitbazaar/catalog-api:1.0.0`. Run it even if you did the previous lab — it only writes inside `~/codekerdos/labs/0024`.
 
 <details>
 <summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (always run it, even if you did the previous lab)</summary>
 
 ```bash
-mkdir -p ~/labs/0024
-cat > ~/labs/0024/start-lab.sh <<'START_SH'
+mkdir -p ~/codekerdos/labs/0024
+cat > ~/codekerdos/labs/0024/start-lab.sh <<'START_SH'
 #!/usr/bin/env bash
 # 0024 — Start here. Creates everything this lab starts from. Safe to run again.
 set -euo pipefail
-WORK="${WORK:-$HOME/labs/0024}"; APP="$WORK/orbit-bazaar"
+WORK="${WORK:-$HOME/codekerdos/labs/0024}"; APP="$WORK/orbit-bazaar"
 mkdir -p "$WORK" && cd "$WORK"
 ok() { printf '  ✔ %s\n' "$*"; }
 mkdir -p "$APP/catalog-api" "$APP/catalog-api/app"
@@ -247,7 +247,7 @@ image() {  # image <name:tag> <context> [build args…] — build only if it is 
 image orbitbazaar/catalog-api:1.0.0 "$APP/catalog-api" --build-arg APP_VERSION=1.0.0
 echo "READY — the starting point for Lab 0024 is in $WORK"
 START_SH
-chmod +x ~/labs/0024/start-lab.sh && ~/labs/0024/start-lab.sh
+chmod +x ~/codekerdos/labs/0024/start-lab.sh && ~/codekerdos/labs/0024/start-lab.sh
 ```
 
 </details>
@@ -261,7 +261,7 @@ chmod +x ~/labs/0024/start-lab.sh && ~/labs/0024/start-lab.sh
 
 ```text
 docker build ─► orbitbazaar/catalog-api:legacy  (python:3.9-slim-bullseye + old requests/urllib3)
-docker save  ─► ~/labs/0024/legacy.tar
+docker save  ─► ~/codekerdos/labs/0024/legacy.tar
                        │
                        ▼   (no Docker socket: Trivy only reads the tar)
           aquasec/trivy  ──── vulnerability DB in volume "trivy-cache"
@@ -282,8 +282,8 @@ triage.md + .trivyignore (with expiry) ─► fix ─► orbitbazaar/catalog-api
 ### ⭐ Step 0 — Variables and Pinned Tool Versions
 
 ```bash
-export WORK=~/labs/0024
-export CAT=~/labs/0024/orbit-bazaar/catalog-api
+export WORK=~/codekerdos/labs/0024
+export CAT=~/codekerdos/labs/0024/orbit-bazaar/catalog-api
 mkdir -p "$WORK" && cd "$WORK"
 
 latest() { curl -s "https://api.github.com/repos/$1/releases/latest" | python3 -c 'import sys, json; print(json.load(sys.stdin)["tag_name"].lstrip("v"))'; }
@@ -373,7 +373,7 @@ python3 "$WORK/summary.py" "$WORK/scan-legacy.json"
 | Many findings | `summary.py` | Dozens or more in total, including HIGH (and usually CRITICAL); exact numbers change daily |
 | Libraries | `python-pkg` row | Findings for `requests` and `urllib3` |
 
-Write the totals into `~/labs/0024/triage.md` under a heading `## Before`. Ticket DKR-401 is done.
+Write the totals into `~/codekerdos/labs/0024/triage.md` under a heading `## Before`. Ticket DKR-401 is done.
 
 ---
 
@@ -592,7 +592,7 @@ cat > "$WORK/break.sh" <<'BREAK_SH'
 #!/usr/bin/env bash
 # 0024 — Break it & Fix it.   ./break.sh  |  ./break.sh reset
 set -u
-WORK="${WORK:-$HOME/labs/0024}"; B="$WORK/broken"
+WORK="${WORK:-$HOME/codekerdos/labs/0024}"; B="$WORK/broken"
 if [ "${1:-}" = "reset" ]; then rm -rf "$B"; docker image rm -f ob-break-secret:1 ob-break-scratch:1 >/dev/null 2>&1; echo "Reset done."; exit 0; fi
 rm -rf "$B"; mkdir -p "$B/secret/app" "$B/scratch" "$B/dockerfile"
 cat > "$B/secret/app/settings.py" <<'EOF'
@@ -620,7 +620,7 @@ echo "GATE: PASS"
 EOF
 chmod +x "$B/gate-from-another-team.sh"
 cat <<'EOF'
-Four cases in ~/labs/0024/broken:
+Four cases in ~/codekerdos/labs/0024/broken:
   INC-1 "ob-break-secret:1 has 0 CVEs, so it is safe to publish to our public registry. Right?"
   INC-2 "ob-break-scratch:1 shows 0 vulnerabilities and no OS. Best image we have!"
   INC-3 "The tools team asks you to review broken/dockerfile/Dockerfile before it goes to CI."
@@ -660,7 +660,7 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 #!/usr/bin/env bash
 # 0024 — auto-checks (100 points). Saves $WORK/verify-result.txt
 set -u
-WORK="${WORK:-$HOME/labs/0024}"
+WORK="${WORK:-$HOME/codekerdos/labs/0024}"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {

@@ -27,7 +27,7 @@ also has three older Dockerfiles that must pass the gates before next month's au
 
 | Resource | Name |
 |---|---|
-| Working folder | `~/labs/assignment-3a` |
+| Working folder | `~/codekerdos/labs/assignment-3a` |
 | Part A source and images | `seller-dashboard/`, `orbitbazaar/seller-dashboard:fat`, `orbitbazaar/seller-dashboard:1.0.0` |
 | Part A container | `ob-seller-dashboard` on host port **3000** |
 | Part B images | `ob-hard-1:1.0.0` (storefront), `ob-hard-2:1.0.0` (catalog-api), `ob-hard-3:1.0.0` (seller-payouts) |
@@ -37,18 +37,18 @@ also has three older Dockerfiles that must pass the gates before next month's au
 
 ## 🧰 Before You Start
 
-**No earlier lab or assignment is needed.** The **Start here** block creates what this assignment starts from: the image policy script (Lab 0023), the catalog API source (Lab 0010) and the `seller-payouts` source (Assignment Level 1). It only writes inside `~/labs/assignment-3a` and is safe to run again.
+**No earlier lab or assignment is needed.** The **Start here** block creates what this assignment starts from: the image policy script (Lab 0023), the catalog API source (Lab 0010) and the `seller-payouts` source (Assignment Level 1). It only writes inside `~/codekerdos/labs/assignment-3a` and is safe to run again.
 
 <details>
 <summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (always run it first)</summary>
 
 ```bash
-mkdir -p ~/labs/assignment-3a
-cat > ~/labs/assignment-3a/start-lab.sh <<'START_SH'
+mkdir -p ~/codekerdos/labs/assignment-3a
+cat > ~/codekerdos/labs/assignment-3a/start-lab.sh <<'START_SH'
 #!/usr/bin/env bash
 # Assignment Level 3A — Start here. Creates everything this assignment starts from. Safe to run again.
 set -euo pipefail
-WORK="${WORK:-$HOME/labs/assignment-3a}"; APP="$WORK/orbit-bazaar"
+WORK="${WORK:-$HOME/codekerdos/labs/assignment-3a}"; APP="$WORK/orbit-bazaar"
 mkdir -p "$WORK" && cd "$WORK"
 ok() { printf '  ✔ %s\n' "$*"; }
 cat > "$WORK/image-policy-check.sh" <<'POLICY_EOF'
@@ -298,14 +298,14 @@ OB_EOF
 ok "source files in seller-payouts"
 echo "READY — the starting point for Assignment Level 3A is in $WORK"
 START_SH
-chmod +x ~/labs/assignment-3a/start-lab.sh && ~/labs/assignment-3a/start-lab.sh
+chmod +x ~/codekerdos/labs/assignment-3a/start-lab.sh && ~/codekerdos/labs/assignment-3a/start-lab.sh
 ```
 
 </details>
 
 
 ```bash
-export WORK=~/labs/assignment-3a
+export WORK=~/codekerdos/labs/assignment-3a
 export SRC="$WORK/seller-dashboard"
 mkdir -p "$SRC/src" && cd "$WORK"
 ./image-policy-check.sh 2>&1 | head -1
@@ -560,7 +560,7 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Assignment Level 3A — automatic checks (60 points). Saves $WORK/assignment-result.txt
 set -u
-WORK="${WORK:-$HOME/labs/assignment-3a}"; SRC="$WORK/seller-dashboard"; POL="$WORK/image-policy-check.sh"
+WORK="${WORK:-$HOME/codekerdos/labs/assignment-3a}"; SRC="$WORK/seller-dashboard"; POL="$WORK/image-policy-check.sh"
 SCORE=0; MAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {

@@ -70,7 +70,7 @@ and a cloud one is a **base URL change**, not a rewrite.
 > ⭐ **Core:** everyone finishes these in class. 🚀 **Stretch:** for fast finishers, or as homework.
 
 ```bash
-mkdir -p ~/labs/0030 && cd ~/labs/0030
+mkdir -p ~/codekerdos/labs/0030 && cd ~/codekerdos/labs/0030
 ```
 
 ### ⭐ Step 1 — Install Docker Model Runner
@@ -128,7 +128,7 @@ tag** in anything you ship.
 
 ```bash
 time docker model run ai/smollm2:360M-Q4_K_M "In one sentence, what is a Docker container?" \
-  | tee ~/labs/0030/first-answer.txt
+  | tee ~/codekerdos/labs/0030/first-answer.txt
 docker model ps
 time docker model run ai/smollm2:360M-Q4_K_M "In one sentence, what is a Docker image?"
 ```
@@ -158,9 +158,9 @@ curl -s http://localhost:12434/engines/v1/chat/completions \
       {"role": "system", "content": "You are a helpful assistant for an online shop."},
       {"role": "user", "content": "Write one sentence describing a steel water bottle."}
     ]
-  }' | tee ~/labs/0030/api-response.json | jq -r '.choices[0].message.content'
+  }' | tee ~/codekerdos/labs/0030/api-response.json | jq -r '.choices[0].message.content'
 
-jq '.usage' ~/labs/0030/api-response.json
+jq '.usage' ~/codekerdos/labs/0030/api-response.json
 ```
 
 🔍 What to notice:
@@ -180,7 +180,7 @@ and prints the time and token count:
 <summary>👉 <b>Click to view</b> — create <code>ask.sh</code></summary>
 
 ```bash
-cat > ~/labs/0030/ask.sh <<'EOF'
+cat > ~/codekerdos/labs/0030/ask.sh <<'EOF'
 #!/usr/bin/env bash
 # ask.sh MODEL "PROMPT" — one question to Docker Model Runner's OpenAI-compatible API.
 set -euo pipefail
@@ -204,13 +204,13 @@ echo "$RESP" | jq -r '.choices[0].message.content'
 awk -v s="$START" -v e="$END" -v t="$(echo "$RESP" | jq '.usage.total_tokens')" -v m="$MODEL" \
   'BEGIN { printf "⏱  %.1f s · %s tokens · %s\n", e - s, t, m }' >&2
 EOF
-chmod +x ~/labs/0030/ask.sh
+chmod +x ~/codekerdos/labs/0030/ask.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0030/ask.sh ai/smollm2:360M-Q4_K_M "What does the HEALTHCHECK instruction in a Dockerfile do?"
+~/codekerdos/labs/0030/ask.sh ai/smollm2:360M-Q4_K_M "What does the HEALTHCHECK instruction in a Dockerfile do?"
 ```
 
 ✅ **Checkpoint:** `api-response.json` has an answer in `.choices[0].message.content` and a `total_tokens`
@@ -231,7 +231,7 @@ Ask **both** models the **same three questions**. Run each command twice and use
 includes loading):
 
 ```bash
-cd ~/labs/0030
+cd ~/codekerdos/labs/0030
 for M in ai/smollm2:135M-Q4_K_M ai/smollm2:360M-Q4_K_M; do
   echo "=================== $M"
   ./ask.sh "$M" "Write two sentences describing a stainless steel water bottle for an online shop."
@@ -243,7 +243,7 @@ done 2>&1 | tee compare-raw.txt
 Fill in the comparison. Judge each answer yourself: correct, partly correct or wrong.
 
 ```bash
-cat > ~/labs/0030/model-compare.md <<'EOF'
+cat > ~/codekerdos/labs/0030/model-compare.md <<'EOF'
 | Model | Size on disk | Avg time (s) | Description usable? | Capital correct? | Docker answer correct? |
 |---|---|---|---|---|---|
 | ai/smollm2:135M-Q4_K_M | <MB> | <s> | <yes/partly/no> | <yes/no> | <yes/no> |
@@ -252,7 +252,7 @@ cat > ~/labs/0030/model-compare.md <<'EOF'
 Decision: <which model for product descriptions, and why, in one or two sentences>
 Risk: <one thing the model got wrong or could get wrong, and how the app should handle it>
 EOF
-code ~/labs/0030/model-compare.md
+code ~/codekerdos/labs/0030/model-compare.md
 ```
 
 🔍 There's no "right" answer to copy here; the grade is for **evidence**. Typical findings: 135M is faster and
@@ -268,13 +268,13 @@ trusted for facts without a check. Lab 0031 builds that check into the app.
 Ask the model something you can check, about a tool that's newer than most of its training data:
 
 ```bash
-~/labs/0030/ask.sh ai/smollm2:360M-Q4_K_M "Which TCP port does Docker Model Runner use by default?"
+~/codekerdos/labs/0030/ask.sh ai/smollm2:360M-Q4_K_M "Which TCP port does Docker Model Runner use by default?"
 ```
 
 You know the answer from Step 1 (12434). Record what happened:
 
 ```bash
-cat > ~/labs/0030/fact-check.md <<'EOF'
+cat > ~/codekerdos/labs/0030/fact-check.md <<'EOF'
 Question: Which TCP port does Docker Model Runner use by default?
 Model said: <paste the answer>
 Truth (from Step 1): 12434
@@ -313,7 +313,7 @@ wget: can't connect to remote host (127.0.0.1): Connection refused
 
 1. Inside a container, what does `localhost` mean? Where is the runner's port 12434 actually listening?
 2. Make the **same** container image list the models without changing the URL path, and save the output:
-   `… | tee ~/labs/0030/from-container.txt`
+   `… | tee ~/codekerdos/labs/0030/from-container.txt`
 3. Which of your fixes would also work unchanged on a teammate's laptop with Docker Desktop?
 
 <details>
@@ -325,7 +325,7 @@ namespace). The runner listens on the **host**. Give the container a name for th
 ```bash
 docker run --rm --add-host model-runner.docker.internal:host-gateway alpine:3.24 \
   wget -T 5 -qO- http://model-runner.docker.internal:12434/engines/v1/models \
-  | tee ~/labs/0030/from-container.txt
+  | tee ~/codekerdos/labs/0030/from-container.txt
 ```
 
 `host-gateway` is replaced by the host's address on the container's network. You could also use the default
@@ -342,12 +342,12 @@ The name `model-runner.docker.internal` is what Docker Desktop provides out of t
 </details>
 
 ```bash
-cat > ~/labs/0030/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0030/incident.md <<'EOF'
 Symptom: <what you saw: the exact error or status>
 Cause:   <why it happened, with your evidence>
 Fix:     <what you did, and how you proved it works>
 EOF
-code ~/labs/0030/incident.md
+code ~/codekerdos/labs/0030/incident.md
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -375,13 +375,13 @@ code ~/labs/0030/incident.md
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0030
-cat > ~/labs/0030/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0030
+cat > ~/codekerdos/labs/0030/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0030 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0030/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0030/verify-result.txt for submission.
 set -u
-LAB=0030; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0030; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -418,7 +418,7 @@ docker info >/dev/null 2>&1 || { line "❌ Docker isn't reachable — sudo syste
 check 10 core    "Docker Model Runner plugin installed"            "Step 1: sudo apt-get install -y docker-model-plugin" c_plugin
 check 10 core    "Runner API answers on localhost:12434"           "Step 1: docker model status / install-runner" c_runner
 check 10 core    "Pinned model ai/smollm2:360M-Q4_K_M pulled"      "Step 2: docker model pull ai/smollm2:360M-Q4_K_M" c_pinned
-check 10 core    "first-answer.txt saved"                          "Step 3: … | tee ~/labs/0030/first-answer.txt" c_first
+check 10 core    "first-answer.txt saved"                          "Step 3: … | tee ~/codekerdos/labs/0030/first-answer.txt" c_first
 check 10 core    "API response has an answer"                      "Step 4: save the curl output to api-response.json" c_api
 check 5  core    "API response shows token usage"                  "Step 4: jq '.usage' api-response.json" c_usage
 check 15 core    "model-compare.md filled in, with a Decision"     "Step 5: replace every <…> placeholder" c_compare
@@ -432,13 +432,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0030/verify.sh
+chmod +x ~/codekerdos/labs/0030/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0030/verify.sh
+~/codekerdos/labs/0030/verify.sh
 ```
 
 | Check | Points |
@@ -475,7 +475,7 @@ docker model unload ai/smollm2:360M-Q4_K_M 2>/dev/null || true   # frees RAM; th
 docker model rm ai/smollm2:135M-Q4_K_M 2>/dev/null || true
 ```
 
-Keep `ai/smollm2:360M-Q4_K_M` and `~/labs/0030` for lab 0031. To remove DMR completely at the end of the
+Keep `ai/smollm2:360M-Q4_K_M` and `~/codekerdos/labs/0030` for lab 0031. To remove DMR completely at the end of the
 course: `docker model uninstall-runner`, then `sudo apt-get remove docker-model-plugin`.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━

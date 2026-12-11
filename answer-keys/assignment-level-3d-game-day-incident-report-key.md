@@ -27,7 +27,7 @@ echo "terminating: $IDS"; aws ec2 wait instance-terminated --region "$R" --insta
 #!/usr/bin/env bash
 # provision-host.sh — create what is missing (role, profile, SG), launch the host, wait for SSM Online.
 set -euo pipefail
-WORK="${WORK:-$HOME/labs/assignment-3d}"; R="${AWS_REGION:-ap-south-1}"
+WORK="${WORK:-$HOME/codekerdos/labs/assignment-3d}"; R="${AWS_REGION:-ap-south-1}"
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text); BUCKET="ob-releases-$ACCOUNT-$R"
 log() { printf '%s  %s\n' "$(date +%T)" "$*"; }
 
@@ -83,7 +83,7 @@ log "$IID is Online in Systems Manager"
 # bootstrap-app.sh <version> — through Run Command only: kit, secrets, deploy, monitoring.
 set -euo pipefail
 V="${1:?usage: bootstrap-app.sh <version>}"
-WORK="${WORK:-$HOME/labs/assignment-3d}"; R="${AWS_REGION:-ap-south-1}"; IID=$(cat "$WORK/instance-id.txt")
+WORK="${WORK:-$HOME/codekerdos/labs/assignment-3d}"; R="${AWS_REGION:-ap-south-1}"; IID=$(cat "$WORK/instance-id.txt")
 remote() {  # run as root, poll up to 15 min, fail loudly
   local id st
   id=$(aws ssm send-command --region "$R" --instance-ids "$IID" --document-name AWS-RunShellScript \

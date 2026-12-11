@@ -36,7 +36,7 @@ a reboot — and that refuses to run any image the platform team did not sign.
 
 | Resource | Name |
 |---|---|
-| Lab folder (laptop) | `~/labs/0028` |
+| Lab folder (laptop) | `~/codekerdos/labs/0028` |
 | IAM | role `ob-docker-host-role`, instance profile `ob-docker-host-profile`, inline policy `ob-release-read` |
 | Security Group | `ob-docker-host-sg` (no inbound rules) |
 | EC2 instance | tag `Name=ob-docker-host`, `t3.medium`, Ubuntu 24.04, 20 GB gp3 encrypted |
@@ -67,18 +67,18 @@ boring.
 
 - Docker Engine from [Lab 0006](../../level-1-beginner/session-02-lifecycle-production-run/0006-production-docker-run.md), working without `sudo`
 - AWS CLI v2 with permissions for EC2, IAM, S3, SSM and ECR in your training account
-- **No earlier lab is needed.** The **Start here** block creates this lab's starting point: the hardened app from Lab 0026, Cosign with a key pair in this lab's folder, the four ECR repositories with `1.3.0` images, and `ob/catalog-api:1.3.0` signed — exactly where Lab 0027 ends. Run it even if you did the previous lab — it only writes inside `~/labs/0028`.
+- **No earlier lab is needed.** The **Start here** block creates this lab's starting point: the hardened app from Lab 0026, Cosign with a key pair in this lab's folder, the four ECR repositories with `1.3.0` images, and `ob/catalog-api:1.3.0` signed — exactly where Lab 0027 ends. Run it even if you did the previous lab — it only writes inside `~/codekerdos/labs/0028`.
 
 <details>
 <summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (always run it, even if you did the previous lab)</summary>
 
 ```bash
-mkdir -p ~/labs/0028
-cat > ~/labs/0028/start-lab.sh <<'START_SH'
+mkdir -p ~/codekerdos/labs/0028
+cat > ~/codekerdos/labs/0028/start-lab.sh <<'START_SH'
 #!/usr/bin/env bash
 # 0028 — Start here. Creates everything this lab starts from. Safe to run again.
 set -euo pipefail
-WORK="${WORK:-$HOME/labs/0028}"; APP="$WORK/orbit-bazaar"
+WORK="${WORK:-$HOME/codekerdos/labs/0028}"; APP="$WORK/orbit-bazaar"
 mkdir -p "$WORK" && cd "$WORK"
 ok() { printf '  ✔ %s\n' "$*"; }
 mkdir -p "$APP/catalog-api" "$APP/catalog-api/app" "$APP/notifier-worker" "$APP/orders-api" "$APP/orders-api/src/main/java/com/orbitbazaar/orders" "$APP/orders-api/src/main/resources" "$APP/storefront" "$APP/storefront/html"
@@ -1010,7 +1010,7 @@ cosign verify --key "$WORK/cosign.pub" "$ECR/ob/catalog-api@$D" >/dev/null 2>&1 
 ok "ob/catalog-api:1.3.0 signed with this lab's key (the other three are not signed yet — on purpose)"
 echo "READY — the starting point for Lab 0028 is in $WORK"
 START_SH
-chmod +x ~/labs/0028/start-lab.sh && ~/labs/0028/start-lab.sh
+chmod +x ~/codekerdos/labs/0028/start-lab.sh && ~/codekerdos/labs/0028/start-lab.sh
 ```
 
 </details>
@@ -1055,8 +1055,8 @@ Browser  http://localhost:19080  ◄── SSM port forwarding ──► 127.0.0
 ### ⭐ Step 0 — Variables
 
 ```bash
-export WORK=~/labs/0028
-export APP=~/labs/0028/orbit-bazaar
+export WORK=~/codekerdos/labs/0028
+export APP=~/codekerdos/labs/0028/orbit-bazaar
 export AWS_REGION=ap-south-1
 export ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 export ECR="$ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com"
@@ -1573,7 +1573,7 @@ cat > "$WORK/break.sh" <<'BREAK_SH'
 #!/usr/bin/env bash
 # 0028 — Break it & Fix it.   ./break.sh  |  ./break.sh reset
 set -u
-WORK="${WORK:-$HOME/labs/0028}"; AWS_REGION="${AWS_REGION:-ap-south-1}"
+WORK="${WORK:-$HOME/codekerdos/labs/0028}"; AWS_REGION="${AWS_REGION:-ap-south-1}"
 IID=$(cat "$WORK/instance-id.txt"); SG=$(aws ec2 describe-instances --region "$AWS_REGION" --instance-ids "$IID" --query 'Reservations[0].Instances[0].SecurityGroups[0].GroupId' --output text)
 remote() {   # run a shell snippet on the server as root and print its output
   local id; id=$(aws ssm send-command --region "$AWS_REGION" --instance-ids "$IID" --document-name AWS-RunShellScript \
@@ -1623,7 +1623,7 @@ cd "$WORK" && ./break.sh
 - INC-2: `docker compose -p orbit-bazaar-prod ps`, then `logs catalog-api`. Who owns `secrets/db_url`, and
   which user does catalog-api run as (`compose.secure.yaml`)?
 - INC-3: which file tells Docker to use the ECR credential helper? `cat ~/.docker/config.json`.
-- INC-4: compare `sha256sum /opt/orbit-bazaar/cosign.pub` with `~/labs/0028/cosign.pub` on the laptop.
+- INC-4: compare `sha256sum /opt/orbit-bazaar/cosign.pub` with `~/codekerdos/labs/0028/cosign.pub` on the laptop.
   A signature is only checked against the key you trust.
 
 </details>
@@ -1642,7 +1642,7 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 #!/usr/bin/env bash
 # 0028 — auto-checks (100 points). Saves $WORK/verify-result.txt
 set -u
-WORK="${WORK:-$HOME/labs/0028}"; AWS_REGION="${AWS_REGION:-ap-south-1}"
+WORK="${WORK:-$HOME/codekerdos/labs/0028}"; AWS_REGION="${AWS_REGION:-ap-south-1}"
 IID=$(cat "$WORK/instance-id.txt" 2>/dev/null)
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }

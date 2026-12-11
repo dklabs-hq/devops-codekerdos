@@ -56,7 +56,7 @@ Docker's networks are like office floors:
 ### ⭐ Step 0 — Start Here
 
 ```bash
-mkdir -p ~/labs/0016 && cd ~/labs/0016
+mkdir -p ~/codekerdos/labs/0016 && cd ~/codekerdos/labs/0016
 docker rm -f ob-a ob-b ob-web ob-client ob-catalog-1 ob-catalog-2 ob-stranger ob-api ob-db 2>/dev/null
 docker network rm ob-shop-net ob-other-net 2>/dev/null; true
 docker pull -q alpine:3.24; docker pull -q nginx:1.30-alpine
@@ -192,12 +192,12 @@ sleep 8; docker logs --tail 3 ob-api
 </details>
 
 ```bash
-cat > ~/labs/0016/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0016/incident.md <<'EOF'
 Symptom: <what you saw: the exact error or status>
 Cause:   <why it happened, with your evidence>
 Fix:     <what you did, and how you proved it works>
 EOF
-code ~/labs/0016/incident.md
+code ~/codekerdos/labs/0016/incident.md
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -219,13 +219,13 @@ code ~/labs/0016/incident.md
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0016
-cat > ~/labs/0016/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0016
+cat > ~/codekerdos/labs/0016/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0016 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0016/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0016/verify-result.txt for submission.
 set -u
-LAB=0016; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0016; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -270,13 +270,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0016/verify.sh
+chmod +x ~/codekerdos/labs/0016/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0016/verify.sh
+~/codekerdos/labs/0016/verify.sh
 ```
 
 | Check | Points |

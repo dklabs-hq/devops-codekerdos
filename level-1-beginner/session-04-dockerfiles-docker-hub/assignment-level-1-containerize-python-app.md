@@ -27,8 +27,8 @@ Lab 0010. Security also wants a BOM of the five base images the company uses mos
 
 | Resource | Name |
 |---|---|
-| Working folder | `~/labs/assignment-l1` |
-| Source | `~/labs/assignment-l1/seller-payouts` |
+| Working folder | `~/codekerdos/labs/assignment-l1` |
+| Source | `~/codekerdos/labs/assignment-l1/seller-payouts` |
 | Image | `orbitbazaar/seller-payouts:1.0.0`, pushed as `localhost:5000/ob/seller-payouts:1.0.0` |
 | Container | `ob-seller-payouts` on host port **8090** |
 | Documents | `build-report.md`, `image-bom.md` |
@@ -37,18 +37,18 @@ Lab 0010. Security also wants a BOM of the five base images the company uses mos
 
 ## 🧰 Before You Start
 
-**No earlier lab or assignment is needed.** The **Start here** block creates what this assignment starts from: the local registry `ob-registry` on `localhost:5000`. It only writes inside `~/labs/assignment-l1` and is safe to run again.
+**No earlier lab or assignment is needed.** The **Start here** block creates what this assignment starts from: the local registry `ob-registry` on `localhost:5000`. It only writes inside `~/codekerdos/labs/assignment-l1` and is safe to run again.
 
 <details>
 <summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (always run it first)</summary>
 
 ```bash
-mkdir -p ~/labs/assignment-l1
-cat > ~/labs/assignment-l1/start-lab.sh <<'START_SH'
+mkdir -p ~/codekerdos/labs/assignment-l1
+cat > ~/codekerdos/labs/assignment-l1/start-lab.sh <<'START_SH'
 #!/usr/bin/env bash
 # Assignment Level 1 — Start here. Creates everything this assignment starts from. Safe to run again.
 set -euo pipefail
-WORK="${WORK:-$HOME/labs/assignment-l1}"; APP="$WORK/orbit-bazaar"
+WORK="${WORK:-$HOME/codekerdos/labs/assignment-l1}"; APP="$WORK/orbit-bazaar"
 mkdir -p "$WORK" && cd "$WORK"
 ok() { printf '  ✔ %s\n' "$*"; }
 # Local registry from Lab 0009 (started here if it is not running)
@@ -60,14 +60,14 @@ fi
 curl -s http://localhost:5000/v2/ >/dev/null && ok "registry on localhost:5000"
 echo "READY — the starting point for Assignment Level 1 is in $WORK"
 START_SH
-chmod +x ~/labs/assignment-l1/start-lab.sh && ~/labs/assignment-l1/start-lab.sh
+chmod +x ~/codekerdos/labs/assignment-l1/start-lab.sh && ~/codekerdos/labs/assignment-l1/start-lab.sh
 ```
 
 </details>
 
 
 ```bash
-export WORK=~/labs/assignment-l1
+export WORK=~/codekerdos/labs/assignment-l1
 export SRC="$WORK/seller-payouts"
 mkdir -p "$SRC/tests" "$SRC/docs" "$SRC/data" && cd "$SRC"
 curl -s http://localhost:5000/v2/ && echo "registry OK"
@@ -163,7 +163,7 @@ The app listens on whatever address gunicorn binds; it serves `GET /health`, `GE
 
 | # | Requirement |
 |---|---|
-| A1 | `Dockerfile` in `~/labs/assignment-l1/seller-payouts`, based on `python:3.13-slim` **pinned by digest** (`FROM python:3.13-slim@sha256:…`) |
+| A1 | `Dockerfile` in `~/codekerdos/labs/assignment-l1/seller-payouts`, based on `python:3.13-slim` **pinned by digest** (`FROM python:3.13-slim@sha256:…`) |
 | A2 | `.dockerignore` so that `local.env`, `tests/`, `docs/` and `data/` never reach the image (prove it) |
 | A3 | Dependencies installed **before** the code is copied; a code-only change must rebuild in seconds |
 | A4 | `ARG APP_VERSION` → `ENV APP_VERSION`; OCI labels `org.opencontainers.image.title`, `.version` and `.source` (`https://git.orbitbazaar.example/finance/seller-payouts`) |
@@ -221,7 +221,7 @@ Write a short report with these four sections:
 > 🎫 **Ticket DKR-211 · from the security team:** "List what our five most-used base images really
 > are — by digest, not by tag — so we can react fast when the next big vulnerability lands."
 
-Fill in `~/labs/assignment-l1/image-bom.md` for these five images:
+Fill in `~/codekerdos/labs/assignment-l1/image-bom.md` for these five images:
 
 `nginx:1.30-alpine` · `python:3.13-slim` · `node:26-alpine` · `postgres:17-alpine` · `redis:8.2-alpine`
 
@@ -269,7 +269,7 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Assignment Level 1 — automatic checks (60 points). Saves $WORK/assignment-result.txt
 set -u
-WORK="${WORK:-$HOME/labs/assignment-l1}"; SRC="$WORK/seller-payouts"; REG="${REG:-localhost:5000}"
+WORK="${WORK:-$HOME/codekerdos/labs/assignment-l1}"; SRC="$WORK/seller-payouts"; REG="${REG:-localhost:5000}"
 SCORE=0; MAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {
@@ -362,5 +362,5 @@ cd "$WORK" && ./verify.sh
 
 ```bash
 docker rm -f ob-seller-payouts
-rm -f ~/labs/assignment-l1/seller-payouts/data/payouts-2026.csv
+rm -f ~/codekerdos/labs/assignment-l1/seller-payouts/data/payouts-2026.csv
 ```

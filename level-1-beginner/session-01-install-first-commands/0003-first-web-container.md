@@ -56,7 +56,7 @@ port **80** in the container"*. Always read it as **HOST:CONTAINER**.
 ### ⭐ Step 0 — Start Here
 
 ```bash
-mkdir -p ~/labs/0003 && cd ~/labs/0003
+mkdir -p ~/codekerdos/labs/0003 && cd ~/codekerdos/labs/0003
 docker rm -f ob-welcome ob-welcome-2 2>/dev/null; true
 docker ps --filter publish=8080
 ```
@@ -160,7 +160,7 @@ exit
 Create the page on **your** machine:
 
 ```bash
-cat > ~/labs/0003/index.html <<'EOF'
+cat > ~/codekerdos/labs/0003/index.html <<'EOF'
 <!DOCTYPE html>
 <html>
 <head><title>Orbit Bazaar — Welcome</title></head>
@@ -176,7 +176,7 @@ EOF
 Copy it **into** the container, then check it:
 
 ```bash
-docker cp ~/labs/0003/index.html ob-welcome:/usr/share/nginx/html/index.html
+docker cp ~/codekerdos/labs/0003/index.html ob-welcome:/usr/share/nginx/html/index.html
 curl -s http://localhost:8080 | grep '<title>'
 ```
 
@@ -228,7 +228,7 @@ unchanged image.
 Put the page back for now, so the ticket is done:
 
 ```bash
-docker cp ~/labs/0003/index.html ob-welcome:/usr/share/nginx/html/index.html
+docker cp ~/codekerdos/labs/0003/index.html ob-welcome:/usr/share/nginx/html/index.html
 curl -s http://localhost:8080 | grep '<title>'
 ```
 
@@ -311,15 +311,15 @@ then run it again with another **host** port: `-p 8081:80`. The container side s
 
 </details>
 
-Record it in `~/labs/0003/incident.md`:
+Record it in `~/codekerdos/labs/0003/incident.md`:
 
 ```bash
-cat > ~/labs/0003/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0003/incident.md <<'EOF'
 Symptom: <the last part of the error message>
 Cause:   <why>
 Fix:     <the commands you ran, and how you proved both previews work>
 EOF
-code ~/labs/0003/incident.md
+code ~/codekerdos/labs/0003/incident.md
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -342,13 +342,13 @@ code ~/labs/0003/incident.md
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0003
-cat > ~/labs/0003/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0003
+cat > ~/codekerdos/labs/0003/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0003 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0003/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0003/verify-result.txt for submission.
 set -u
-LAB=0003; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0003; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -382,7 +382,7 @@ check 20 core    "ob-welcome is running"                           "Step 6: dock
 check 10 core    "ob-welcome uses nginx:1.30-alpine"               "Pin the version: nginx:1.30-alpine" c_image
 check 15 core    "Host port 8080 is published to container port 80" "-p 8080:80 (HOST:CONTAINER)" c_port
 check 25 core    "http://localhost:8080 serves the Orbit Bazaar page" "Steps 4 and 6: docker cp index.html ob-welcome:/usr/share/nginx/html/index.html" c_page
-check 10 core    "~/labs/0003/index.html exists"                   "Step 4: create the page with the cat > … block" c_file
+check 10 core    "~/codekerdos/labs/0003/index.html exists"                   "Step 4: create the page with the cat > … block" c_file
 check 20 core    "incident.md has Symptom, Cause and Fix"          "Fix-it: fill in all three lines" c_incident
 check 10 stretch "ob-welcome-2 runs on another port with the default page" "Step 8 / Fix-it: -p 8081:80" c_second
 line "──────────────────────────────────────────────────────────────────"
@@ -391,13 +391,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0003/verify.sh
+chmod +x ~/codekerdos/labs/0003/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0003/verify.sh
+~/codekerdos/labs/0003/verify.sh
 ```
 
 | Check | Points |
@@ -411,8 +411,8 @@ chmod +x ~/labs/0003/verify.sh
 
 ## 📸 Submit
 
-1. `~/labs/0003/verify-result.txt`
-2. `~/labs/0003/incident.md`
+1. `~/codekerdos/labs/0003/verify-result.txt`
+2. `~/codekerdos/labs/0003/incident.md`
 3. A browser screenshot of **Welcome to Orbit Bazaar** at `localhost:8080`
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━

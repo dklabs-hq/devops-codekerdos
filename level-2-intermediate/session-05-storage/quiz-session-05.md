@@ -17,7 +17,7 @@ Which mount type is the best choice for a production database's data?
 
 ### Q2 · Apply
 
-`docker run -v ~/labs/stie:/usr/share/nginx/html:ro nginx:1.30-alpine` (note the typo) starts fine, but
+`docker run -v ~/codekerdos/labs/stie:/usr/share/nginx/html:ro nginx:1.30-alpine` (note the typo) starts fine, but
 Nginx returns 403. Why?
 
 - **A.** `-v` created an empty folder for the missing path and mounted it

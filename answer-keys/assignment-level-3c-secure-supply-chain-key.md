@@ -46,7 +46,7 @@ Each Dockerfile needs a revision label to pass policy rule P4 — add `ARG GIT_S
 # release.sh <version> — build → policy → scan → push → sign → compose.digests.yaml. Stops at the first failure.
 set -euo pipefail
 V="${1:?usage: release.sh <version>}"
-WORK="${WORK:-$HOME/labs/assignment-3c}"; APP="${APP:-$WORK/orbit-bazaar}"; AWS_REGION="${AWS_REGION:-ap-south-1}"
+WORK="${WORK:-$HOME/codekerdos/labs/assignment-3c}"; APP="${APP:-$WORK/orbit-bazaar}"; AWS_REGION="${AWS_REGION:-ap-south-1}"
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 ECR="$ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com"
 SERVICES="catalog-api orders-api notifier-worker storefront"

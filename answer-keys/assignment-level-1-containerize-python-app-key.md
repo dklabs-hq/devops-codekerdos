@@ -46,7 +46,7 @@ CMD ["gunicorn", "--bind", "0.0.0.0:8090", "--workers", "2", "--worker-tmp-dir",
 **Build, push, run**
 
 ```bash
-cd ~/labs/assignment-l1/seller-payouts
+cd ~/codekerdos/labs/assignment-l1/seller-payouts
 docker build --build-arg APP_VERSION=1.0.0 -t orbitbazaar/seller-payouts:1.0.0 .
 docker tag orbitbazaar/seller-payouts:1.0.0 localhost:5000/ob/seller-payouts:1.0.0 && docker push localhost:5000/ob/seller-payouts:1.0.0
 docker run -d --name ob-seller-payouts -p 8090:8090 --read-only --tmpfs /tmp \

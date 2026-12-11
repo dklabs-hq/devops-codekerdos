@@ -65,7 +65,7 @@ slowed down. Nothing is killed.
 ### ⭐ Step 0 — Start Here
 
 ```bash
-mkdir -p ~/labs/0005 && cd ~/labs/0005
+mkdir -p ~/codekerdos/labs/0005 && cd ~/codekerdos/labs/0005
 export IMG=nginx:1.30-alpine
 export L="--label lab=0005"
 docker rm -f $(docker ps -aq --filter label=lab=0005) 2>/dev/null; true
@@ -260,12 +260,12 @@ sleep 3; docker ps --filter name=ob-shop; curl -sI http://localhost:8080 | head 
 </details>
 
 ```bash
-cat > ~/labs/0005/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0005/incident.md <<'EOF'
 Symptom: <what you found: policy and limits before the fix>
 Cause:   <why it stayed down after the reboot, and why no limits is dangerous>
 Fix:     <the command you ran, and how you proved it survives a restart>
 EOF
-code ~/labs/0005/incident.md
+code ~/codekerdos/labs/0005/incident.md
 ```
 
 Leave `ob-shop` running for `verify.sh`.
@@ -293,13 +293,13 @@ Keep `ob-oom`, `ob-shop` (and `ob-pids` if you did Step 6), then create and run 
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0005
-cat > ~/labs/0005/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0005
+cat > ~/codekerdos/labs/0005/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0005 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0005/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0005/verify-result.txt for submission.
 set -u
-LAB=0005; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0005; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -346,13 +346,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0005/verify.sh
+chmod +x ~/codekerdos/labs/0005/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0005/verify.sh
+~/codekerdos/labs/0005/verify.sh
 ```
 
 | Check | Points |
@@ -369,8 +369,8 @@ chmod +x ~/labs/0005/verify.sh
 
 ## 📸 Submit
 
-1. `~/labs/0005/verify-result.txt`
-2. `~/labs/0005/incident.md`
+1. `~/codekerdos/labs/0005/verify-result.txt`
+2. `~/codekerdos/labs/0005/incident.md`
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

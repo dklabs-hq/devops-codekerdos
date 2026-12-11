@@ -65,12 +65,12 @@ places (a database address, a feature switch, the environment name) is passed in
 ### ⭐ Step 0 — Start Here
 
 ```bash
-mkdir -p ~/labs/0006/promo && cd ~/labs/0006
+mkdir -p ~/codekerdos/labs/0006/promo && cd ~/codekerdos/labs/0006
 export IMG=nginx:1.30-alpine
 docker rm -f ob-promo-web ob-promo-canary ob-shop 2>/dev/null; true
 docker pull -q "$IMG"; docker pull -q ubuntu:24.04
 
-cat > ~/labs/0006/promo/index.html <<'EOF'
+cat > ~/codekerdos/labs/0006/promo/index.html <<'EOF'
 <!DOCTYPE html>
 <html>
 <head><title>Orbit Bazaar — Flash Sale</title></head>
@@ -80,7 +80,7 @@ cat > ~/labs/0006/promo/index.html <<'EOF'
 </body>
 </html>
 EOF
-ls -l ~/labs/0006/promo
+ls -l ~/codekerdos/labs/0006/promo
 ```
 
 **🔍 What it does:** the page now lives in a folder on **your** machine. In Step 2 you'll **mount**
@@ -96,12 +96,12 @@ shows a host folder inside the container, read-only.
 docker run --rm -e APP_ENV=production -e SALE_PERCENT=40 ubuntu:24.04 \
   sh -c 'echo "env=$APP_ENV, sale=$SALE_PERCENT%"'
 
-cat > ~/labs/0006/promo.env <<'EOF'
+cat > ~/codekerdos/labs/0006/promo.env <<'EOF'
 APP_ENV=staging
 SALE_PERCENT=25
 OWNER=marketing
 EOF
-docker run --rm --env-file ~/labs/0006/promo.env ubuntu:24.04 env | grep -E 'APP_ENV|SALE|OWNER'
+docker run --rm --env-file ~/codekerdos/labs/0006/promo.env ubuntu:24.04 env | grep -E 'APP_ENV|SALE|OWNER'
 ```
 
 **🔍 What happened:** the **same** image printed different values, because the values came from
@@ -123,7 +123,7 @@ docker run -d --name ob-promo-web \
   --tmpfs /var/cache/nginx:rw,size=16m \
   --tmpfs /run:rw,size=1m \
   --tmpfs /tmp:rw,size=8m \
-  -v ~/labs/0006/promo:/usr/share/nginx/html:ro \
+  -v ~/codekerdos/labs/0006/promo:/usr/share/nginx/html:ro \
   -p 8080:80 \
   -e APP_ENV=production \
   --health-cmd "wget -q --spider http://127.0.0.1/ || exit 1" \
@@ -234,12 +234,12 @@ Ticket OB-206 is done. Keep `ob-promo-web` running for `verify.sh`.
 Break the page from the **host** side, then watch the health status:
 
 ```bash
-mv ~/labs/0006/promo/index.html ~/labs/0006/promo/index.html.bak
+mv ~/codekerdos/labs/0006/promo/index.html ~/codekerdos/labs/0006/promo/index.html.bak
 sleep 40
 docker ps --filter name=ob-promo-web --format '{{.Names}}: {{.Status}}'
 docker inspect ob-promo-web --format 'Health={{.State.Health.Status}} FailingStreak={{.State.Health.FailingStreak}} Status={{.State.Status}}'
 
-mv ~/labs/0006/promo/index.html.bak ~/labs/0006/promo/index.html
+mv ~/codekerdos/labs/0006/promo/index.html.bak ~/codekerdos/labs/0006/promo/index.html
 sleep 15
 docker ps --filter name=ob-promo-web --format '{{.Names}}: {{.Status}}'
 ```
@@ -263,7 +263,7 @@ Create the problem:
 ```bash
 docker run -d --name ob-promo-canary \
   --restart unless-stopped --memory 128m --memory-swap 128m --cpus 0.5 \
-  -v ~/labs/0006/promo:/usr/share/nginx/html:ro -p 8081:80 \
+  -v ~/codekerdos/labs/0006/promo:/usr/share/nginx/html:ro -p 8081:80 \
   --health-cmd "wget -q --spider http://127.0.0.1:8081/ || exit 1" \
   --health-interval 5s --health-retries 2 \
   --label app=orbit-bazaar --label env=canary --label owner=marketing \
@@ -290,12 +290,12 @@ exists only on the **host** side of `-p 8081:80`. Inside the container nothing l
 </details>
 
 ```bash
-cat > ~/labs/0006/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0006/incident.md <<'EOF'
 Symptom: <the status and the health check's error message>
 Cause:   <why the check fails although the page works>
 Fix:     <what you changed, and how you proved it>
 EOF
-code ~/labs/0006/incident.md
+code ~/codekerdos/labs/0006/incident.md
 ```
 
 Leave the fixed `ob-promo-canary` running for `verify.sh`.
@@ -324,13 +324,13 @@ Make sure `ob-promo-web` and `ob-promo-canary` are running and healthy, then cre
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0006
-cat > ~/labs/0006/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0006
+cat > ~/codekerdos/labs/0006/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0006 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0006/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0006/verify-result.txt for submission.
 set -u
-LAB=0006; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0006; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -370,7 +370,7 @@ check 10 core    "ob-promo-web running and healthy"                "Step 2; wait
 check 10 core    "Restart policy unless-stopped"                   "--restart unless-stopped" c_restart
 check 10 core    "Limits: 128 MiB (no swap), 0.5 CPU, 100 PIDs"    "--memory 128m --memory-swap 128m --cpus 0.5 --pids-limit 100" c_limits
 check 10 core    "Read-only root with tmpfs folders"               "--read-only and the three --tmpfs flags" c_readonly
-check 5  core    "Page folder mounted read-only"                   "-v ~/labs/0006/promo:/usr/share/nginx/html:ro" c_mount
+check 5  core    "Page folder mounted read-only"                   "-v ~/codekerdos/labs/0006/promo:/usr/share/nginx/html:ro" c_mount
 check 10 core    "Log rotation: max-size 10m, max-file 3"          "--log-opt max-size=10m --log-opt max-file=3" c_logs
 check 5  core    "Labels app, env=production, owner"               "--label app=orbit-bazaar --label env=production --label owner=…" c_labels
 check 10 core    "Flash Sale page on http://localhost:8080"        "Step 0 page; -p 8080:80" c_page
@@ -384,13 +384,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0006/verify.sh
+chmod +x ~/codekerdos/labs/0006/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0006/verify.sh
+~/codekerdos/labs/0006/verify.sh
 ```
 
 | Check | Points |
@@ -404,8 +404,8 @@ chmod +x ~/labs/0006/verify.sh
 
 ## 📸 Submit
 
-1. `~/labs/0006/verify-result.txt`
-2. `~/labs/0006/incident.md`
+1. `~/codekerdos/labs/0006/verify-result.txt`
+2. `~/codekerdos/labs/0006/incident.md`
 3. A browser screenshot of the Flash Sale page at `localhost:8080`
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -418,7 +418,7 @@ chmod +x ~/labs/0006/verify.sh
 | `docker: invalid reference format` | A line of the long command was missed, or a space after a `\` | Copy the whole block again; a `\` must be the **last** character on its line |
 | `(health: starting)` for a long time | Normal for the first `start-period` + interval | Wait 15–20 seconds |
 | `(unhealthy)` and the health log says `Connection refused` | Health check uses the wrong **port** or `localhost` | Use `http://127.0.0.1/` (container port 80) |
-| `403 Forbidden` from curl | `index.html` missing from `~/labs/0006/promo` | Re-run the `cat >` block in Step 0 |
+| `403 Forbidden` from curl | `index.html` missing from `~/codekerdos/labs/0006/promo` | Re-run the `cat >` block in Step 0 |
 | `Bind for 0.0.0.0:8080 failed` | `ob-shop` (0005) or `ob-welcome` (0003) still runs | `docker rm -f ob-shop ob-welcome` |
 | `kill: (…) - No such process` | The container restarted between commands | Run the `inspect` and `kill` lines again |
 
@@ -432,7 +432,7 @@ chmod +x ~/labs/0006/verify.sh
 docker rm -f ob-promo-web ob-promo-canary 2>/dev/null; true
 ```
 
-Keep `~/labs/0006/promo`: Session 5 uses the same idea with volumes.
+Keep `~/codekerdos/labs/0006/promo`: Session 5 uses the same idea with volumes.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

@@ -66,7 +66,7 @@ start the container. `docker` is just a remote control; `dockerd` does the work.
 
 | Need | Check |
 |---|---|
-| [0000 Pre-class setup](0000-pre-class-setup-wsl2.md) done | `~/labs/0000/setup-check.sh` says `Session 1: READY` |
+| [0000 Pre-class setup](0000-pre-class-setup-wsl2.md) done | `~/codekerdos/labs/0000/setup-check.sh` says `Session 1: READY` |
 | Your Ubuntu password | `sudo` asks for it |
 | Internet | Docker's repository and Docker Hub must be reachable |
 
@@ -82,7 +82,7 @@ start the container. `docker` is just a remote control; `dockerd` does the work.
 Open **Ubuntu** (Windows Terminal → Ubuntu tab) and run:
 
 ```bash
-mkdir -p ~/labs/0001 && cd ~/labs/0001
+mkdir -p ~/codekerdos/labs/0001 && cd ~/codekerdos/labs/0001
 ps -p 1 -o comm=
 . /etc/os-release && echo "$PRETTY_NAME"
 ```
@@ -91,7 +91,7 @@ ps -p 1 -o comm=
 
 | Check | Expected |
 |---|---|
-| Folder | You are in `/home/<you>/labs/0001` |
+| Folder | You are in `/home/<you>/codekerdos/labs/0001` |
 | systemd | `systemd` (if you see `init`, go back to [0000 Step 3](0000-pre-class-setup-wsl2.md#step-3--turn-on-systemd)) |
 | Ubuntu | `Ubuntu 24.04.x LTS` |
 
@@ -227,7 +227,7 @@ sudo usermod -aG docker "$USER"
 Now **close the Ubuntu tab and open a new one** (group membership is read when you log in). Then:
 
 ```bash
-cd ~/labs/0001
+cd ~/codekerdos/labs/0001
 id -nG
 docker version --format 'Client: {{.Client.Version}}   Server: {{.Server.Version}}'
 docker info --format 'OS: {{.OperatingSystem}} | Storage: {{.Driver}} | cgroup v{{.CgroupVersion}}'
@@ -350,15 +350,15 @@ because `docker.service` is `inactive (dead)`. The client is fine; the engine is
 
 </details>
 
-Write what you found in `~/labs/0001/incident.md`, with three lines:
+Write what you found in `~/codekerdos/labs/0001/incident.md`, with three lines:
 
 ```bash
-cat > ~/labs/0001/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0001/incident.md <<'EOF'
 Symptom: <the exact error message>
 Cause:   <what was wrong>
 Fix:     <the command you ran, and how you proved it worked>
 EOF
-code ~/labs/0001/incident.md
+code ~/codekerdos/labs/0001/incident.md
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -381,13 +381,13 @@ code ~/labs/0001/incident.md
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0001
-cat > ~/labs/0001/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0001
+cat > ~/codekerdos/labs/0001/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0001 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0001/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0001/verify-result.txt for submission.
 set -u
-LAB=0001; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0001; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -433,13 +433,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0001/verify.sh
+chmod +x ~/codekerdos/labs/0001/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0001/verify.sh
+~/codekerdos/labs/0001/verify.sh
 ```
 
 | Check | Points |
@@ -456,8 +456,8 @@ chmod +x ~/labs/0001/verify.sh
 
 ## 📸 Submit
 
-1. `~/labs/0001/verify-result.txt`
-2. `~/labs/0001/incident.md`
+1. `~/codekerdos/labs/0001/verify-result.txt`
+2. `~/codekerdos/labs/0001/incident.md`
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

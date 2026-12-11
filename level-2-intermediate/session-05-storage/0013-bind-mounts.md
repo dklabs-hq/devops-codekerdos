@@ -23,7 +23,7 @@ data that **outlives** containers. Docker has three kinds of mounts, one per lab
 
 | Short (`-v`) | Long (`--mount`): clearer, stricter |
 |---|---|
-| `-v ~/labs/0013/site:/usr/share/nginx/html:ro` | `--mount type=bind,src=$HOME/labs/0013/site,dst=/usr/share/nginx/html,readonly` |
+| `-v ~/codekerdos/labs/0013/site:/usr/share/nginx/html:ro` | `--mount type=bind,src=$HOME/codekerdos/labs/0013/site,dst=/usr/share/nginx/html,readonly` |
 | Creates a **missing** host folder silently (owned by root, empty) | Fails with an error if the host folder is missing |
 
 Teams prefer `--mount` in scripts because it fails loudly instead of quietly mounting an empty folder.
@@ -62,9 +62,9 @@ Teams prefer `--mount` in scripts because it fails loudly instead of quietly mou
 ### ⭐ Step 0 — Start Here
 
 ```bash
-mkdir -p ~/labs/0013/site ~/labs/0013/reports && cd ~/labs/0013
+mkdir -p ~/codekerdos/labs/0013/site ~/codekerdos/labs/0013/reports && cd ~/codekerdos/labs/0013
 docker rm -f ob-dev-site ob-dev-site-2 ob-report 2>/dev/null; true
-cat > ~/labs/0013/site/index.html <<'EOF'
+cat > ~/codekerdos/labs/0013/site/index.html <<'EOF'
 <!DOCTYPE html>
 <html><head><title>Orbit Bazaar — Landing (dev)</title></head>
 <body style="font-family: sans-serif; text-align: center; margin-top: 15%;">
@@ -79,27 +79,27 @@ EOF
 
 ```bash
 docker run -d --name ob-dev-site -p 8080:80 \
-  --mount type=bind,src="$HOME/labs/0013/site",dst=/usr/share/nginx/html,readonly \
+  --mount type=bind,src="$HOME/codekerdos/labs/0013/site",dst=/usr/share/nginx/html,readonly \
   nginx:1.30-alpine
 curl -s http://localhost:8080 | grep -o '<p>.*</p>'
 docker inspect ob-dev-site --format '{{range .Mounts}}{{.Type}} {{.Source}} → {{.Destination}} (writable: {{.RW}}){{end}}'
 ```
 
-**🔍 What it does:** the container's `/usr/share/nginx/html` now **is** your `~/labs/0013/site` folder.
+**🔍 What it does:** the container's `/usr/share/nginx/html` now **is** your `~/codekerdos/labs/0013/site` folder.
 Nginx serves whatever is in it. `readonly` means the **container** can only read it.
 
-✅ **Checkpoint:** `<p>Draft 1</p>` and `bind /home/<you>/labs/0013/site → /usr/share/nginx/html (writable: false)`.
+✅ **Checkpoint:** `<p>Draft 1</p>` and `bind /home/<you>/codekerdos/labs/0013/site → /usr/share/nginx/html (writable: false)`.
 
 ---
 
 ### ⭐ Step 2 — Edit on the Host, See It Live
 
 ```bash
-sed -i 's/Draft 1/Draft 2: free shipping this week/' ~/labs/0013/site/index.html
+sed -i 's/Draft 1/Draft 2: free shipping this week/' ~/codekerdos/labs/0013/site/index.html
 curl -s http://localhost:8080 | grep -o '<p>.*</p>'
 ```
 
-Also open `http://localhost:8080` in your browser, edit `index.html` in VS Code (`code ~/labs/0013/site`),
+Also open `http://localhost:8080` in your browser, edit `index.html` in VS Code (`code ~/codekerdos/labs/0013/site`),
 save, and refresh.
 
 **🔍 What happened:** no rebuild, no restart. The container reads the file straight from your disk.
@@ -115,7 +115,7 @@ server runs the same reviewed content.
 ```bash
 docker exec ob-dev-site sh -c 'echo HACKED > /usr/share/nginx/html/index.html'
 docker exec ob-dev-site touch /usr/share/nginx/html/evil.html
-ls ~/labs/0013/site
+ls ~/codekerdos/labs/0013/site
 ```
 
 ✅ **Checkpoint:** both commands fail with `Read-only file system`, and the folder still holds only `index.html`.
@@ -128,12 +128,12 @@ A report job writes its output to the host:
 
 ```bash
 docker run --rm --name ob-report \
-  -v ~/labs/0013/reports:/out \
+  -v ~/codekerdos/labs/0013/reports:/out \
   ubuntu:24.04 sh -c 'echo "orders today: 1284" > /out/daily.txt; id'
-ls -l ~/labs/0013/reports
-docker run --rm -v ~/labs/0013/reports:/out --user "$(id -u):$(id -g)" \
+ls -l ~/codekerdos/labs/0013/reports
+docker run --rm -v ~/codekerdos/labs/0013/reports:/out --user "$(id -u):$(id -g)" \
   ubuntu:24.04 sh -c 'echo "orders today: 1290" > /out/daily-mine.txt'
-ls -ln ~/labs/0013/reports
+ls -ln ~/codekerdos/labs/0013/reports
 ```
 
 **🔍 What you see:** the first file belongs to **root**, because the container ran as root (`uid=0`), and
@@ -150,9 +150,9 @@ second run used `--user` with **your** user and group IDs, so the file belongs t
 ### 🚀 Step 5 — `-v` vs `--mount`, and Why `/mnt/c` Is Slow  ·  *stretch*
 
 ```bash
-docker run --rm -v ~/labs/0013/does-not-exist:/data ubuntu:24.04 ls -la /data
-ls -ld ~/labs/0013/does-not-exist
-docker run --rm --mount type=bind,src="$HOME/labs/0013/also-missing",dst=/data ubuntu:24.04 ls /data
+docker run --rm -v ~/codekerdos/labs/0013/does-not-exist:/data ubuntu:24.04 ls -la /data
+ls -ld ~/codekerdos/labs/0013/does-not-exist
+docker run --rm --mount type=bind,src="$HOME/codekerdos/labs/0013/also-missing",dst=/data ubuntu:24.04 ls /data
 ```
 
 **🔍 What it means:** `-v` quietly **created** an empty, root-owned folder. `--mount` refused:
@@ -161,7 +161,7 @@ goes through a translation layer and is many times slower, with odd permissions.
 `~` on the Linux disk.
 
 ```bash
-sudo rmdir ~/labs/0013/does-not-exist
+sudo rmdir ~/codekerdos/labs/0013/does-not-exist
 ```
 
 ✅ **Checkpoint:** the first folder exists (owned by root); the `--mount` run fails with
@@ -175,7 +175,7 @@ sudo rmdir ~/labs/0013/does-not-exist
 > answers **403 Forbidden**, but the container is Up and the page exists on the laptop."
 
 ```bash
-docker run -d --name ob-dev-site-2 -p 8081:80 -v ~/labs/0013/stie:/usr/share/nginx/html:ro nginx:1.30-alpine
+docker run -d --name ob-dev-site-2 -p 8081:80 -v ~/codekerdos/labs/0013/stie:/usr/share/nginx/html:ro nginx:1.30-alpine
 curl -s -o /dev/null -w 'HTTP %{http_code}\n' http://localhost:8081
 ```
 
@@ -187,19 +187,19 @@ curl -s -o /dev/null -w 'HTTP %{http_code}\n' http://localhost:8081
 <details>
 <summary>💡 <b>Click to view</b> — hint</summary>
 
-The path says `stie`, not `site`. `-v` created an empty `~/labs/0013/stie` folder (owned by root) and
+The path says `stie`, not `site`. `-v` created an empty `~/codekerdos/labs/0013/stie` folder (owned by root) and
 mounted it, so Nginx had no `index.html`: 403. Recreate with
-`--mount type=bind,src="$HOME/labs/0013/site",dst=/usr/share/nginx/html,readonly`.
+`--mount type=bind,src="$HOME/codekerdos/labs/0013/site",dst=/usr/share/nginx/html,readonly`.
 
 </details>
 
 ```bash
-cat > ~/labs/0013/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0013/incident.md <<'EOF'
 Symptom: <what you saw: the exact error or status>
 Cause:   <why it happened, with your evidence>
 Fix:     <what you did, and how you proved it works>
 EOF
-code ~/labs/0013/incident.md
+code ~/codekerdos/labs/0013/incident.md
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -221,13 +221,13 @@ code ~/labs/0013/incident.md
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0013
-cat > ~/labs/0013/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0013
+cat > ~/codekerdos/labs/0013/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0013 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0013/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0013/verify-result.txt for submission.
 set -u
-LAB=0013; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0013; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -259,12 +259,12 @@ line "────────────────────────�
 docker info >/dev/null 2>&1 || { line "❌ Docker isn't reachable — sudo systemctl start docker"; exit 1; }
 check 15 core    "ob-dev-site is running"                         "Step 1" c_running
 check 15 core    "Bind mount is read-only"                        "Step 1: --mount …,readonly" c_bindro
-check 5  core    "Mount source is ~/labs/0013/site"               "Step 1: src=\$HOME/labs/0013/site" c_source
+check 5  core    "Mount source is ~/codekerdos/labs/0013/site"               "Step 1: src=\$HOME/codekerdos/labs/0013/site" c_source
 check 10 core    "Host edit is live (Draft 2)"                    "Step 2" c_live
 check 5  core    "Container couldn't write into the site folder"  "Step 3 — nothing should be created" c_noevil
 check 15 core    "Ownership: root file and your own file"         "Step 4: second run with --user \$(id -u):\$(id -g)" c_owner
 check 15 core    "Fix-it: localhost:8081 serves the real page"    "Fix-it: recreate ob-dev-site-2 with the correct source" c_fixed
-check 5  core    "The wrong 'stie' folder was removed"            "Fix-it: sudo rmdir ~/labs/0013/stie" c_nostie
+check 5  core    "The wrong 'stie' folder was removed"            "Fix-it: sudo rmdir ~/codekerdos/labs/0013/stie" c_nostie
 check 15 core    "incident.md has Symptom, Cause and Fix"         "Fix-it: fill in all three lines" c_incident
 check 10 stretch "-v vs --mount explored and cleaned"             "Step 5, including sudo rmdir" c_mounterr
 line "──────────────────────────────────────────────────────────────────"
@@ -273,13 +273,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0013/verify.sh
+chmod +x ~/codekerdos/labs/0013/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0013/verify.sh
+~/codekerdos/labs/0013/verify.sh
 ```
 
 | Check | Points |
@@ -299,7 +299,7 @@ chmod +x ~/labs/0013/verify.sh
 | `403 Forbidden` | Mounted folder is empty or has no `index.html` | `docker exec <c> ls /usr/share/nginx/html` |
 | `Permission denied` editing a file in the folder | The file was created by root in a container | `sudo chown $USER: <file>`; next time use `--user` |
 | Changes don't show up | Browser cache, or you edited a different folder | Ctrl+F5; compare `docker inspect` Source with your path |
-| Very slow, or files look owned by root on `/mnt/c` | Bind mount from the Windows drive | Keep files in `~/labs` |
+| Very slow, or files look owned by root on `/mnt/c` | Bind mount from the Windows drive | Keep files in `~/codekerdos/labs` |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -309,7 +309,7 @@ chmod +x ~/labs/0013/verify.sh
 
 ```bash
 docker rm -f ob-dev-site ob-dev-site-2 2>/dev/null
-sudo rm -f ~/labs/0013/reports/daily.txt; true
+sudo rm -f ~/codekerdos/labs/0013/reports/daily.txt; true
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━

@@ -52,7 +52,7 @@ memory), and **nothing in it survives** a stop.
 ### ⭐ Step 0 — Start Here
 
 ```bash
-mkdir -p ~/labs/0015 && cd ~/labs/0015
+mkdir -p ~/codekerdos/labs/0015 && cd ~/codekerdos/labs/0015
 docker rm -f ob-resizer ob-resizer-ro ob-resizer-big 2>/dev/null; true
 docker pull -q alpine:3.24; docker pull -q nginx:1.30-alpine
 ```
@@ -161,12 +161,12 @@ survive restarts or are really large, they belong in a **volume** instead.
 </details>
 
 ```bash
-cat > ~/labs/0015/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0015/incident.md <<'EOF'
 Symptom: <what you saw: the exact error or status>
 Cause:   <why it happened, with your evidence>
 Fix:     <what you did, and how you proved it works>
 EOF
-code ~/labs/0015/incident.md
+code ~/codekerdos/labs/0015/incident.md
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -187,13 +187,13 @@ code ~/labs/0015/incident.md
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0015
-cat > ~/labs/0015/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0015
+cat > ~/codekerdos/labs/0015/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0015 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0015/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0015/verify-result.txt for submission.
 set -u
-LAB=0015; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0015; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -236,13 +236,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0015/verify.sh
+chmod +x ~/codekerdos/labs/0015/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0015/verify.sh
+~/codekerdos/labs/0015/verify.sh
 ```
 
 | Check | Points |

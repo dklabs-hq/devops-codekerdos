@@ -65,7 +65,7 @@ nginx:1.30-alpine  =  docker.io/library/nginx:1.30-alpine     (no registry part 
 ### ⭐ Step 0 — Start Here
 
 ```bash
-mkdir -p ~/labs/0009/site && cd ~/labs/0009
+mkdir -p ~/codekerdos/labs/0009/site && cd ~/codekerdos/labs/0009
 export REG=localhost:5000
 docker rm -f ob-registry 2>/dev/null; docker volume rm ob-registry-data 2>/dev/null; true
 
@@ -106,7 +106,7 @@ docker tag ob/site:1.0 "$REG/ob/site:1.0"
 docker push "$REG/ob/site:1.0"
 curl -s "http://$REG/v2/ob/site/tags/list"; echo
 
-docker image inspect "$REG/ob/site:1.0" --format '{{index .RepoDigests 0}}' | tee ~/labs/0009/pinned.txt
+docker image inspect "$REG/ob/site:1.0" --format '{{index .RepoDigests 0}}' | tee ~/codekerdos/labs/0009/pinned.txt
 ```
 
 **🔍 What the commands do**
@@ -134,7 +134,7 @@ docker image inspect "$REG/ob/site:1.0" --format '{{index .RepoDigests 0}}' | te
 echo '<!DOCTYPE html><title>Orbit Bazaar — v1 HOTFIX</title><h1>Orbit Bazaar v1 (hotfix)</h1>' > site/index.html
 docker build -q -t "$REG/ob/site:1.0" site
 docker push "$REG/ob/site:1.0" | tail -1
-echo "Pinned: $(cat ~/labs/0009/pinned.txt)"
+echo "Pinned: $(cat ~/codekerdos/labs/0009/pinned.txt)"
 ```
 
 **🔍 What happened:** the registry accepted the new image and **moved** tag `1.0` to it. No warning, no
@@ -149,12 +149,12 @@ error. The digest printed by the push is **different** from the one in `pinned.t
 Remove the local copies so your laptop behaves like a fresh server that has to pull:
 
 ```bash
-docker image rm -f "$REG/ob/site:1.0" "$(cat ~/labs/0009/pinned.txt)" >/dev/null 2>&1
+docker image rm -f "$REG/ob/site:1.0" "$(cat ~/codekerdos/labs/0009/pinned.txt)" >/dev/null 2>&1
 
 echo "--- server A pulls by TAG ---"
 docker run --rm "$REG/ob/site:1.0" cat /usr/share/nginx/html/index.html
 echo "--- server B pulls by DIGEST ---"
-docker run --rm "$(cat ~/labs/0009/pinned.txt)" cat /usr/share/nginx/html/index.html
+docker run --rm "$(cat ~/codekerdos/labs/0009/pinned.txt)" cat /usr/share/nginx/html/index.html
 ```
 
 **🔍 What happened:** the **tag** now gives the hotfix; the **digest** still gives exactly version 1, and
@@ -177,7 +177,7 @@ fixes under the same tag). Find its digest and write the pinned form:
 
 ```bash
 DIGEST=$(docker image inspect nginx:1.30-alpine --format '{{index .RepoDigests 0}}' | cut -d@ -f2)
-echo "FROM nginx:1.30-alpine@$DIGEST" | tee ~/labs/0009/pinned-from.txt
+echo "FROM nginx:1.30-alpine@$DIGEST" | tee ~/codekerdos/labs/0009/pinned-from.txt
 ```
 
 **🔍 What it means:** a build that starts `FROM nginx:1.30-alpine@sha256:…` gets **exactly** the same base
@@ -214,8 +214,8 @@ built on an Apple Silicon Mac is deployed to an Intel server. Session 9 builds m
 Create the problem:
 
 ```bash
-echo '<!DOCTYPE html><title>Orbit Bazaar — v2</title><h1>Orbit Bazaar v2</h1>' > ~/labs/0009/site/index.html
-docker build -q -t ob/site:2.0 ~/labs/0009/site
+echo '<!DOCTYPE html><title>Orbit Bazaar — v2</title><h1>Orbit Bazaar v2</h1>' > ~/codekerdos/labs/0009/site/index.html
+docker build -q -t ob/site:2.0 ~/codekerdos/labs/0009/site
 docker push ob/site:2.0
 ```
 
@@ -239,12 +239,12 @@ curl -s http://localhost:5000/v2/ob/site/tags/list; echo
 </details>
 
 ```bash
-cat > ~/labs/0009/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0009/incident.md <<'EOF'
 Symptom: <what you saw: the exact error or status>
 Cause:   <why it happened, with your evidence>
 Fix:     <what you did, and how you proved it works>
 EOF
-code ~/labs/0009/incident.md
+code ~/codekerdos/labs/0009/incident.md
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -269,13 +269,13 @@ Keep `ob-registry` running, then create and run `verify.sh`:
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0009
-cat > ~/labs/0009/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0009
+cat > ~/codekerdos/labs/0009/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0009 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0009/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0009/verify-result.txt for submission.
 set -u
-LAB=0009; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0009; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -322,13 +322,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0009/verify.sh
+chmod +x ~/codekerdos/labs/0009/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0009/verify.sh
+~/codekerdos/labs/0009/verify.sh
 ```
 
 | Check | Points |
@@ -342,8 +342,8 @@ chmod +x ~/labs/0009/verify.sh
 
 ## 📸 Submit
 
-1. `~/labs/0009/verify-result.txt`
-2. `~/labs/0009/pinned.txt`, `~/labs/0009/pinned-from.txt`, `~/labs/0009/incident.md`
+1. `~/codekerdos/labs/0009/verify-result.txt`
+2. `~/codekerdos/labs/0009/pinned.txt`, `~/codekerdos/labs/0009/pinned-from.txt`, `~/codekerdos/labs/0009/incident.md`
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

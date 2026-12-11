@@ -73,9 +73,9 @@ yourname/orbit-catalog-api:1.0     ← "latest patch of 1.0": moves with each pa
 Replace `your-dockerhub-username` with **your** Docker Hub username (lowercase):
 
 ```bash
-mkdir -p ~/labs/0012 && cd ~/labs/0012
-echo "your-dockerhub-username" > ~/labs/0012/dockerhub-user.txt
-export DH_USER="$(cat ~/labs/0012/dockerhub-user.txt)"
+mkdir -p ~/codekerdos/labs/0012 && cd ~/codekerdos/labs/0012
+echo "your-dockerhub-username" > ~/codekerdos/labs/0012/dockerhub-user.txt
+export DH_USER="$(cat ~/codekerdos/labs/0012/dockerhub-user.txt)"
 export REPO="$DH_USER/orbit-catalog-api"
 echo "Pushing to: docker.io/$REPO"
 
@@ -156,7 +156,7 @@ second only adds a tag (`Layer already exists`). Docker Hub creates the reposito
 
 ```bash
 docker buildx imagetools inspect "$REPO:1.0.1" | head -5
-docker buildx imagetools inspect "$REPO:1.0.1" --format '{{.Name}}@{{.Manifest.Digest}}' | sed 's/:1.0.1@/@/' | tee ~/labs/0012/release-1.0.1.txt
+docker buildx imagetools inspect "$REPO:1.0.1" --format '{{.Name}}@{{.Manifest.Digest}}' | sed 's/:1.0.1@/@/' | tee ~/codekerdos/labs/0012/release-1.0.1.txt
 ```
 
 Open `https://hub.docker.com/r/<your username>/orbit-catalog-api/tags` in the browser.
@@ -177,7 +177,7 @@ visible on the website.
 
 ```bash
 docker image rm "$REPO:1.0.1" "$REPO:1.0" >/dev/null
-docker run -d --name ob-qa -p 3002:3000 "$(cat ~/labs/0012/release-1.0.1.txt)"
+docker run -d --name ob-qa -p 3002:3000 "$(cat ~/codekerdos/labs/0012/release-1.0.1.txt)"
 sleep 5
 curl -s http://localhost:3002/health; echo
 docker inspect ob-qa --format 'Running image: {{.Config.Image}}'
@@ -243,12 +243,12 @@ pipelines that push, and **Read-only** for machines that only pull.
 </details>
 
 ```bash
-cat > ~/labs/0012/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0012/incident.md <<'EOF'
 Symptom: <what you saw: the exact error or status>
 Cause:   <why it happened, with your evidence>
 Fix:     <what you did, and how you proved it works>
 EOF
-code ~/labs/0012/incident.md
+code ~/codekerdos/labs/0012/incident.md
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -273,13 +273,13 @@ Run `verify.sh` **before** you log out (it reads your repository on Docker Hub):
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0012
-cat > ~/labs/0012/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0012
+cat > ~/codekerdos/labs/0012/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0012 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0012/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0012/verify-result.txt for submission.
 set -u
-LAB=0012; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0012; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -311,7 +311,7 @@ ENGINE="$(docker info --format '{{.ID}}' 2>/dev/null | head -1)"
 line "Engine ID: ${ENGINE:-unknown}"
 line "──────────────────────────────────────────────────────────────────"
 docker info >/dev/null 2>&1 || { line "❌ Docker isn't reachable — sudo systemctl start docker"; exit 1; }
-check 5  core    "Docker Hub username set in dockerhub-user.txt"  "Step 0: echo <username> > ~/labs/0012/dockerhub-user.txt" c_user
+check 5  core    "Docker Hub username set in dockerhub-user.txt"  "Step 0: echo <username> > ~/codekerdos/labs/0012/dockerhub-user.txt" c_user
 check 10 core    "Signed in to Docker Hub"                        "Step 2: docker login … --password-stdin" c_login
 check 15 core    "Tag 1.0.1 is on Docker Hub"                     "Step 3: docker push \$REPO:1.0.1" c_101
 check 10 core    "Tag 1.0 points to the same digest as 1.0.1"     "Step 3: tag and push \$REPO:1.0" c_10
@@ -326,13 +326,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0012/verify.sh
+chmod +x ~/codekerdos/labs/0012/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0012/verify.sh
+~/codekerdos/labs/0012/verify.sh
 ```
 
 | Check | Points |
@@ -347,8 +347,8 @@ chmod +x ~/labs/0012/verify.sh
 
 ## 📸 Submit
 
-1. `~/labs/0012/verify-result.txt`
-2. `~/labs/0012/release-1.0.1.txt` and `~/labs/0012/incident.md`
+1. `~/codekerdos/labs/0012/verify-result.txt`
+2. `~/codekerdos/labs/0012/release-1.0.1.txt` and `~/codekerdos/labs/0012/incident.md`
 3. A screenshot of your repository's **Tags** page on Docker Hub
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━

@@ -60,7 +60,7 @@ stack (services, networks, volumes, health checks, limits) in **one YAML file** 
 ### ⭐ Step 0 — Start Here: the Project Folder
 
 ```bash
-mkdir -p ~/labs/0019/orbit-bazaar/{api,web} && cd ~/labs/0019/orbit-bazaar
+mkdir -p ~/codekerdos/labs/0019/orbit-bazaar/{api,web} && cd ~/codekerdos/labs/0019/orbit-bazaar
 docker rm -f ob-web ob-api ob-cache ob-outsider 2>/dev/null
 docker compose -p orbit-bazaar down -v 2>/dev/null; true
 
@@ -101,7 +101,7 @@ server {
 EOF
 
 echo "APP_VERSION=1.0" > .env
-tree -a ~/labs/0019/orbit-bazaar
+tree -a ~/codekerdos/labs/0019/orbit-bazaar
 ```
 
 **🔍 What it is:** the same app as lab 0018, now as a **project folder**: the API's code and Dockerfile, the
@@ -114,7 +114,7 @@ names**.
 ### ⭐ Step 1 — Write `compose.yaml`
 
 ```bash
-cat > ~/labs/0019/orbit-bazaar/compose.yaml <<'EOF'
+cat > ~/codekerdos/labs/0019/orbit-bazaar/compose.yaml <<'EOF'
 name: orbit-bazaar
 
 # Shared settings, reused with YAML anchors (&name … *name)
@@ -193,7 +193,7 @@ volumes:
   cache-data:
     labels: { app: orbit-bazaar, backup: daily }
 EOF
-cd ~/labs/0019/orbit-bazaar
+cd ~/codekerdos/labs/0019/orbit-bazaar
 docker compose config --quiet && echo "compose.yaml is valid"
 docker compose config --services
 ```
@@ -312,7 +312,7 @@ and spreads requests across them. (This is also why services that need scaling m
 > Compose command fails before doing anything."
 
 ```bash
-cd ~/labs/0019/orbit-bazaar
+cd ~/codekerdos/labs/0019/orbit-bazaar
 mv .env /tmp/ob-dotenv-backup
 docker compose up -d
 docker compose ps
@@ -333,12 +333,12 @@ confusingly. Recreate the file: `echo "APP_VERSION=1.1" > .env`, then `docker co
 </details>
 
 ```bash
-cat > ~/labs/0019/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0019/incident.md <<'EOF'
 Symptom: <what you saw: the exact error or status>
 Cause:   <why it happened, with your evidence>
 Fix:     <what you did, and how you proved it works>
 EOF
-code ~/labs/0019/incident.md
+code ~/codekerdos/labs/0019/incident.md
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -361,13 +361,13 @@ code ~/labs/0019/incident.md
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0019
-cat > ~/labs/0019/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0019
+cat > ~/codekerdos/labs/0019/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0019 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0019/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0019/verify-result.txt for submission.
 set -u
-LAB=0019; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0019; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -420,13 +420,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0019/verify.sh
+chmod +x ~/codekerdos/labs/0019/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0019/verify.sh
+~/codekerdos/labs/0019/verify.sh
 ```
 
 | Check | Points |
@@ -457,7 +457,7 @@ chmod +x ~/labs/0019/verify.sh
 **After** `verify.sh`:
 
 ```bash
-cd ~/labs/0019/orbit-bazaar && docker compose down
+cd ~/codekerdos/labs/0019/orbit-bazaar && docker compose down
 ```
 
 Add `-v` only if you also want to delete the cache volume.

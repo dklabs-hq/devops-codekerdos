@@ -36,7 +36,7 @@ argument, every environment variable. Anyone who can pull the image can read the
 
 | Resource | Name |
 |---|---|
-| Lab folder | `~/labs/0025` — secrets in `~/labs/0025/secrets` (mode 700) |
+| Lab folder | `~/codekerdos/labs/0025` — secrets in `~/codekerdos/labs/0025/secrets` (mode 700) |
 | Images | `ob/leaky:1` (Part A), `orbitbazaar/catalog-api:1.0.3-private` (Part D) |
 | Network | `ob-secrets-net` |
 | Containers | `ob-catalog-env` (Part B), `ob-postgres` and `ob-catalog-db` on port **8010** (Part C) |
@@ -63,18 +63,18 @@ password ever appears in an image, an environment variable or `docker inspect`.
 ## 🧰 Prerequisites
 
 - Docker Engine from [Lab 0006](../../level-1-beginner/session-02-lifecycle-production-run/0006-production-docker-run.md), working without `sudo`
-- **No earlier lab is needed.** The **Start here** block creates this lab's starting point: the catalog API source, the image `orbitbazaar/catalog-api:1.0.0`, and `tool-versions.txt` with the pinned Trivy and Syft versions. Run it even if you did the previous lab — it only writes inside `~/labs/0025`.
+- **No earlier lab is needed.** The **Start here** block creates this lab's starting point: the catalog API source, the image `orbitbazaar/catalog-api:1.0.0`, and `tool-versions.txt` with the pinned Trivy and Syft versions. Run it even if you did the previous lab — it only writes inside `~/codekerdos/labs/0025`.
 
 <details>
 <summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (always run it, even if you did the previous lab)</summary>
 
 ```bash
-mkdir -p ~/labs/0025
-cat > ~/labs/0025/start-lab.sh <<'START_SH'
+mkdir -p ~/codekerdos/labs/0025
+cat > ~/codekerdos/labs/0025/start-lab.sh <<'START_SH'
 #!/usr/bin/env bash
 # 0025 — Start here. Creates everything this lab starts from. Safe to run again.
 set -euo pipefail
-WORK="${WORK:-$HOME/labs/0025}"; APP="$WORK/orbit-bazaar"
+WORK="${WORK:-$HOME/codekerdos/labs/0025}"; APP="$WORK/orbit-bazaar"
 mkdir -p "$WORK" && cd "$WORK"
 ok() { printf '  ✔ %s\n' "$*"; }
 mkdir -p "$APP/catalog-api" "$APP/catalog-api/app"
@@ -249,7 +249,7 @@ fi
 ok "tool versions: $(cat "$WORK/tool-versions.txt")"
 echo "READY — the starting point for Lab 0025 is in $WORK"
 START_SH
-chmod +x ~/labs/0025/start-lab.sh && ~/labs/0025/start-lab.sh
+chmod +x ~/codekerdos/labs/0025/start-lab.sh && ~/codekerdos/labs/0025/start-lab.sh
 ```
 
 </details>
@@ -282,8 +282,8 @@ Part D  docker build --secret id=pip_index_token,src=secrets/pip_index_token
 ### ⭐ Step 0 — Variables and a Safe Place for Secrets
 
 ```bash
-export WORK=~/labs/0025
-export CAT=~/labs/0025/orbit-bazaar/catalog-api
+export WORK=~/codekerdos/labs/0025
+export CAT=~/codekerdos/labs/0025/orbit-bazaar/catalog-api
 export TRIVY_VERSION=$(grep -oE 'Trivy [0-9.]+' $WORK/tool-versions.txt | cut -d' ' -f2)
 export TRIVY="docker run --rm -v trivy-cache:/root/.cache/ -v $WORK:/work -w /work aquasec/trivy:$TRIVY_VERSION"
 mkdir -p "$WORK/secrets" && chmod 700 "$WORK/secrets" && cd "$WORK"
@@ -357,7 +357,7 @@ echo "--- 4. Trivy secret scan"; $TRIVY image --input /work/leaky.tar --scanners
 | Layer | 3 | `found app/.env in layer blob …` and `DB_PASSWORD=Sup3rS3cret-from-dotenv` |
 | Scanner | 4 | At least one secret finding |
 
-Write `~/labs/0025/leak-report.md` with one section per leak path: **history**, **config/inspect**,
+Write `~/codekerdos/labs/0025/leak-report.md` with one section per leak path: **history**, **config/inspect**,
 **layer**, **scanner** — what you ran, what you found, and how to prevent it. Ticket DKR-405 is done.
 
 ---
@@ -560,7 +560,7 @@ cat > "$WORK/break.sh" <<'BREAK_SH'
 #!/usr/bin/env bash
 # 0025 — Break it & Fix it.   ./break.sh  |  ./break.sh reset
 set -u
-WORK="${WORK:-$HOME/labs/0025}"; B="$WORK/broken"
+WORK="${WORK:-$HOME/codekerdos/labs/0025}"; B="$WORK/broken"
 NAMES="ob-break-stripe ob-break-pg ob-break-rotate"
 docker rm -f $NAMES >/dev/null 2>&1
 if [ "${1:-}" = "reset" ]; then rm -rf "$B"; docker volume rm ob-break-pgdata >/dev/null 2>&1; docker image rm -f ob-break-buildarg:1 >/dev/null 2>&1; echo "Reset done."; exit 0; fi
@@ -617,7 +617,7 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 #!/usr/bin/env bash
 # 0025 — auto-checks (100 points). Saves $WORK/verify-result.txt
 set -u
-WORK="${WORK:-$HOME/labs/0025}"
+WORK="${WORK:-$HOME/codekerdos/labs/0025}"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {

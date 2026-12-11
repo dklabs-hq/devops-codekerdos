@@ -29,18 +29,18 @@ image may reach production unless it passed the gates **and** carries the platfo
 
 ## 🧰 Before You Start
 
-**No earlier lab or assignment is needed.** The **Start here** block creates what this assignment starts from: the hardened Orbit Bazaar app (Lab 0026) with images `localhost:5000/ob/*:1.3.0`, the policy, scan-gate and audit scripts, pinned tool versions, and Cosign with a key pair in this folder. It only writes inside `~/labs/assignment-3c` and is safe to run again.
+**No earlier lab or assignment is needed.** The **Start here** block creates what this assignment starts from: the hardened Orbit Bazaar app (Lab 0026) with images `localhost:5000/ob/*:1.3.0`, the policy, scan-gate and audit scripts, pinned tool versions, and Cosign with a key pair in this folder. It only writes inside `~/codekerdos/labs/assignment-3c` and is safe to run again.
 
 <details>
 <summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (always run it first)</summary>
 
 ```bash
-mkdir -p ~/labs/assignment-3c
-cat > ~/labs/assignment-3c/start-lab.sh <<'START_SH'
+mkdir -p ~/codekerdos/labs/assignment-3c
+cat > ~/codekerdos/labs/assignment-3c/start-lab.sh <<'START_SH'
 #!/usr/bin/env bash
 # Assignment Level 3C — Start here. Creates everything this assignment starts from. Safe to run again.
 set -euo pipefail
-WORK="${WORK:-$HOME/labs/assignment-3c}"; APP="$WORK/orbit-bazaar"
+WORK="${WORK:-$HOME/codekerdos/labs/assignment-3c}"; APP="$WORK/orbit-bazaar"
 mkdir -p "$WORK" && cd "$WORK"
 ok() { printf '  ✔ %s\n' "$*"; }
 mkdir -p "$APP/catalog-api" "$APP/catalog-api/app" "$APP/notifier-worker" "$APP/orders-api" "$APP/orders-api/src/main/java/com/orbitbazaar/orders" "$APP/orders-api/src/main/resources" "$APP/storefront" "$APP/storefront/html"
@@ -1049,14 +1049,14 @@ fi
 ok "signing keys: cosign.key, cosign.pub, cosign.password (in $WORK)"
 echo "READY — the starting point for Assignment Level 3C is in $WORK"
 START_SH
-chmod +x ~/labs/assignment-3c/start-lab.sh && ~/labs/assignment-3c/start-lab.sh
+chmod +x ~/codekerdos/labs/assignment-3c/start-lab.sh && ~/codekerdos/labs/assignment-3c/start-lab.sh
 ```
 
 </details>
 
 
 ```bash
-export WORK=~/labs/assignment-3c
+export WORK=~/codekerdos/labs/assignment-3c
 export APP="$WORK/orbit-bazaar"
 export AWS_REGION=ap-south-1
 export ECR="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.$AWS_REGION.amazonaws.com"
@@ -1078,7 +1078,7 @@ ls "$WORK"; aws ecr get-login-password --region "$AWS_REGION" | docker login --u
 
 | # | Requirement |
 |---|---|
-| A1 | In `~/labs/assignment-3c/orbit-bazaar/compose.secure.yaml`, `postgres` and `redis` get `cap_drop: [ALL]`, `no-new-privileges`, and the **smallest** `cap_add` list that lets each start and stay healthy |
+| A1 | In `~/codekerdos/labs/assignment-3c/orbit-bazaar/compose.secure.yaml`, `postgres` and `redis` get `cap_drop: [ALL]`, `no-new-privileges`, and the **smallest** `cap_add` list that lets each start and stay healthy |
 | A2 | Find the list by experiment: start with none, read `docker compose logs`, add one capability at a time. Record each attempt in `data-tier-caps.md` (capability added → error that remained) |
 | A3 | The hardened prod stack (`-f compose.yaml -f compose.prod.yaml -f compose.secure.yaml`) runs with all six services healthy and orders flowing |
 | A4 | `audit-containers.sh` shows no `HIGH` finding for any `orbit-bazaar-prod` container; save it as `audit.txt` |
@@ -1161,7 +1161,7 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Assignment Level 3C — automatic checks (60 points). Saves $WORK/assignment-result.txt
 set -u
-WORK="${WORK:-$HOME/labs/assignment-3c}"; APP="${APP:-$WORK/orbit-bazaar}"; AWS_REGION="${AWS_REGION:-ap-south-1}"
+WORK="${WORK:-$HOME/codekerdos/labs/assignment-3c}"; APP="${APP:-$WORK/orbit-bazaar}"; AWS_REGION="${AWS_REGION:-ap-south-1}"
 ECR="$(aws sts get-caller-identity --query Account --output text 2>/dev/null).dkr.ecr.$AWS_REGION.amazonaws.com"
 SCORE=0; MAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
@@ -1265,5 +1265,5 @@ cd "$WORK" && ./verify.sh
 Keep the ECR images and `compose.digests.yaml` — Lab 0028 deploys them.
 
 ```bash
-cd ~/labs/assignment-3c/orbit-bazaar && docker compose -p orbit-bazaar-prod --env-file prod.env -f compose.yaml -f compose.prod.yaml -f compose.secure.yaml down
+cd ~/codekerdos/labs/assignment-3c/orbit-bazaar && docker compose -p orbit-bazaar-prod --env-file prod.env -f compose.yaml -f compose.prod.yaml -f compose.secure.yaml down
 ```

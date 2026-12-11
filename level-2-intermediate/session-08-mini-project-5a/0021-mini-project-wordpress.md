@@ -60,7 +60,7 @@ The app is the **Orbit Bazaar blog**: WordPress (PHP on Apache) and MySQL.
 ### Step 0 — Start Here: Folder, Secrets, Images
 
 ```bash
-mkdir -p ~/labs/0021/blog/{wordpress,secrets,backups} && cd ~/labs/0021/blog
+mkdir -p ~/codekerdos/labs/0021/blog/{wordpress,secrets,backups} && cd ~/codekerdos/labs/0021/blog
 docker compose -p ob-blog down 2>/dev/null; true
 for i in wordpress:7.1-php8.4-apache mysql:8.4 wordpress:cli-2-php8.4 alpine:3.24; do docker pull -q "$i"; done
 
@@ -87,7 +87,7 @@ get to the files.
 Create the configuration files and the Dockerfile:
 
 ```bash
-cd ~/labs/0021/blog/wordpress
+cd ~/codekerdos/labs/0021/blog/wordpress
 cat > uploads.ini <<'EOF'
 upload_max_filesize = 32M
 post_max_size = 32M
@@ -117,7 +117,7 @@ cat > .dockerignore <<'EOF'
 *.md
 .git
 EOF
-cd ~/labs/0021/blog
+cd ~/codekerdos/labs/0021/blog
 docker build -t ob/blog:1.0.0 ./wordpress
 docker run --rm ob/blog:1.0.0 php -r 'echo ini_get("upload_max_filesize"), " ", ini_get("expose_php") ? "expose_php=On" : "expose_php=Off", PHP_EOL;'
 ```
@@ -157,7 +157,7 @@ Start from this skeleton and fill in every `TODO`:
 <summary>👉 <b>Click to view</b> — <code>compose.yaml</code> skeleton</summary>
 
 ```bash
-cat > ~/labs/0021/blog/compose.yaml <<'EOF'
+cat > ~/codekerdos/labs/0021/blog/compose.yaml <<'EOF'
 name: ob-blog
 
 x-logging: &logging
@@ -216,7 +216,7 @@ secrets:
   db_root_password: { file: ./secrets/db_root_password.txt }
   db_password:      { file: ./secrets/db_password.txt }
 EOF
-code ~/labs/0021/blog/compose.yaml
+code ~/codekerdos/labs/0021/blog/compose.yaml
 ```
 
 </details>
@@ -224,7 +224,7 @@ code ~/labs/0021/blog/compose.yaml
 Check your file, then start the stack:
 
 ```bash
-cd ~/labs/0021/blog
+cd ~/codekerdos/labs/0021/blog
 docker compose config --quiet && echo "valid"
 docker compose up -d --build
 docker compose ps
@@ -242,7 +242,7 @@ docker compose ps
 ## Part C — Install WordPress Without Clicking  ·  ~10 min
 
 ```bash
-cd ~/labs/0021/blog
+cd ~/codekerdos/labs/0021/blog
 docker compose run --rm wpcli wp core install \
   --url="http://localhost:8080" --title="Orbit Bazaar Blog" \
   --admin_user=obadmin --admin_password="$(cat secrets/wp_admin_password.txt)" \
@@ -277,7 +277,7 @@ clicks.
 **D1 — Logical database backup:**
 
 ```bash
-cd ~/labs/0021/blog
+cd ~/codekerdos/labs/0021/blog
 STAMP=$(date +%Y%m%d-%H%M)
 docker compose exec -T db sh -c 'exec mysqldump --single-transaction -uroot -p"$(cat /run/secrets/db_root_password)" wordpress' \
   > backups/wordpress-$STAMP.sql
@@ -289,7 +289,7 @@ echo "$STAMP" > backups/LATEST
 **D2 — Files backup (themes, plugins, uploads):**
 
 ```bash
-docker run --rm -v ob-blog_wp-html:/data:ro -v ~/labs/0021/blog/backups:/backup alpine:3.24 \
+docker run --rm -v ob-blog_wp-html:/data:ro -v ~/codekerdos/labs/0021/blog/backups:/backup alpine:3.24 \
   tar czf /backup/wp-content-$(cat backups/LATEST).tgz -C /data wp-content
 ls -lh backups/
 ```
@@ -324,7 +324,7 @@ Leave `ob-blog-restore-test` running for `verify.sh`.
 Reproduce the rotation exactly as the team did it:
 
 ```bash
-cd ~/labs/0021/blog
+cd ~/codekerdos/labs/0021/blog
 cp secrets/db_password.txt /tmp/ob-old-db-password.txt
 tr -dc 'A-Za-z0-9' </dev/urandom | head -c 24 > secrets/db_password.txt
 docker compose up -d --force-recreate
@@ -358,12 +358,12 @@ then update the secret and restart the app, so there's no outage.
 </details>
 
 ```bash
-cat > ~/labs/0021/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0021/incident.md <<'EOF'
 Symptom: <what you saw: the exact error or status>
 Cause:   <why it happened, with your evidence>
 Fix:     <what you did, and how you proved it works>
 EOF
-code ~/labs/0021/incident.md
+code ~/codekerdos/labs/0021/incident.md
 ```
 
 ---
@@ -373,7 +373,7 @@ code ~/labs/0021/incident.md
 > 🎫 **Ticket OB-805 · from the on-call lead:** "If you're on holiday and the blog breaks, the person on call
 > must be able to run it from your notes alone."
 
-Write `~/labs/0021/blog/RUNBOOK.md` with these sections (use real commands from your project):
+Write `~/codekerdos/labs/0021/blog/RUNBOOK.md` with these sections (use real commands from your project):
 
 | Section | Must include |
 |---|---|
@@ -407,13 +407,13 @@ Write `~/labs/0021/blog/RUNBOOK.md` with these sections (use real commands from 
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0021
-cat > ~/labs/0021/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0021
+cat > ~/codekerdos/labs/0021/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0021 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0021/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0021/verify-result.txt for submission.
 set -u
-LAB=0021; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0021; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -493,13 +493,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0021/verify.sh
+chmod +x ~/codekerdos/labs/0021/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0021/verify.sh
+~/codekerdos/labs/0021/verify.sh
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -517,9 +517,9 @@ chmod +x ~/labs/0021/verify.sh
 
 ## 📸 Submit
 
-1. `~/labs/0021/verify-result.txt`
-2. `~/labs/0021/blog/compose.yaml`, `wordpress/Dockerfile`
-3. `~/labs/0021/blog/RUNBOOK.md` and `~/labs/0021/incident.md`
+1. `~/codekerdos/labs/0021/verify-result.txt`
+2. `~/codekerdos/labs/0021/blog/compose.yaml`, `wordpress/Dockerfile`
+3. `~/codekerdos/labs/0021/blog/RUNBOOK.md` and `~/codekerdos/labs/0021/incident.md`
 4. A screenshot of the blog's home page with the welcome post
 
 **Never submit** the `secrets/` folder or the `backups/` folder: they contain passwords and data.
@@ -546,7 +546,7 @@ chmod +x ~/labs/0021/verify.sh
 
 ```bash
 docker rm -f -v ob-blog-restore-test 2>/dev/null
-cd ~/labs/0021/blog && docker compose down
+cd ~/codekerdos/labs/0021/blog && docker compose down
 ```
 
 `docker compose down -v` also deletes the blog's database and files. Only do that when you're sure.

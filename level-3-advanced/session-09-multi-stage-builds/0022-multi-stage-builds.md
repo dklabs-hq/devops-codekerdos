@@ -35,8 +35,8 @@ flags and an attacker can use.
 
 | Resource | Name |
 |---|---|
-| Lab folder | `~/labs/0022` |
-| Source code | `~/labs/0022/orbit-bazaar/orders-api` |
+| Lab folder | `~/codekerdos/labs/0022` |
+| Source code | `~/codekerdos/labs/0022/orbit-bazaar/orders-api` |
 | Images | `orbitbazaar/orders-api:naive`, `:stage2`, `:1.0.0`, `:1.0.1`; pushed as `localhost:5000/ob/orders-api` |
 | Container | `ob-orders-api` on port **8080** |
 
@@ -63,18 +63,18 @@ image. You will rebuild their image properly.
 
 - Docker Engine from [Lab 0006](../../level-1-beginner/session-02-lifecycle-production-run/0006-production-docker-run.md), working without `sudo`
 - 4 GB free disk and a good connection — the first Maven build downloads about 150 MB
-- **No earlier lab is needed.** The **Start here** block creates this lab's starting point: the local registry `ob-registry` on `localhost:5000`. Run it even if you did the previous lab — it only writes inside `~/labs/0022`.
+- **No earlier lab is needed.** The **Start here** block creates this lab's starting point: the local registry `ob-registry` on `localhost:5000`. Run it even if you did the previous lab — it only writes inside `~/codekerdos/labs/0022`.
 
 <details>
 <summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (always run it, even if you did the previous lab)</summary>
 
 ```bash
-mkdir -p ~/labs/0022
-cat > ~/labs/0022/start-lab.sh <<'START_SH'
+mkdir -p ~/codekerdos/labs/0022
+cat > ~/codekerdos/labs/0022/start-lab.sh <<'START_SH'
 #!/usr/bin/env bash
 # 0022 — Start here. Creates everything this lab starts from. Safe to run again.
 set -euo pipefail
-WORK="${WORK:-$HOME/labs/0022}"; APP="$WORK/orbit-bazaar"
+WORK="${WORK:-$HOME/codekerdos/labs/0022}"; APP="$WORK/orbit-bazaar"
 mkdir -p "$WORK" && cd "$WORK"
 ok() { printf '  ✔ %s\n' "$*"; }
 # Local registry from Lab 0009 (started here if it is not running)
@@ -86,7 +86,7 @@ fi
 curl -s http://localhost:5000/v2/ >/dev/null && ok "registry on localhost:5000"
 echo "READY — the starting point for Lab 0022 is in $WORK"
 START_SH
-chmod +x ~/labs/0022/start-lab.sh && ~/labs/0022/start-lab.sh
+chmod +x ~/codekerdos/labs/0022/start-lab.sh && ~/codekerdos/labs/0022/start-lab.sh
 ```
 
 </details>
@@ -99,7 +99,7 @@ chmod +x ~/labs/0022/start-lab.sh && ~/labs/0022/start-lab.sh
 ## 🏗️ Lab Architecture
 
 ```text
-~/labs/0022/orbit-bazaar/orders-api/            Spring Boot 3.4 · Java 21 · POST/GET /orders · /actuator/health
+~/codekerdos/labs/0022/orbit-bazaar/orders-api/            Spring Boot 3.4 · Java 21 · POST/GET /orders · /actuator/health
 ├── pom.xml · src/main/java/…  · src/main/resources/application.properties
 ├── Dockerfile.naive        Part A  single stage: Maven image ships to prod          (~800 MB)
 ├── Dockerfile.stage2       Part B  two stages: build → JRE                           (~220 MB)
@@ -119,8 +119,8 @@ docker run ► ob-orders-api :8080 · 384 MiB · JVM uses 75% of the limit · re
 ### ⭐ Step 0 — Set Lab Variables and Create the Source Code
 
 ```bash
-export WORK=~/labs/0022
-export APP=~/labs/0022/orbit-bazaar
+export WORK=~/codekerdos/labs/0022
+export APP=~/codekerdos/labs/0022/orbit-bazaar
 export SRC="$APP/orders-api"
 export REG="localhost:5000"
 mkdir -p "$WORK" "$SRC/src/main/java/com/orbitbazaar/orders" "$SRC/src/main/resources" && cd "$SRC"
@@ -475,7 +475,7 @@ time docker build --build-arg APP_VERSION=1.0.0 -t orbitbazaar/orders-api:1.0.0 
 | First proper build | Step 5, first `time` | Similar to before (it must download once) |
 | Code-only rebuild | Step 5, second `time` | `dependency:go-offline` step `CACHED`; total well under a minute |
 
-Record the three times in `~/labs/0022/evidence.md`. Ticket DKR-303 is done.
+Record the three times in `~/codekerdos/labs/0022/evidence.md`. Ticket DKR-303 is done.
 
 ---
 
@@ -577,7 +577,7 @@ cat > "$WORK/break.sh" <<'BREAK_SH'
 #!/usr/bin/env bash
 # 0022 — Break it & Fix it.   ./break.sh  |  ./break.sh reset
 set -u
-WORK="${WORK:-$HOME/labs/0022}"; SRC="${SRC:-$WORK/orbit-bazaar/orders-api}"; B="$WORK/broken"
+WORK="${WORK:-$HOME/codekerdos/labs/0022}"; SRC="${SRC:-$WORK/orbit-bazaar/orders-api}"; B="$WORK/broken"
 if [ "${1:-}" = "reset" ]; then rm -rf "$B"; docker image rm -f $(docker image ls 'ob-break-*' -q) >/dev/null 2>&1; echo "Reset done."; exit 0; fi
 rm -rf "$B"
 for n in 1 2 3 4; do mkdir -p "$B/$n"; cp -r "$SRC/pom.xml" "$SRC/src" "$SRC/.dockerignore" "$B/$n/"; done
@@ -604,7 +604,7 @@ RUN cp /src/target/orders-api.jar app.jar
 CMD ["java", "-jar", "app.jar"]
 EOF
 cat <<'EOF'
-Folders ~/labs/0022/broken/1 … 4:
+Folders ~/codekerdos/labs/0022/broken/1 … 4:
   INC-1 "docker build fails in folder 1 — but we only renamed something."
   INC-2 "Folder 2 builds fine. The container exits after one second."      (try: docker run --rm <image>)
   INC-3 "docker build fails in folder 3 at the COPY --from line."
@@ -644,7 +644,7 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 #!/usr/bin/env bash
 # 0022 — auto-checks (100 points). Saves $WORK/verify-result.txt
 set -u
-WORK="${WORK:-$HOME/labs/0022}"; SRC="${SRC:-$WORK/orbit-bazaar/orders-api}"; REG="${REG:-localhost:5000}"
+WORK="${WORK:-$HOME/codekerdos/labs/0022}"; SRC="${SRC:-$WORK/orbit-bazaar/orders-api}"; REG="${REG:-localhost:5000}"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {

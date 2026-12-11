@@ -34,7 +34,7 @@ to **see** what is happening, be **told** before customers notice, and know **wh
 
 | Resource | Name |
 |---|---|
-| Lab folder (laptop) | `~/labs/0029` — the **ops kit**: `monitoring/`, `bin/ob-status.sh`, `bin/gameday.sh` |
+| Lab folder (laptop) | `~/codekerdos/labs/0029` — the **ops kit**: `monitoring/`, `bin/ob-status.sh`, `bin/gameday.sh` |
 | Ops kit in S3 | `s3://ob-releases-<account>-ap-south-1/bootstrap/ops-kit.tar.gz` |
 | On the server | `/opt/orbit-bazaar/monitoring` (Compose project `ob-monitoring`), `/opt/orbit-bazaar/bin/*` |
 | Ports (server, loopback only) | Grafana `127.0.0.1:3000`, Prometheus `127.0.0.1:9090` → laptop `13000`, `19090` |
@@ -62,18 +62,18 @@ ready, but nobody has practised. Today you build the monitoring, then run the co
 
 - Docker Engine from [Lab 0006](../../level-1-beginner/session-02-lifecycle-production-run/0006-production-docker-run.md), working without `sudo`
 - AWS CLI v2 with permissions for EC2, IAM, S3, SSM and ECR, and the Session Manager plugin (Lab 0028 Prerequisites)
-- **No earlier lab is needed.** The **Start here** block creates this lab's starting point: the running Lab 0028 host `ob-docker-host` with a healthy `orbit-bazaar-prod` stack. If it is not running (stopped, terminated, or you missed Lab 0028), the block builds it for you: about 15 minutes, so start it before class or at the very beginning. Run it even if you did the previous lab — it only writes inside `~/labs/0029`.
+- **No earlier lab is needed.** The **Start here** block creates this lab's starting point: the running Lab 0028 host `ob-docker-host` with a healthy `orbit-bazaar-prod` stack. If it is not running (stopped, terminated, or you missed Lab 0028), the block builds it for you: about 15 minutes, so start it before class or at the very beginning. Run it even if you did the previous lab — it only writes inside `~/codekerdos/labs/0029`.
 
 <details>
 <summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (always run it, even if you did the previous lab)</summary>
 
 ```bash
-mkdir -p ~/labs/0029
-cat > ~/labs/0029/start-lab.sh <<'START_SH'
+mkdir -p ~/codekerdos/labs/0029
+cat > ~/codekerdos/labs/0029/start-lab.sh <<'START_SH'
 #!/usr/bin/env bash
 # 0029 — Start here. Creates everything this lab starts from. Safe to run again.
 set -euo pipefail
-WORK="${WORK:-$HOME/labs/0029}"; APP="$WORK/orbit-bazaar"
+WORK="${WORK:-$HOME/codekerdos/labs/0029}"; APP="$WORK/orbit-bazaar"
 mkdir -p "$WORK" && cd "$WORK"
 ok() { printf '  ✔ %s\n' "$*"; }
 mkdir -p "$APP/catalog-api" "$APP/catalog-api/app" "$APP/notifier-worker" "$APP/orders-api" "$APP/orders-api/src/main/java/com/orbitbazaar/orders" "$APP/orders-api/src/main/resources" "$APP/storefront" "$APP/storefront/html"
@@ -1196,7 +1196,7 @@ echo "$IID" > "$WORK/instance-id.txt"
 ok "ob-docker-host $IID is running Orbit Bazaar 1.3.0"
 echo "READY — the starting point for Lab 0029 is in $WORK"
 START_SH
-chmod +x ~/labs/0029/start-lab.sh && ~/labs/0029/start-lab.sh
+chmod +x ~/codekerdos/labs/0029/start-lab.sh && ~/codekerdos/labs/0029/start-lab.sh
 ```
 
 </details>
@@ -1228,7 +1228,7 @@ Laptop  ── aws ssm start-session (shell) · port forwarding 13000→3000, 19
 ### ⭐ Step 0 — Variables (laptop)
 
 ```bash
-export WORK=~/labs/0029
+export WORK=~/codekerdos/labs/0029
 export AWS_REGION=ap-south-1
 export ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 export BUCKET="ob-releases-$ACCOUNT-$AWS_REGION"
@@ -1768,7 +1768,7 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 #!/usr/bin/env bash
 # 0029 — auto-checks (100 points). Saves $WORK/verify-result.txt
 set -u
-WORK="${WORK:-$HOME/labs/0029}"; AWS_REGION="${AWS_REGION:-ap-south-1}"
+WORK="${WORK:-$HOME/codekerdos/labs/0029}"; AWS_REGION="${AWS_REGION:-ap-south-1}"
 IID=$(cat "$WORK/instance-id.txt" 2>/dev/null)
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }

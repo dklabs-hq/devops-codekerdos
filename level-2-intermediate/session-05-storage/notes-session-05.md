@@ -97,13 +97,13 @@ memory-only files in read-only containers.
 **Goal:** see why an AI-written backup script is worth nothing until it's restored.
 
 **Try it:** ask: *"Write a bash script that backs up a PostgreSQL database running in a Docker container
-named ob-postgres."* Save it as `~/labs/0014/ai-backup.sh` (replace any password it hard-codes with
+named ob-postgres."* Save it as `~/codekerdos/labs/0014/ai-backup.sh` (replace any password it hard-codes with
 `<redacted>` first).
 
 **Prove it:**
 
 ```bash
-bash -n ~/labs/0014/ai-backup.sh && echo "syntax OK"
+bash -n ~/codekerdos/labs/0014/ai-backup.sh && echo "syntax OK"
 ```
 
 Then run it, and **restore its output** into a fresh container exactly as in lab 0014 Step 6c.

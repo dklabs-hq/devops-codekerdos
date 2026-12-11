@@ -79,7 +79,7 @@ docker   ps                     -a                 ← short form of "docker con
 ### ⭐ Step 0 — Start Here
 
 ```bash
-mkdir -p ~/labs/0002 && cd ~/labs/0002
+mkdir -p ~/codekerdos/labs/0002 && cd ~/codekerdos/labs/0002
 docker version --format 'Client {{.Client.Version}} · Server {{.Server.Version}}'
 docker rm -f ob-shell ob-sleeper ob-busy ob-notes 2>/dev/null; true
 ```
@@ -413,10 +413,10 @@ docker image rm ubuntu:24.04
 
 </details>
 
-Record both in `~/labs/0002/incident.md`:
+Record both in `~/codekerdos/labs/0002/incident.md`:
 
 ```bash
-cat > ~/labs/0002/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0002/incident.md <<'EOF'
 Symptom: <first error message>
 Cause:   <why>
 Fix:     <what you did>
@@ -424,7 +424,7 @@ Symptom: <second error message>
 Cause:   <why>
 Fix:     <what you did, or why you left it>
 EOF
-code ~/labs/0002/incident.md
+code ~/codekerdos/labs/0002/incident.md
 ```
 
 > If you created `ob-notes-2` while testing, remove it: `docker rm -f ob-notes-2`. Leave `ob-notes`
@@ -450,13 +450,13 @@ code ~/labs/0002/incident.md
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0002
-cat > ~/labs/0002/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0002
+cat > ~/codekerdos/labs/0002/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0002 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0002/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0002/verify-result.txt for submission.
 set -u
-LAB=0002; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0002; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -499,13 +499,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0002/verify.sh
+chmod +x ~/codekerdos/labs/0002/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0002/verify.sh
+~/codekerdos/labs/0002/verify.sh
 ```
 
 | Check | Points |
@@ -523,8 +523,8 @@ chmod +x ~/labs/0002/verify.sh
 
 ## 📸 Submit
 
-1. `~/labs/0002/verify-result.txt`
-2. `~/labs/0002/incident.md`
+1. `~/codekerdos/labs/0002/verify-result.txt`
+2. `~/codekerdos/labs/0002/incident.md`
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

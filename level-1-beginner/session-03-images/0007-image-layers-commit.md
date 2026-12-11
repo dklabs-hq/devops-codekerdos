@@ -57,7 +57,7 @@ Today you'll use `commit` once, so you **understand** layers and **know why** te
 ### ⭐ Step 0 — Start Here
 
 ```bash
-mkdir -p ~/labs/0007 && cd ~/labs/0007
+mkdir -p ~/codekerdos/labs/0007 && cd ~/codekerdos/labs/0007
 docker rm -f ob-toolbox-build ob-leaky 2>/dev/null
 docker image rm ob/toolbox:commit-1 ob/toolbox:commit-2 ob/toolbox:leaky 2>/dev/null; true
 docker pull -q ubuntu:24.04; docker pull -q nginx:1.30-alpine
@@ -173,11 +173,11 @@ docker run --rm ob/toolbox:commit-2
 Ticket OB-301 is done. Your answer to "is quickly good enough?" goes into the evidence file:
 
 ```bash
-cat > ~/labs/0007/answer.md <<'EOF'
+cat > ~/codekerdos/labs/0007/answer.md <<'EOF'
 Is docker commit good enough for production? <yes/no>
 Because: <two reasons in your own words>
 EOF
-code ~/labs/0007/answer.md
+code ~/codekerdos/labs/0007/answer.md
 ```
 
 ---
@@ -188,10 +188,10 @@ code ~/labs/0007/answer.md
 > toolbox on a USB drive, in a way they can check it arrived intact."
 
 ```bash
-docker save ob/toolbox:commit-2 | gzip > ~/labs/0007/toolbox.tar.gz
-( cd ~/labs/0007 && sha256sum toolbox.tar.gz | tee toolbox.tar.gz.sha256 )
+docker save ob/toolbox:commit-2 | gzip > ~/codekerdos/labs/0007/toolbox.tar.gz
+( cd ~/codekerdos/labs/0007 && sha256sum toolbox.tar.gz | tee toolbox.tar.gz.sha256 )
 docker image rm ob/toolbox:commit-2
-( cd ~/labs/0007 && sha256sum -c toolbox.tar.gz.sha256 ) && docker load -i ~/labs/0007/toolbox.tar.gz
+( cd ~/codekerdos/labs/0007 && sha256sum -c toolbox.tar.gz.sha256 ) && docker load -i ~/codekerdos/labs/0007/toolbox.tar.gz
 docker run --rm ob/toolbox:commit-2
 ```
 
@@ -244,12 +244,12 @@ docker image rm ob/toolbox:leaky
 </details>
 
 ```bash
-cat > ~/labs/0007/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0007/incident.md <<'EOF'
 Symptom: <what you saw: the exact error or status>
 Cause:   <why it happened, with your evidence>
 Fix:     <what you did, and how you proved it works>
 EOF
-code ~/labs/0007/incident.md
+code ~/codekerdos/labs/0007/incident.md
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -270,13 +270,13 @@ code ~/labs/0007/incident.md
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0007
-cat > ~/labs/0007/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0007
+cat > ~/codekerdos/labs/0007/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0007 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0007/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0007/verify-result.txt for submission.
 set -u
-LAB=0007; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0007; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -318,13 +318,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0007/verify.sh
+chmod +x ~/codekerdos/labs/0007/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0007/verify.sh
+~/codekerdos/labs/0007/verify.sh
 ```
 
 | Check | Points |
@@ -338,8 +338,8 @@ chmod +x ~/labs/0007/verify.sh
 
 ## 📸 Submit
 
-1. `~/labs/0007/verify-result.txt`
-2. `~/labs/0007/answer.md` and `~/labs/0007/incident.md`
+1. `~/codekerdos/labs/0007/verify-result.txt`
+2. `~/codekerdos/labs/0007/answer.md` and `~/codekerdos/labs/0007/incident.md`
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

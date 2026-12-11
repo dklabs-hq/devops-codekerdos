@@ -60,7 +60,7 @@ backup is only real once you've **restored** it.
 ### ⭐ Step 0 — Start Here: Secret, Seed Script, Clean Slate
 
 ```bash
-mkdir -p ~/labs/0014/{secrets,initdb,backups} && cd ~/labs/0014
+mkdir -p ~/codekerdos/labs/0014/{secrets,initdb,backups} && cd ~/codekerdos/labs/0014
 export PG=postgres:17-alpine
 docker rm -f ob-pg-demo ob-postgres ob-postgres-restored 2>/dev/null
 docker volume rm ob-pgdata ob-pgdata-restored 2>/dev/null; true
@@ -137,8 +137,8 @@ docker volume create --label app=orbit-bazaar --label owner=data --label backup=
 
 docker run -d --name ob-postgres --restart unless-stopped \
   --mount type=volume,src=ob-pgdata,dst=/var/lib/postgresql/data \
-  --mount type=bind,src="$HOME/labs/0014/secrets/pg_password.txt",dst=/run/secrets/pg_password,readonly \
-  --mount type=bind,src="$HOME/labs/0014/initdb",dst=/docker-entrypoint-initdb.d,readonly \
+  --mount type=bind,src="$HOME/codekerdos/labs/0014/secrets/pg_password.txt",dst=/run/secrets/pg_password,readonly \
+  --mount type=bind,src="$HOME/codekerdos/labs/0014/initdb",dst=/docker-entrypoint-initdb.d,readonly \
   -e POSTGRES_USER=orders -e POSTGRES_DB=orders \
   -e POSTGRES_PASSWORD_FILE=/run/secrets/pg_password \
   --health-cmd "pg_isready -U orders -d orders" --health-interval 5s --health-retries 5 \
@@ -193,11 +193,11 @@ data and **skipped initialization** (the seed script didn't run again). This is 
 
 ```bash
 STAMP=$(date +%Y%m%d-%H%M)
-docker exec ob-postgres pg_dump -U orders -d orders -Fc > ~/labs/0014/backups/orders-$STAMP.dump
-chmod 600 ~/labs/0014/backups/*.dump
-ls -l ~/labs/0014/backups
-docker run --rm -v ~/labs/0014/backups:/b:ro "$PG" pg_restore --list /b/orders-$STAMP.dump | grep -E 'TABLE|DATA'
-echo "$STAMP" > ~/labs/0014/backups/LATEST
+docker exec ob-postgres pg_dump -U orders -d orders -Fc > ~/codekerdos/labs/0014/backups/orders-$STAMP.dump
+chmod 600 ~/codekerdos/labs/0014/backups/*.dump
+ls -l ~/codekerdos/labs/0014/backups
+docker run --rm -v ~/codekerdos/labs/0014/backups:/b:ro "$PG" pg_restore --list /b/orders-$STAMP.dump | grep -E 'TABLE|DATA'
+echo "$STAMP" > ~/codekerdos/labs/0014/backups/LATEST
 ```
 
 **🔍 What it does:** `pg_dump -Fc` writes a **logical** backup (tables and rows, in Postgres's compact
@@ -222,8 +222,8 @@ The volume is fine, and useless: the data is gone **inside** it.
 **6b — Restore in place:**
 
 ```bash
-STAMP=$(cat ~/labs/0014/backups/LATEST)
-docker exec -i ob-postgres pg_restore -U orders -d orders --clean --if-exists < ~/labs/0014/backups/orders-$STAMP.dump
+STAMP=$(cat ~/codekerdos/labs/0014/backups/LATEST)
+docker exec -i ob-postgres pg_restore -U orders -d orders --clean --if-exists < ~/codekerdos/labs/0014/backups/orders-$STAMP.dump
 docker exec ob-postgres psql -U orders -d orders -c "SELECT count(*) FROM orders;"
 ```
 
@@ -236,7 +236,7 @@ docker run -d --name ob-postgres-restored \
   -e POSTGRES_USER=orders -e POSTGRES_DB=orders -e POSTGRES_PASSWORD=restore-test-only \
   "$PG"
 sleep 8
-docker exec -i ob-postgres-restored pg_restore -U orders -d orders < ~/labs/0014/backups/orders-$STAMP.dump
+docker exec -i ob-postgres-restored pg_restore -U orders -d orders < ~/codekerdos/labs/0014/backups/orders-$STAMP.dump
 docker exec ob-postgres-restored psql -U orders -d orders -c "SELECT * FROM orders ORDER BY id;"
 ```
 
@@ -255,10 +255,10 @@ Ticket OB-503 is done. Keep `ob-postgres` and `ob-postgres-restored` running for
 
 ```bash
 docker stop ob-postgres
-docker run --rm -v ob-pgdata:/data:ro -v ~/labs/0014/backups:/backup alpine:3.24 \
+docker run --rm -v ob-pgdata:/data:ro -v ~/codekerdos/labs/0014/backups:/backup alpine:3.24 \
   tar czf /backup/ob-pgdata-volume.tar.gz -C /data .
 docker start ob-postgres
-ls -lh ~/labs/0014/backups/ob-pgdata-volume.tar.gz
+ls -lh ~/codekerdos/labs/0014/backups/ob-pgdata-volume.tar.gz
 ```
 
 **🔍 What it means:** a throwaway Alpine container mounts the volume **read-only** and archives its files.
@@ -274,7 +274,7 @@ portable. Production teams usually keep both.
 > container. The `promotions` table doesn't exist. Is Postgres broken?"
 
 ```bash
-cat > ~/labs/0014/initdb/20-promotions.sql <<'EOF'
+cat > ~/codekerdos/labs/0014/initdb/20-promotions.sql <<'EOF'
 CREATE TABLE promotions (code text PRIMARY KEY, percent int NOT NULL);
 INSERT INTO promotions VALUES ('FLASH40', 40), ('WELCOME10', 10);
 EOF
@@ -301,7 +301,7 @@ a database, so Postgres skipped initialization. Deleting the volume to "re-init"
 Run the script yourself against the running database:
 
 ```bash
-docker exec -i ob-postgres psql -U orders -d orders < ~/labs/0014/initdb/20-promotions.sql
+docker exec -i ob-postgres psql -U orders -d orders < ~/codekerdos/labs/0014/initdb/20-promotions.sql
 ```
 
 Real teams use a **migration** tool (Flyway, Liquibase, Alembic, Prisma…) for schema changes after day one.
@@ -309,12 +309,12 @@ Real teams use a **migration** tool (Flyway, Liquibase, Alembic, Prisma…) for 
 </details>
 
 ```bash
-cat > ~/labs/0014/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0014/incident.md <<'EOF'
 Symptom: <what you saw: the exact error or status>
 Cause:   <why it happened, with your evidence>
 Fix:     <what you did, and how you proved it works>
 EOF
-code ~/labs/0014/incident.md
+code ~/codekerdos/labs/0014/incident.md
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -338,13 +338,13 @@ code ~/labs/0014/incident.md
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0014
-cat > ~/labs/0014/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0014
+cat > ~/codekerdos/labs/0014/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0014 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0014/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0014/verify-result.txt for submission.
 set -u
-LAB=0014; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0014; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -397,13 +397,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0014/verify.sh
+chmod +x ~/codekerdos/labs/0014/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0014/verify.sh
+~/codekerdos/labs/0014/verify.sh
 ```
 
 | Check | Points |

@@ -19,7 +19,7 @@ system. It runs inside Windows, starts in about a second and costs nothing.
 | A Linux computer living inside your Windows laptop | **WSL2** (Windows Subsystem for Linux, version 2) | Runs a real Linux kernel, which Docker needs |
 | The operating system on that Linux computer | **Ubuntu 24.04 LTS** | The same Linux most cloud servers run |
 | The manager that starts background services | **systemd** | Starts Docker automatically (Session 1) |
-| Your desk for the course | **`~/labs`** folder | Every lab gets its own folder here |
+| Your desk for the course | **`~/codekerdos/labs`** folder | Every lab gets its own folder here |
 | A Windows editor that edits Linux files directly | **VS Code + WSL extension** | Edit files without copying them back and forth |
 
 ![A Windows laptop runs WSL2 with Ubuntu 24.04 and systemd; the labs folder and base tools live in Ubuntu; VS Code and the browser stay on Windows and reach Ubuntu through the WSL extension and localhost](images/0000-workstation.svg)
@@ -43,7 +43,7 @@ system. It runs inside Windows, starts in about a second and costs nothing.
 - Check that a Windows laptop can run WSL2
 - Install WSL2 and Ubuntu 24.04, and turn on systemd
 - Limit how much memory and CPU WSL2 may use
-- Prepare `~/labs` and the base tools the course uses
+- Prepare `~/codekerdos/labs` and the base tools the course uses
 - Edit Linux files from Windows with VS Code
 - Prove the setup with `setup-check.sh`
 
@@ -238,10 +238,10 @@ git config --global user.email "you@example.com"
 - Your **git name** is also printed on every lab's `verify-result.txt`, so use your real name as your
   trainer knows it.
 
-### Step 7 — Create `~/labs` on the Linux Disk
+### Step 7 — Create `~/codekerdos/labs` on the Linux Disk
 
 ```bash
-mkdir -p ~/labs/0000 && cd ~/labs/0000
+mkdir -p ~/codekerdos/labs/0000 && cd ~/codekerdos/labs/0000
 pwd
 explorer.exe .
 ```
@@ -251,14 +251,14 @@ same folder in Windows Explorer, so you can drag screenshots in and out.
 
 > ⚠️ **Never work in `/mnt/c/...`**. That's your Windows `C:` drive seen from Linux. It's much
 > slower there, Linux file permissions don't work properly, and Docker behaves strangely with it. Keep
-> every lab in `~/labs`.
+> every lab in `~/codekerdos/labs`.
 
 ✅ **Checkpoint:**
 
 | Check | Where | Expected |
 |---|---|---|
-| Folder | `pwd` | `/home/<you>/labs/0000`, **not** `/mnt/c/...` |
-| Explorer | window | Opens `\\wsl.localhost\Ubuntu-24.04\home\<you>\labs\0000` |
+| Folder | `pwd` | `/home/<you>/codekerdos/labs/0000`, **not** `/mnt/c/...` |
+| Explorer | window | Opens `\\wsl.localhost\Ubuntu-24.04\home\<you>\codekerdos\labs\0000` |
 
 ---
 
@@ -275,10 +275,10 @@ same folder in Windows Explorer, so you can drag screenshots in and out.
 Then open a **new** Ubuntu tab and run:
 
 ```bash
-cd ~/labs && code .
+cd ~/codekerdos/labs && code .
 ```
 
-✅ **Checkpoint:** VS Code opens `~/labs` and shows **WSL: Ubuntu-24.04** in the bottom-left corner.
+✅ **Checkpoint:** VS Code opens `~/codekerdos/labs` and shows **WSL: Ubuntu-24.04** in the bottom-left corner.
 
 ### Step 9 — Docker Hub Account
 
@@ -296,13 +296,13 @@ first image there in Session 4. Write your **Docker Hub username** down; you'll 
 <summary>👉 <b>Click to view</b> — create <code>setup-check.sh</code> (copy the whole block into your Ubuntu terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0000
-cat > ~/labs/0000/setup-check.sh <<'SETUP_SH'
+mkdir -p ~/codekerdos/labs/0000
+cat > ~/codekerdos/labs/0000/setup-check.sh <<'SETUP_SH'
 #!/usr/bin/env bash
 # 0000 Pre-class setup check. Prints ✅/❌ per check and a score out of 100,
-# then saves ~/labs/0000/setup-result.txt for your trainer.
+# then saves ~/codekerdos/labs/0000/setup-result.txt for your trainer.
 set -u
-OUTDIR="$HOME/labs/0000"; mkdir -p "$OUTDIR"
+OUTDIR="$HOME/codekerdos/labs/0000"; mkdir -p "$OUTDIR"
 SCORE=0; MAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {
@@ -315,7 +315,7 @@ c_wsl2()    { if grep -qi microsoft /proc/version; then uname -r | grep -qi 'WSL
 c_systemd() { [ "$(ps -p 1 -o comm=)" = systemd ]; }
 c_ram()     { [ "$(free -m | awk '/Mem:/ {print $2}')" -ge 3500 ]; }
 c_disk()    { [ "$(df -Pk "$HOME" | awk 'NR==2 {print int($4/1048576)}')" -ge 20 ]; }
-c_labs()    { [ -d "$HOME/labs" ] && case "$(readlink -f "$HOME/labs")" in /mnt/*) false ;; *) true ;; esac; }
+c_labs()    { [ -d "$HOME/codekerdos/labs" ] && case "$(readlink -f "$HOME/codekerdos/labs")" in /mnt/*) false ;; *) true ;; esac; }
 c_nodesk()  { if command -v docker >/dev/null; then ! readlink -f "$(command -v docker)" | grep -q docker-desktop; else true; fi; }
 c_tools()   { for t in curl wget git jq tree python3; do command -v "$t" || return 1; done; }
 c_gitname() { [ -n "$(git config --global user.name)" ]; }
@@ -331,7 +331,7 @@ check 15 "Running on WSL 2 (or native Linux)"            "Step 2: wsl --set-vers
 check 15 "systemd is process 1"                          "Step 3: /etc/wsl.conf, then wsl --shutdown" c_systemd
 check 5  "At least 3.5 GB RAM visible to Linux"          "Step 4: memory= in .wslconfig" c_ram
 check 5  "At least 20 GB free on the Linux disk"         "Free up space on C:, then wsl --shutdown" c_disk
-check 10 "~/labs exists on the Linux disk (not /mnt/c)"  "Step 7: mkdir -p ~/labs" c_labs
+check 10 "~/codekerdos/labs exists on the Linux disk (not /mnt/c)"  "Step 7: mkdir -p ~/codekerdos/labs" c_labs
 check 10 "Docker Desktop is not used in this Ubuntu"     "Step 5: turn off Docker Desktop's WSL integration" c_nodesk
 check 5  "Base tools: curl wget git jq tree python3"     "Step 6: sudo apt install -y ..." c_tools
 check 5  "git user.name is set (used on your results)"   "Step 6: git config --global user.name \"Your Full Name\"" c_gitname
@@ -344,19 +344,19 @@ else line "Session 1: NOT YET — fix the ❌ items and run again, or message yo
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$OUTDIR/setup-result.txt"; echo "Saved to $OUTDIR/setup-result.txt"
 SETUP_SH
-chmod +x ~/labs/0000/setup-check.sh
+chmod +x ~/codekerdos/labs/0000/setup-check.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0000/setup-check.sh
+~/codekerdos/labs/0000/setup-check.sh
 ```
 
 | Check | Points |
 |---|---|
 | Ubuntu on WSL 2 with systemd | 45 |
-| Memory, disk, `~/labs`, no Docker Desktop | 30 |
+| Memory, disk, `~/codekerdos/labs`, no Docker Desktop | 30 |
 | Tools, git name, VS Code, internet | 25 |
 | **Ready for Session 1** | **85 or more**, and WSL 2 and systemd must both be ✅ |
 
@@ -364,7 +364,7 @@ chmod +x ~/labs/0000/setup-check.sh
 
 ## 📸 Submit Before Session 1
 
-1. `~/labs/0000/setup-result.txt` (open the folder with `explorer.exe ~/labs/0000`)
+1. `~/codekerdos/labs/0000/setup-result.txt` (open the folder with `explorer.exe ~/codekerdos/labs/0000`)
 2. A screenshot of VS Code with **WSL: Ubuntu-24.04** in the bottom-left corner
 3. Your Docker Hub username
 
@@ -382,7 +382,7 @@ chmod +x ~/labs/0000/setup-check.sh
 | `apt update` or `curl` fails with certificate or timeout errors | Company proxy or SSL inspection | Ask IT for the proxy settings and company root certificate; copy the certificate to `/usr/local/share/ca-certificates/` and run `sudo update-ca-certificates` |
 | Internet works in Windows but not in Ubuntu while on VPN | The VPN changes routing/DNS | Windows 11: add `networkingMode=mirrored` and `dnsTunneling=true` under `[wsl2]` in `.wslconfig`, then `wsl --shutdown` |
 | `code: command not found` | VS Code isn't on the PATH, or the terminal was opened before the install | Reinstall VS Code with *Add to PATH*; open a new Ubuntu tab |
-| Laptop slow, fans loud | `.wslconfig` too generous, or files under `/mnt/c` | Use the 8 GB row in Step 4; keep work in `~/labs` |
+| Laptop slow, fans loud | `.wslconfig` too generous, or files under `/mnt/c` | Use the 8 GB row in Step 4; keep work in `~/codekerdos/labs` |
 | Forgot the Ubuntu password | — | PowerShell: `wsl -u root`, then `passwd <your-username>` |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -391,7 +391,7 @@ chmod +x ~/labs/0000/setup-check.sh
 
 - WSL2 runs a real Linux kernel. That is what makes Docker Engine possible on Windows; WSL 1 can't.
 - systemd must be process 1 so Docker can run as a service.
-- All course work lives in `~/labs` on the Linux disk, never under `/mnt/c`.
+- All course work lives in `~/codekerdos/labs` on the Linux disk, never under `/mnt/c`.
 - Docker Desktop stays out of the way: we install Docker Engine, as on a real server.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━

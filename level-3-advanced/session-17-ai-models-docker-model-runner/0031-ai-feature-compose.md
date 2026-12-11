@@ -80,7 +80,7 @@ the biggest cloud model:
 ### ⭐ Step 0 — Start Here: the App's Files
 
 ```bash
-mkdir -p ~/labs/0031/app && cd ~/labs/0031
+mkdir -p ~/codekerdos/labs/0031/app && cd ~/codekerdos/labs/0031
 ```
 
 The API is one file with no npm packages: Node 26 has `fetch()` and `AbortSignal.timeout()` built in. Read the
@@ -90,7 +90,7 @@ five numbered guardrails as you paste it.
 <summary>👉 <b>Click to view</b> — create <code>app/server.js</code></summary>
 
 ```bash
-cat > ~/labs/0031/app/server.js <<'EOF_JS'
+cat > ~/codekerdos/labs/0031/app/server.js <<'EOF_JS'
 // copy-api — product descriptions from a local AI model, with guardrails.
 // No npm packages: Node 26 has fetch() built in.
 'use strict';
@@ -187,7 +187,7 @@ EOF_JS
 <summary>👉 <b>Click to view</b> — create <code>compose.yaml</code></summary>
 
 ```bash
-cat > ~/labs/0031/compose.yaml <<'EOF_YAML'
+cat > ~/codekerdos/labs/0031/compose.yaml <<'EOF_YAML'
 name: ob-ai
 
 services:
@@ -251,11 +251,11 @@ limits, log rotation, a health check, labels, and the port bound to `127.0.0.1`.
 ### ⭐ Step 1 — Start It and Read the Injected Connection
 
 ```bash
-cd ~/labs/0031
+cd ~/codekerdos/labs/0031
 docker compose config --quiet && echo "compose.yaml is valid"
 docker compose up -d
 docker compose ps
-docker compose exec copy-api sh -c 'env | grep "^LLM_"' | tee ~/labs/0031/env-llm.txt
+docker compose exec copy-api sh -c 'env | grep "^LLM_"' | tee ~/codekerdos/labs/0031/env-llm.txt
 docker compose logs --no-log-prefix copy-api | head -3
 ```
 
@@ -273,7 +273,7 @@ unchanged.
 
 ```bash
 curl -s --get --data-urlencode "product=Steel water bottle" http://localhost:8090/describe \
-  | tee ~/labs/0031/describe.json | jq
+  | tee ~/codekerdos/labs/0031/describe.json | jq
 curl -s http://localhost:8090/ready; echo
 ```
 
@@ -294,7 +294,7 @@ long it took. Run it again: the second call is faster (the model is already load
 for p in "" "$(printf 'x%.0s' {1..61})" "<script>alert(1)</script>" "Steel water bottle"; do
   printf '%-28.28s → %s\n' "${p:-<empty>}" \
     "$(curl -s -o /dev/null -w '%{http_code}' --get --data-urlencode "product=$p" http://localhost:8090/describe)"
-done | tee ~/labs/0031/guardrails.txt
+done | tee ~/codekerdos/labs/0031/guardrails.txt
 ```
 
 **Prompt-injection drill.** The product name is *data*, but a model can't always tell data from instructions.
@@ -351,7 +351,7 @@ docker stop "$RUNNER"
   echo "ready:    $(curl -s -o /dev/null -w '%{http_code}' http://localhost:8090/ready)"
   echo "describe: $(curl -s --get --data-urlencode 'product=Desk lamp' http://localhost:8090/describe | jq -r .source)"
   sleep 35; docker compose ps --format '{{.Service}}: {{.Status}}'
-} | tee ~/labs/0031/outage.txt
+} | tee ~/codekerdos/labs/0031/outage.txt
 
 docker start "$RUNNER"; sleep 5
 curl -s http://localhost:8090/ready; echo
@@ -401,7 +401,7 @@ The triage script follows the same order a good engineer does: **redact → evid
 <summary>👉 <b>Click to view</b> — create <code>ai-logs.sh</code></summary>
 
 ```bash
-cat > ~/labs/0031/ai-logs.sh <<'EOF_SH'
+cat > ~/codekerdos/labs/0031/ai-logs.sh <<'EOF_SH'
 #!/usr/bin/env bash
 # ai-logs.sh CONTAINER [LINES] — redact a container's recent logs, show grep evidence,
 # then ask the local model for a 3-bullet summary. The evidence decides; the AI only drafts.
@@ -436,13 +436,13 @@ BODY=$(jq -n --arg m "$MODEL" --arg logs "$LOGS" '{
 curl -fsS --max-time 120 "$URL/chat/completions" \
   -H 'Content-Type: application/json' -d "$BODY" | jq -r '.choices[0].message.content'
 EOF_SH
-chmod +x ~/labs/0031/ai-logs.sh
+chmod +x ~/codekerdos/labs/0031/ai-logs.sh
 ```
 
 </details>
 
 ```bash
-cd ~/labs/0031
+cd ~/codekerdos/labs/0031
 ./ai-logs.sh ob-flaky | tee ai-triage.txt
 grep -c 'sk-demo\|10\.0\.9\.12' ai-triage.txt || true
 ```
@@ -450,7 +450,7 @@ grep -c 'sk-demo\|10\.0\.9\.12' ai-triage.txt || true
 Now do the part the AI can't: check each bullet against the evidence.
 
 ```bash
-cat > ~/labs/0031/triage-check.md <<'EOF'
+cat > ~/codekerdos/labs/0031/triage-check.md <<'EOF'
 | AI claim | Evidence (a count or a log line) | Correct? |
 |---|---|---|
 | <bullet 1> | <…> | <yes/no/partly> |
@@ -460,7 +460,7 @@ cat > ~/labs/0031/triage-check.md <<'EOF'
 Redaction: <did any IP or token reach the prompt? how did you check?>
 Window: <does the last-80-lines window show when the errors really started? how would you find out?>
 EOF
-code ~/labs/0031/triage-check.md
+code ~/codekerdos/labs/0031/triage-check.md
 ```
 
 🔍 Small models often get the main problem right and the timeline wrong, or invent a cause that isn't in the
@@ -478,12 +478,12 @@ IP is `0`; every row in `triage-check.md` has a verdict.
 The `probe` service in the `tools` profile doesn't list `models:`. Prove the difference:
 
 ```bash
-cd ~/labs/0031
+cd ~/codekerdos/labs/0031
 {
   echo "copy-api: $(docker compose exec -T copy-api printenv LLM_MODEL)"
   docker compose --profile tools run --rm -T probe >/dev/null 2>&1 \
     && echo "probe: HAS model access" || echo "probe: no model access"
-} | tee ~/labs/0031/access.txt
+} | tee ~/codekerdos/labs/0031/access.txt
 ```
 
 🔍 Least privilege, now for AI: only services that need a model get its address. In a bigger app the payment
@@ -501,7 +501,7 @@ service has no business talking to an LLM.
 Apply the "tuning" that was merged:
 
 ```bash
-cd ~/labs/0031
+cd ~/codekerdos/labs/0031
 sed -i 's/LLM_TIMEOUT_MS: "20000"/LLM_TIMEOUT_MS: "300"/' compose.yaml
 docker compose up -d
 sleep 5
@@ -539,12 +539,12 @@ for a shopper, which is why real shops generate descriptions ahead of time, in a
 </details>
 
 ```bash
-cat > ~/labs/0031/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0031/incident.md <<'EOF'
 Symptom: <what you saw: the exact error or status>
 Cause:   <why it happened, with your evidence>
 Fix:     <what you did, and how you proved it works>
 EOF
-code ~/labs/0031/incident.md
+code ~/codekerdos/labs/0031/incident.md
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -572,13 +572,13 @@ code ~/labs/0031/incident.md
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0031
-cat > ~/labs/0031/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0031
+cat > ~/codekerdos/labs/0031/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0031 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0031/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0031/verify-result.txt for submission.
 set -u
-LAB=0031; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0031; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -637,13 +637,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0031/verify.sh
+chmod +x ~/codekerdos/labs/0031/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0031/verify.sh
+~/codekerdos/labs/0031/verify.sh
 ```
 
 | Check | Points |
@@ -676,7 +676,7 @@ chmod +x ~/labs/0031/verify.sh
 **After** `verify.sh`:
 
 ```bash
-cd ~/labs/0031 && docker compose down
+cd ~/codekerdos/labs/0031 && docker compose down
 docker rm -f ob-flaky 2>/dev/null; true
 docker model unload ai/smollm2:360M-Q4_K_M 2>/dev/null || true   # frees RAM, keeps the model on disk
 ```

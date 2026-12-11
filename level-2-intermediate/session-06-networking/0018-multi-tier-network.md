@@ -69,12 +69,12 @@ cache. If they break into the API, they can't send the data out to the internet.
 ### ⭐ Step 0 — Start Here: the App's Files
 
 ```bash
-mkdir -p ~/labs/0018/{api,web} && cd ~/labs/0018
+mkdir -p ~/codekerdos/labs/0018/{api,web} && cd ~/codekerdos/labs/0018
 docker rm -f ob-web ob-api ob-cache ob-outsider 2>/dev/null
 docker network rm ob-front ob-back 2>/dev/null; true
 for i in nginx:1.30-alpine node:26-alpine redis:8.2-alpine alpine:3.24; do docker pull -q "$i"; done
 
-cat > ~/labs/0018/api/api.js <<'EOF'
+cat > ~/codekerdos/labs/0018/api/api.js <<'EOF'
 // catalog-api: answers on :3000 and checks the cache with a Redis PING
 const http = require("http");
 const net = require("net");
@@ -92,7 +92,7 @@ http.createServer((req, res) => pingCache(r => {
 process.on("SIGTERM", () => process.exit(0));
 EOF
 
-cat > ~/labs/0018/web/default.conf <<'EOF'
+cat > ~/codekerdos/labs/0018/web/default.conf <<'EOF'
 server {
     listen 80;
     location = /health { return 200 "ok\n"; }
@@ -131,7 +131,7 @@ docker run -d --name ob-cache --network ob-back --restart unless-stopped \
 
 docker run -d --name ob-api --network ob-back --restart unless-stopped \
   --memory 128m --memory-swap 128m --read-only --user node \
-  --mount type=bind,src="$HOME/labs/0018/api/api.js",dst=/app/api.js,readonly \
+  --mount type=bind,src="$HOME/codekerdos/labs/0018/api/api.js",dst=/app/api.js,readonly \
   node:26-alpine node /app/api.js
 
 sleep 3
@@ -151,7 +151,7 @@ non-root user with a read-only root filesystem, settings you know from Level 1.
 ```bash
 docker run -d --name ob-web --network ob-front --restart unless-stopped \
   -p 127.0.0.1:8080:80 \
-  --mount type=bind,src="$HOME/labs/0018/web/default.conf",dst=/etc/nginx/conf.d/default.conf,readonly \
+  --mount type=bind,src="$HOME/codekerdos/labs/0018/web/default.conf",dst=/etc/nginx/conf.d/default.conf,readonly \
   nginx:1.30-alpine
 docker network connect ob-back ob-web
 
@@ -209,7 +209,7 @@ Ticket OB-605 is done. Keep everything running for `verify.sh`.
 for n in ob-front ob-back; do
   echo "== $n (internal=$(docker network inspect $n --format '{{.Internal}}'))"
   docker network inspect $n --format '{{range .Containers}}  {{.Name}}  {{.IPv4Address}}{{println}}{{end}}'
-done | tee ~/labs/0018/network-map.txt
+done | tee ~/codekerdos/labs/0018/network-map.txt
 ```
 
 ✅ **Checkpoint:** `ob-web` appears under **both** networks; `ob-api` and `ob-cache` only under `ob-back`;
@@ -227,7 +227,7 @@ Reproduce the redeploy (the API is recreated **without** its network, by mistake
 ```bash
 docker rm -f ob-api
 docker run -d --name ob-api --restart unless-stopped --read-only --user node \
-  --mount type=bind,src="$HOME/labs/0018/api/api.js",dst=/app/api.js,readonly \
+  --mount type=bind,src="$HOME/codekerdos/labs/0018/api/api.js",dst=/app/api.js,readonly \
   node:26-alpine node /app/api.js
 docker restart ob-web
 sleep 5
@@ -257,12 +257,12 @@ Within a few seconds the restart policy starts `ob-web` successfully. (Recreatin
 </details>
 
 ```bash
-cat > ~/labs/0018/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0018/incident.md <<'EOF'
 Symptom: <what you saw: the exact error or status>
 Cause:   <why it happened, with your evidence>
 Fix:     <what you did, and how you proved it works>
 EOF
-code ~/labs/0018/incident.md
+code ~/codekerdos/labs/0018/incident.md
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -285,13 +285,13 @@ code ~/labs/0018/incident.md
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0018
-cat > ~/labs/0018/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0018
+cat > ~/codekerdos/labs/0018/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0018 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0018/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0018/verify-result.txt for submission.
 set -u
-LAB=0018; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0018; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -340,13 +340,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0018/verify.sh
+chmod +x ~/codekerdos/labs/0018/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0018/verify.sh
+~/codekerdos/labs/0018/verify.sh
 ```
 
 | Check | Points |
@@ -366,7 +366,7 @@ chmod +x ~/labs/0018/verify.sh
 | `/api/` returns `502 Bad Gateway` | `ob-api` is down or on another network | `docker logs ob-api`; `docker network connect ob-back ob-api` |
 | `{"cache":"ERROR ENOTFOUND"}` | `ob-cache` isn't on `ob-back` | Recreate it with `--network ob-back` |
 | `ob-web` restarting: `host not found in upstream "ob-api"` | Nginx can't resolve the API at start-up | Put `ob-api` on `ob-back` (Fix-it) |
-| `ob-api` exits: `EACCES` or `Cannot find module` | Wrong mount path | `src=$HOME/labs/0018/api/api.js`, `dst=/app/api.js` |
+| `ob-api` exits: `EACCES` or `Cannot find module` | Wrong mount path | `src=$HOME/codekerdos/labs/0018/api/api.js`, `dst=/app/api.js` |
 | `curl localhost:8080` works in Ubuntu, but not in the Windows browser | WSL localhost forwarding | Usually works; otherwise test with `curl` for this lab |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -380,7 +380,7 @@ docker rm -f ob-web ob-api ob-cache ob-outsider 2>/dev/null
 docker network rm ob-front ob-back 2>/dev/null; true
 ```
 
-Keep `~/labs/0018`: Session 7 turns this exact setup into a Compose file.
+Keep `~/codekerdos/labs/0018`: Session 7 turns this exact setup into a Compose file.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

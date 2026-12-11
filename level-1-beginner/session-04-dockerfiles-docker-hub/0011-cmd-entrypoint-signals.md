@@ -75,7 +75,7 @@ docker run --entrypoint sh ob/worker →  sh   (debugging)
 ### ⭐ Step 0 — Start Here
 
 ```bash
-mkdir -p ~/labs/0011/{demo,report,worker} && cd ~/labs/0011
+mkdir -p ~/codekerdos/labs/0011/{demo,report,worker} && cd ~/codekerdos/labs/0011
 docker rm -f ob-worker-shell ob-worker-exec ob-report-bad ob-report-good 2>/dev/null; true
 docker pull -q ubuntu:24.04; docker pull -q node:26-alpine
 ```
@@ -85,7 +85,7 @@ docker pull -q ubuntu:24.04; docker pull -q node:26-alpine
 ### ⭐ Step 1 — `CMD` Alone: Arguments Replace It
 
 ```bash
-cd ~/labs/0011/demo
+cd ~/codekerdos/labs/0011/demo
 printf 'FROM ubuntu:24.04\nCMD ["echo", "Hello from CMD"]\n' > Dockerfile.cmd
 docker build -q -f Dockerfile.cmd -t ob/demo:cmd .
 
@@ -126,7 +126,7 @@ your own arguments replace. `--entrypoint` swaps the program itself, which is ha
 ### ⭐ Step 3 — `ARG` → `ENV` and Labels: Versions Built In
 
 ```bash
-cd ~/labs/0011/report
+cd ~/codekerdos/labs/0011/report
 cat > report.js <<'EOF'
 const args = process.argv.slice(2);
 if (args.length && !args[0].startsWith("--")) {
@@ -176,7 +176,7 @@ docker image history ob/report:1.1.0 --format '{{.CreatedBy}}' | grep -m1 BUILD_
 The orders worker processes orders until it's told to stop, then finishes the current order:
 
 ```bash
-cd ~/labs/0011/worker
+cd ~/codekerdos/labs/0011/worker
 cat > worker.js <<'EOF'
 let running = true;
 console.log("orders-worker: started, processing orders");
@@ -260,7 +260,7 @@ Ticket OB-403 part 1 is done. Keep both worker containers (stopped) for `verify.
 ### 🚀 Step 6 — Shell Form Hides Your Variables, Too  ·  *stretch*
 
 ```bash
-cd ~/labs/0011/demo
+cd ~/codekerdos/labs/0011/demo
 printf 'FROM ubuntu:24.04\nENV SHOP=OrbitBazaar\nCMD ["echo", "$SHOP"]\n' > Dockerfile.exec-var
 printf 'FROM ubuntu:24.04\nENV SHOP=OrbitBazaar\nCMD echo "$SHOP"\n'     > Dockerfile.shell-var
 docker build -q -f Dockerfile.exec-var  -t ob/demo:exec-var .
@@ -306,12 +306,12 @@ docker logs ob-report-good
 </details>
 
 ```bash
-cat > ~/labs/0011/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0011/incident.md <<'EOF'
 Symptom: <what you saw: the exact error or status>
 Cause:   <why it happened, with your evidence>
 Fix:     <what you did, and how you proved it works>
 EOF
-code ~/labs/0011/incident.md
+code ~/codekerdos/labs/0011/incident.md
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -333,13 +333,13 @@ code ~/labs/0011/incident.md
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0011
-cat > ~/labs/0011/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0011
+cat > ~/codekerdos/labs/0011/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0011 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0011/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0011/verify-result.txt for submission.
 set -u
-LAB=0011; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0011; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -387,13 +387,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0011/verify.sh
+chmod +x ~/codekerdos/labs/0011/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0011/verify.sh
+~/codekerdos/labs/0011/verify.sh
 ```
 
 | Check | Points |
@@ -408,8 +408,8 @@ chmod +x ~/labs/0011/verify.sh
 
 ## 📸 Submit
 
-1. `~/labs/0011/verify-result.txt`
-2. `~/labs/0011/worker/start.sh` and `~/labs/0011/incident.md`
+1. `~/codekerdos/labs/0011/verify-result.txt`
+2. `~/codekerdos/labs/0011/worker/start.sh` and `~/codekerdos/labs/0011/incident.md`
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

@@ -35,12 +35,12 @@ its two labs. Missed Lab 0028? The Lab 0029 **Start here** block builds the host
 then do Lab 0029 Step 6 so the ops kit is in S3 too.
 
 ```bash
-export WORK=~/labs/assignment-3d
+export WORK=~/codekerdos/labs/assignment-3d
 export AWS_REGION=ap-south-1
 export ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 export BUCKET="ob-releases-$ACCOUNT-$AWS_REGION"
 mkdir -p "$WORK" && cd "$WORK"
-cp ~/labs/0028/user-data.sh "$WORK/" 2>/dev/null || cp ~/labs/0029/catchup/user-data.sh "$WORK/"
+cp ~/codekerdos/labs/0028/user-data.sh "$WORK/" 2>/dev/null || cp ~/codekerdos/labs/0029/catchup/user-data.sh "$WORK/"
 aws s3 ls "s3://$BUCKET/" --recursive | awk '{print $4}'
 ```
 
@@ -53,7 +53,7 @@ aws s3 ls "s3://$BUCKET/" --recursive | awk '{print $4}'
 > 🎫 **Ticket DKR-810 · from the platform lead:** "Three scripts, no clicking, no SSM shell typing:
 > destroy, provision, bootstrap. Time the whole rebuild."
 
-### Write three scripts in `~/labs/assignment-3d`
+### Write three scripts in `~/codekerdos/labs/assignment-3d`
 
 | Script | Must do |
 |---|---|
@@ -134,7 +134,7 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Assignment Level 3D — automatic checks (60 points). Saves $WORK/assignment-result.txt
 set -u
-WORK="${WORK:-$HOME/labs/assignment-3d}"; AWS_REGION="${AWS_REGION:-ap-south-1}"
+WORK="${WORK:-$HOME/codekerdos/labs/assignment-3d}"; AWS_REGION="${AWS_REGION:-ap-south-1}"
 IID=$(cat "$WORK/instance-id.txt" 2>/dev/null)
 SCORE=0; MAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
@@ -232,5 +232,5 @@ two screenshots: Grafana during round 1, Prometheus `/alerts` with a firing aler
 
 ## 🧹 Cleanup
 
-After marking, run the **full teardown** from Lab 0029 (`~/labs/0029/teardown.sh`). It deletes the
+After marking, run the **full teardown** from Lab 0029 (`~/codekerdos/labs/0029/teardown.sh`). It deletes the
 instance, role, security group, bucket, parameter and ECR repositories.

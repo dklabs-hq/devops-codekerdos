@@ -34,7 +34,7 @@ what you learned, not copy a lab.
 
 | Item | Must be |
 |---|---|
-| Project folder | `~/labs/capstone/pulse-clinics` with `compose.yaml`, `compose.prod.yaml` and one folder per service |
+| Project folder | `~/codekerdos/labs/capstone/pulse-clinics` with `compose.yaml`, `compose.prod.yaml` and one folder per service |
 | Compose project / services | `pulse-clinics` · `web`, `booking-api`, `reminder-worker`, `db`, `cache` |
 | Local URL | `http://localhost:8088` → the web app; `http://localhost:8088/api/health` → booking-api health |
 | ECR repositories | `pc/web`, `pc/booking-api`, `pc/reminder-worker` in `ap-south-1` |
@@ -45,7 +45,7 @@ what you learned, not copy a lab.
 ## 📦 Get the Source Code
 
 ```bash
-export PC=~/labs/capstone/pulse-clinics
+export PC=~/codekerdos/labs/capstone/pulse-clinics
 mkdir -p "$PC"/{booking-api/app,reminder-worker,web/src,db} && cd "$PC"
 ```
 
@@ -471,7 +471,7 @@ cat > "$PC/capstone-check.sh" <<'CHECK_SH'
 #!/usr/bin/env bash
 # Pulse Clinics capstone — self-check of the local stack and ECR. Saves capstone-check.txt
 set -u
-PC="${PC:-$HOME/labs/capstone/pulse-clinics}"; AWS_REGION="${AWS_REGION:-ap-south-1}"
+PC="${PC:-$HOME/codekerdos/labs/capstone/pulse-clinics}"; AWS_REGION="${AWS_REGION:-ap-south-1}"
 cd "$PC" || exit 1
 PASS=0; TOTAL=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
@@ -561,7 +561,7 @@ runs a **chaos check**:
 
 Terminate the EC2 instance, delete the `pc/*` ECR repositories, the release bucket, the Parameter Store
 entries, and the IAM role, instance profile and security group created for the capstone (adapt
-`~/labs/0029/teardown.sh`). Show the trainer an empty resource list before leaving.
+`~/codekerdos/labs/0029/teardown.sh`). Show the trainer an empty resource list before leaving.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

@@ -66,7 +66,7 @@ its **exit code**, and the engine writes an **event** for everything it does.
 ### ⭐ Step 0 — Start Here
 
 ```bash
-mkdir -p ~/labs/0004 && cd ~/labs/0004
+mkdir -p ~/codekerdos/labs/0004 && cd ~/codekerdos/labs/0004
 export IMG=nginx:1.30-alpine
 export L="--label lab=0004"
 docker rm -f $(docker ps -aq --filter label=lab=0004) 2>/dev/null; true
@@ -200,7 +200,7 @@ docker inspect ob-exit-137 --format '{{json .State}}' | python3 -m json.tool
 Now write your cheat sheet **from what you saw**:
 
 ```bash
-cat > ~/labs/0004/exit-codes.md <<'EOF'
+cat > ~/codekerdos/labs/0004/exit-codes.md <<'EOF'
 | Code | Container | What you saw (state, logs, inspect) | What it means | First thing to check on call |
 |---|---|---|---|---|
 | 0   | ob-exit-0   | | | |
@@ -210,7 +210,7 @@ cat > ~/labs/0004/exit-codes.md <<'EOF'
 | 137 | ob-exit-137 | | | |
 | 143 | ob-exit-143 | | | |
 EOF
-code ~/labs/0004/exit-codes.md
+code ~/codekerdos/labs/0004/exit-codes.md
 ```
 
 ✅ **Checkpoint:**
@@ -292,12 +292,12 @@ terminal). Answer:
 </details>
 
 ```bash
-cat > ~/labs/0004/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0004/incident.md <<'EOF'
 Symptom: <what docker ps -a showed, with the restart count>
 Cause:   <the evidence from the logs, and why it keeps restarting>
 Fix:     <what you did now, and what the real fix is>
 EOF
-code ~/labs/0004/incident.md
+code ~/codekerdos/labs/0004/incident.md
 ```
 
 When you're done: `docker rm -f ob-pricing-sync`
@@ -324,13 +324,13 @@ Leave the `ob-exit-*` containers in place (they're your evidence), then create a
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0004
-cat > ~/labs/0004/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0004
+cat > ~/codekerdos/labs/0004/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0004 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0004/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0004/verify-result.txt for submission.
 set -u
-LAB=0004; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0004; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -377,13 +377,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0004/verify.sh
+chmod +x ~/codekerdos/labs/0004/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0004/verify.sh
+~/codekerdos/labs/0004/verify.sh
 ```
 
 | Check | Points |
@@ -397,9 +397,9 @@ chmod +x ~/labs/0004/verify.sh
 
 ## 📸 Submit
 
-1. `~/labs/0004/verify-result.txt`
-2. `~/labs/0004/exit-codes.md`
-3. `~/labs/0004/incident.md`
+1. `~/codekerdos/labs/0004/verify-result.txt`
+2. `~/codekerdos/labs/0004/exit-codes.md`
+3. `~/codekerdos/labs/0004/incident.md`
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

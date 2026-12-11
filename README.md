@@ -59,7 +59,7 @@ Every session folder also has `notes-session-NN.md` and `quiz-session-NN.md` (10
 | 🔎 **`verify.sh`** | Checks the learner's **real** setup: ✅/❌, a score and a **proof code**, saved to `verify-result.txt` |
 | 🛠️ **Troubleshooting** | The errors learners actually hit, and the fix |
 
-**Pass mark:** 70% of the core points. **Every lab has its own folder:** `~/labs/<lab number>`.
+**Pass mark:** 70% of the core points. **Every lab has its own folder:** `~/codekerdos/labs/<lab number>`.
 Level 3 labs are full 2-hour sessions with a 🏁 **Start here** block, a 🧪 Break it & Fix it game and an
 Architect Extension.
 

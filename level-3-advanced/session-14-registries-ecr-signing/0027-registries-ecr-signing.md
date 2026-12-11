@@ -36,7 +36,7 @@ the company's build. Production needs a registry that **authenticates**, **encry
 
 | Resource | Name |
 |---|---|
-| Lab folder | `~/labs/0027` (certs, auth, keys) |
+| Lab folder | `~/codekerdos/labs/0027` (certs, auth, keys) |
 | Private registry | container `ob-registry-secure`, `registry.orbitbazaar.local:5443`, user `ci-bot` |
 | AWS region | `ap-south-1` (Mumbai) — use your trainer's region if different |
 | ECR repositories | `ob/catalog-api`, `ob/orders-api`, `ob/notifier-worker`, `ob/storefront` — tag `Application=orbit-bazaar` |
@@ -65,18 +65,18 @@ from the company's registry.
 
 - Docker Engine from [Lab 0006](../../level-1-beginner/session-02-lifecycle-production-run/0006-production-docker-run.md), working without `sudo`
 - Setup 00 Part F: AWS CLI v2 signed in, with permissions for ECR
-- **No earlier lab is needed.** The **Start here** block creates this lab's starting point: the hardened app from Lab 0026 and the images `localhost:5000/ob/*:1.3.0` (built if missing — a few minutes the first time). Run it even if you did the previous lab — it only writes inside `~/labs/0027`.
+- **No earlier lab is needed.** The **Start here** block creates this lab's starting point: the hardened app from Lab 0026 and the images `localhost:5000/ob/*:1.3.0` (built if missing — a few minutes the first time). Run it even if you did the previous lab — it only writes inside `~/codekerdos/labs/0027`.
 
 <details>
 <summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (always run it, even if you did the previous lab)</summary>
 
 ```bash
-mkdir -p ~/labs/0027
-cat > ~/labs/0027/start-lab.sh <<'START_SH'
+mkdir -p ~/codekerdos/labs/0027
+cat > ~/codekerdos/labs/0027/start-lab.sh <<'START_SH'
 #!/usr/bin/env bash
 # 0027 — Start here. Creates everything this lab starts from. Safe to run again.
 set -euo pipefail
-WORK="${WORK:-$HOME/labs/0027}"; APP="$WORK/orbit-bazaar"
+WORK="${WORK:-$HOME/codekerdos/labs/0027}"; APP="$WORK/orbit-bazaar"
 mkdir -p "$WORK" && cd "$WORK"
 ok() { printf '  ✔ %s\n' "$*"; }
 mkdir -p "$APP/catalog-api" "$APP/catalog-api/app" "$APP/notifier-worker" "$APP/orders-api" "$APP/orders-api/src/main/java/com/orbitbazaar/orders" "$APP/orders-api/src/main/resources" "$APP/storefront" "$APP/storefront/html"
@@ -987,7 +987,7 @@ fi
 ok "images localhost:5000/ob/*:1.3.0"
 echo "READY — the starting point for Lab 0027 is in $WORK"
 START_SH
-chmod +x ~/labs/0027/start-lab.sh && ~/labs/0027/start-lab.sh
+chmod +x ~/codekerdos/labs/0027/start-lab.sh && ~/codekerdos/labs/0027/start-lab.sh
 ```
 
 </details>
@@ -1019,7 +1019,7 @@ Part D  cosign sign --key cosign.key  <repo>@sha256:…   →   cosign verify --
 ### ⭐ Step 0 — Variables
 
 ```bash
-export WORK=~/labs/0027
+export WORK=~/codekerdos/labs/0027
 export AWS_REGION=ap-south-1
 export ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 export ECR="$ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com"
@@ -1286,7 +1286,7 @@ cat > "$WORK/break.sh" <<'BREAK_SH'
 #!/usr/bin/env bash
 # 0027 — Break it & Fix it.   ./break.sh  |  ./break.sh reset
 set -u
-WORK="${WORK:-$HOME/labs/0027}"; REG2="${REG2:-registry.orbitbazaar.local:5443}"; B="$WORK/broken"
+WORK="${WORK:-$HOME/codekerdos/labs/0027}"; REG2="${REG2:-registry.orbitbazaar.local:5443}"; B="$WORK/broken"
 if [ "${1:-}" = "reset" ]; then
   [ -f "$B/ca.crt.bak" ] && sudo cp "$B/ca.crt.bak" "/etc/docker/certs.d/$REG2/ca.crt"
   rm -rf "$B"; echo "Reset done (log in to ECR again if you logged out)."; exit 0
@@ -1335,7 +1335,7 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 #!/usr/bin/env bash
 # 0027 — auto-checks (100 points). Saves $WORK/verify-result.txt
 set -u
-WORK="${WORK:-$HOME/labs/0027}"; AWS_REGION="${AWS_REGION:-ap-south-1}"; REG2="${REG2:-registry.orbitbazaar.local:5443}"
+WORK="${WORK:-$HOME/codekerdos/labs/0027}"; AWS_REGION="${AWS_REGION:-ap-south-1}"; REG2="${REG2:-registry.orbitbazaar.local:5443}"
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text 2>/dev/null); ECR="$ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
@@ -1441,7 +1441,7 @@ controller in Kubernetes?
 | `denied: Your authorization token has expired` | The ECR token lasts 12 hours | Run the `get-login-password` line again |
 | `cosign: … UNAUTHORIZED` | Cosign uses Docker's saved credentials, which expired | Log in to ECR again, then retry |
 | `no matching signatures` for the signed image | Wrong public key, or a different digest | Compare the digest in `signed-image.txt`; use the matching `cosign.pub` |
-| Cosign asks for a password | `COSIGN_PASSWORD` is not set in this terminal | `export COSIGN_PASSWORD=$(cat ~/labs/0027/cosign.password)` |
+| Cosign asks for a password | `COSIGN_PASSWORD` is not set in this terminal | `export COSIGN_PASSWORD=$(cat ~/codekerdos/labs/0027/cosign.password)` |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

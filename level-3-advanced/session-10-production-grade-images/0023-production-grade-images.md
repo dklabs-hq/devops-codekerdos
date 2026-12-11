@@ -41,8 +41,8 @@ This lab fixes all three — and then makes sure the fixes **stay** fixed with a
 
 | Resource | Name |
 |---|---|
-| Lab folder | `~/labs/0023` |
-| Source | `~/labs/orbit-bazaar/notifier-worker` |
+| Lab folder | `~/codekerdos/labs/0023` |
+| Source | `~/codekerdos/labs/orbit-bazaar/notifier-worker` |
 | Network and Redis | `ob-lab-net`, container `ob-redis` (`redis:8.2-alpine`) |
 | Images | `orbitbazaar/notifier-worker:bad`, `orbitbazaar/notifier-worker:1.0.0` |
 | Container | `ob-notifier-worker` |
@@ -69,7 +69,7 @@ and turn the fixes into automatic gates.
 ## 🧰 Prerequisites
 
 - Docker Engine from [Lab 0006](../../level-1-beginner/session-02-lifecycle-production-run/0006-production-docker-run.md), working without `sudo`
-- **No earlier lab is needed:** Step 0 creates the notifier source code itself, in `~/labs/0023/orbit-bazaar/notifier-worker`
+- **No earlier lab is needed:** Step 0 creates the notifier source code itself, in `~/codekerdos/labs/0023/orbit-bazaar/notifier-worker`
 
 ```bash
 docker version --format 'Server {{.Server.Version}}'
@@ -101,8 +101,8 @@ Gates on every build:  hadolint Dockerfile   →   image-policy-check.sh orbitba
 ### ⭐ Step 0 — Variables, Source Code and Redis
 
 ```bash
-export WORK=~/labs/0023
-export APP=~/labs/orbit-bazaar
+export WORK=~/codekerdos/labs/0023
+export APP=~/codekerdos/labs/orbit-bazaar
 export SRC="$APP/notifier-worker"
 mkdir -p "$WORK" "$SRC" && cd "$SRC"
 ```
@@ -390,7 +390,7 @@ docker inspect ob-worker-bad --format 'Exit code: {{.State.ExitCode}}'; docker l
 | No health | `inspect` | `Health: none` |
 | Slow, lossy stop | `time` + exit code | About **10 s**, exit code **137**, no `stopped cleanly` line |
 
-Write the three findings with their evidence in `~/labs/0023/evidence.md`. Ticket DKR-305 is done.
+Write the three findings with their evidence in `~/codekerdos/labs/0023/evidence.md`. Ticket DKR-305 is done.
 
 ---
 
@@ -670,7 +670,7 @@ cat > "$WORK/break.sh" <<'BREAK_SH'
 #!/usr/bin/env bash
 # 0023 — Break it & Fix it.   ./break.sh  |  ./break.sh reset
 set -u
-WORK="${WORK:-$HOME/labs/0023}"; SRC="${SRC:-$HOME/labs/orbit-bazaar/notifier-worker}"; B="$WORK/broken"
+WORK="${WORK:-$HOME/codekerdos/labs/0023}"; SRC="${SRC:-$HOME/codekerdos/labs/orbit-bazaar/notifier-worker}"; B="$WORK/broken"
 docker rm -f ob-break-3 >/dev/null 2>&1
 if [ "${1:-}" = "reset" ]; then rm -rf "$B"; docker image rm -f $(docker image ls 'ob-break-*' -q) >/dev/null 2>&1; echo "Reset done."; exit 0; fi
 rm -rf "$B"
@@ -722,7 +722,7 @@ USER node
 CMD ["node", "worker.js"]
 EOF
 cat <<'EOF'
-Folders ~/labs/0023/broken/1 … 4:
+Folders ~/codekerdos/labs/0023/broken/1 … 4:
   INC-1 "We moved USER up to be extra safe. Now the build fails."
   INC-2 "We kept a start script 'for logging'. Deploys are slow again."   (measure a stop)
   INC-3 "ob-break-3 processes orders fine but has been unhealthy since it started."
@@ -762,7 +762,7 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 #!/usr/bin/env bash
 # 0023 — auto-checks (100 points). Saves $WORK/verify-result.txt
 set -u
-WORK="${WORK:-$HOME/labs/0023}"; SRC="${SRC:-$HOME/labs/orbit-bazaar/notifier-worker}"
+WORK="${WORK:-$HOME/codekerdos/labs/0023}"; SRC="${SRC:-$HOME/codekerdos/labs/orbit-bazaar/notifier-worker}"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {

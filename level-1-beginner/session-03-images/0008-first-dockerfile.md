@@ -67,10 +67,10 @@ step after it** run again. So: **put things that change rarely first, and things
 ### ⭐ Step 0 — Start Here: the Project Folders
 
 ```bash
-mkdir -p ~/labs/0008/site ~/labs/0008/toolbox && cd ~/labs/0008
+mkdir -p ~/codekerdos/labs/0008/site ~/codekerdos/labs/0008/toolbox && cd ~/codekerdos/labs/0008
 docker rm -f ob-site 2>/dev/null; true
 
-cat > ~/labs/0008/site/index.html <<'EOF'
+cat > ~/codekerdos/labs/0008/site/index.html <<'EOF'
 <!DOCTYPE html>
 <html>
 <head><title>Orbit Bazaar — Home</title></head>
@@ -80,8 +80,8 @@ cat > ~/labs/0008/site/index.html <<'EOF'
 </body>
 </html>
 EOF
-echo "Orbit Bazaar on-call toolbox. Try: curl -I https://example.com" > ~/labs/0008/toolbox/motd.txt
-tree ~/labs/0008
+echo "Orbit Bazaar on-call toolbox. Try: curl -I https://example.com" > ~/codekerdos/labs/0008/toolbox/motd.txt
+tree ~/codekerdos/labs/0008
 ```
 
 ---
@@ -89,7 +89,7 @@ tree ~/labs/0008
 ### ⭐ Step 1 — The Site's Dockerfile
 
 ```bash
-cat > ~/labs/0008/site/Dockerfile <<'EOF'
+cat > ~/codekerdos/labs/0008/site/Dockerfile <<'EOF'
 FROM nginx:1.30-alpine
 
 LABEL org.opencontainers.image.title="orbit-bazaar-site" \
@@ -100,13 +100,13 @@ COPY index.html /usr/share/nginx/html/index.html
 
 EXPOSE 80
 EOF
-code ~/labs/0008/site/Dockerfile
+code ~/codekerdos/labs/0008/site/Dockerfile
 ```
 
 Build it, run it, test it:
 
 ```bash
-cd ~/labs/0008/site
+cd ~/codekerdos/labs/0008/site
 docker build -t ob/site:1.0 .
 docker run -d --name ob-site -p 8080:80 ob/site:1.0
 curl -s http://localhost:8080 | grep -o '<p>.*</p>'
@@ -147,8 +147,8 @@ copied. Twenty images built `FROM nginx:1.30-alpine` store the Nginx layers **on
 ### ⭐ Step 3 — Change the Page, Rebuild, and Watch the Cache
 
 ```bash
-sed -i 's/Version 1.0/Version 1.1/' ~/labs/0008/site/index.html
-sed -i 's/image.version="1.0"/image.version="1.1"/' ~/labs/0008/site/Dockerfile
+sed -i 's/Version 1.0/Version 1.1/' ~/codekerdos/labs/0008/site/index.html
+sed -i 's/image.version="1.0"/image.version="1.1"/' ~/codekerdos/labs/0008/site/Dockerfile
 docker build -t ob/site:1.1 . 2>&1 | grep -E 'CACHED|COPY|DONE' | head -8
 
 docker rm -f ob-site
@@ -168,7 +168,7 @@ That's why every build gets a **new version tag**.
 ### ⭐ Step 4 — The Toolbox, Done Properly
 
 ```bash
-cat > ~/labs/0008/toolbox/Dockerfile <<'EOF'
+cat > ~/codekerdos/labs/0008/toolbox/Dockerfile <<'EOF'
 FROM ubuntu:24.04
 
 LABEL org.opencontainers.image.title="orbit-bazaar-toolbox" \
@@ -184,7 +184,7 @@ COPY motd.txt .
 CMD ["cat", "/opt/orbit/motd.txt"]
 EOF
 
-cd ~/labs/0008/toolbox
+cd ~/codekerdos/labs/0008/toolbox
 docker build -t ob/toolbox:1.0 .
 docker run --rm ob/toolbox:1.0
 docker run --rm ob/toolbox:1.0 curl --version | head -1
@@ -213,7 +213,7 @@ docker image ls --format 'table {{.Repository}}:{{.Tag}}\t{{.Size}}' | grep -E '
 backup and a file with a secret:
 
 ```bash
-cd ~/labs/0008/toolbox
+cd ~/codekerdos/labs/0008/toolbox
 dd if=/dev/zero of=old-backup.tar bs=1M count=80 2>/dev/null
 echo "PAYMENTS_KEY=FAKE_sk_live_000111" > .env
 printf 'FROM ubuntu:24.04\nWORKDIR /opt/orbit\nCOPY . .\n' > Dockerfile.all
@@ -224,7 +224,7 @@ docker run --rm ob/toolbox:copy-all ls -la /opt/orbit
 Now tell Docker what to leave out, and build again:
 
 ```bash
-cat > ~/labs/0008/toolbox/.dockerignore <<'EOF'
+cat > ~/codekerdos/labs/0008/toolbox/.dockerignore <<'EOF'
 # Never send these to the builder
 .git
 .env
@@ -254,7 +254,7 @@ Ticket OB-304 is done. Keep `ob-site` running for `verify.sh`.
 ### 🚀 Step 6 — Order Matters: a Cache-Unfriendly Dockerfile  ·  *stretch*
 
 ```bash
-cd ~/labs/0008/toolbox
+cd ~/codekerdos/labs/0008/toolbox
 cat > Dockerfile.slow <<'EOF'
 FROM ubuntu:24.04
 WORKDIR /opt/orbit
@@ -286,7 +286,7 @@ the slow step comes first and stays cached. Same result, very different build ti
 Create the problem:
 
 ```bash
-cd ~/labs/0008/site
+cd ~/codekerdos/labs/0008/site
 cat > .dockerignore <<'EOF'
 # keep the context small
 *.tar
@@ -312,12 +312,12 @@ nothing to copy. Delete that line (or be more specific, e.g. `backup/*.html`), t
 </details>
 
 ```bash
-cat > ~/labs/0008/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0008/incident.md <<'EOF'
 Symptom: <what you saw: the exact error or status>
 Cause:   <why it happened, with your evidence>
 Fix:     <what you did, and how you proved it works>
 EOF
-code ~/labs/0008/incident.md
+code ~/codekerdos/labs/0008/incident.md
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -339,13 +339,13 @@ code ~/labs/0008/incident.md
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0008
-cat > ~/labs/0008/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0008
+cat > ~/codekerdos/labs/0008/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0008 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0008/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0008/verify-result.txt for submission.
 set -u
-LAB=0008; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0008; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -395,13 +395,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0008/verify.sh
+chmod +x ~/codekerdos/labs/0008/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0008/verify.sh
+~/codekerdos/labs/0008/verify.sh
 ```
 
 | Check | Points |
@@ -415,9 +415,9 @@ chmod +x ~/labs/0008/verify.sh
 
 ## 📸 Submit
 
-1. `~/labs/0008/verify-result.txt`
-2. `~/labs/0008/site/Dockerfile`, `~/labs/0008/toolbox/Dockerfile`, `~/labs/0008/toolbox/.dockerignore`
-3. `~/labs/0008/incident.md`
+1. `~/codekerdos/labs/0008/verify-result.txt`
+2. `~/codekerdos/labs/0008/site/Dockerfile`, `~/codekerdos/labs/0008/toolbox/Dockerfile`, `~/codekerdos/labs/0008/toolbox/.dockerignore`
+3. `~/codekerdos/labs/0008/incident.md`
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -425,7 +425,7 @@ chmod +x ~/labs/0008/verify.sh
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `failed to read dockerfile: open Dockerfile: no such file or directory` | You're in the wrong folder | `cd ~/labs/0008/site` (or `toolbox`), or use `-f path/to/Dockerfile` |
+| `failed to read dockerfile: open Dockerfile: no such file or directory` | You're in the wrong folder | `cd ~/codekerdos/labs/0008/site` (or `toolbox`), or use `-f path/to/Dockerfile` |
 | `"/index.html": not found` | File missing from the context, or excluded by `.dockerignore` | `ls`, then check `.dockerignore` |
 | `docker build` requires exactly 1 argument | The `.` at the end is missing | `docker build -t name:tag .` |
 | `E: Unable to locate package curl` | `apt-get update` missing or in a different `RUN` | Keep `update` and `install` in the same `RUN` |
@@ -440,7 +440,7 @@ chmod +x ~/labs/0008/verify.sh
 
 ```bash
 docker rm -f ob-site 2>/dev/null
-rm -f ~/labs/0008/toolbox/old-backup.tar ~/labs/0008/toolbox/.env; true
+rm -f ~/codekerdos/labs/0008/toolbox/old-backup.tar ~/codekerdos/labs/0008/toolbox/.env; true
 ```
 
 Keep the images: lab 0009 pushes `ob/site` to a registry.

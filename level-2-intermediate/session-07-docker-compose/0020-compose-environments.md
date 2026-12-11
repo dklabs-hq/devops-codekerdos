@@ -59,7 +59,7 @@ Plus three more tools:
 | Need | Check |
 |---|---|
 | [0019](0019-compose-full-stack.md) done | You can read and run a `compose.yaml` |
-| Ports 8082, 3000, 6379 free on `127.0.0.1` | Stop lab 0019's stack: `cd ~/labs/0019/orbit-bazaar && docker compose down` |
+| Ports 8082, 3000, 6379 free on `127.0.0.1` | Stop lab 0019's stack: `cd ~/codekerdos/labs/0019/orbit-bazaar && docker compose down` |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -73,7 +73,7 @@ Plus three more tools:
 <summary>🏁 <b>Click to view</b> — create the project files (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0020/ob-env/{api,web,config,secrets} && cd ~/labs/0020/ob-env
+mkdir -p ~/codekerdos/labs/0020/ob-env/{api,web,config,secrets} && cd ~/codekerdos/labs/0020/ob-env
 docker compose -p ob-env down 2>/dev/null; true
 
 cat > api/api.js <<'EOF'
@@ -133,7 +133,7 @@ echo "APP_VERSION=2.0" > .env
 ### ⭐ Step 1 — Three Compose Files
 
 ```bash
-cd ~/labs/0020/ob-env
+cd ~/codekerdos/labs/0020/ob-env
 
 cat > compose.yaml <<'EOF'
 # The app itself, shared by every environment
@@ -353,7 +353,7 @@ your laptop; it's an example.)
 Reproduce the mistake:
 
 ```bash
-cd ~/labs/0020/ob-env
+cd ~/codekerdos/labs/0020/ob-env
 docker compose up -d
 docker compose ps --format 'table {{.Service}}\t{{.Ports}}'
 curl -s http://localhost:8082/api/
@@ -376,12 +376,12 @@ override on servers.
 </details>
 
 ```bash
-cat > ~/labs/0020/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0020/incident.md <<'EOF'
 Symptom: <what you saw: the exact error or status>
 Cause:   <why it happened, with your evidence>
 Fix:     <what you did, and how you proved it works>
 EOF
-code ~/labs/0020/incident.md
+code ~/codekerdos/labs/0020/incident.md
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -402,13 +402,13 @@ code ~/labs/0020/incident.md
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0020
-cat > ~/labs/0020/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0020
+cat > ~/codekerdos/labs/0020/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0020 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0020/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0020/verify-result.txt for submission.
 set -u
-LAB=0020; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0020; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -460,13 +460,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0020/verify.sh
+chmod +x ~/codekerdos/labs/0020/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0020/verify.sh
+~/codekerdos/labs/0020/verify.sh
 ```
 
 | Check | Points |
@@ -496,7 +496,7 @@ chmod +x ~/labs/0020/verify.sh
 **After** `verify.sh`:
 
 ```bash
-cd ~/labs/0020/ob-env && docker compose -f compose.yaml -f compose.prod.yaml down
+cd ~/codekerdos/labs/0020/ob-env && docker compose -f compose.yaml -f compose.prod.yaml down
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━

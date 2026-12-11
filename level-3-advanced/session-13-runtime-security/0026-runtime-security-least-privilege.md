@@ -36,7 +36,7 @@ Images were hardened in Sessions 9–10 — now the **runtime** must be too.
 
 | Resource | Name |
 |---|---|
-| Lab folder | `~/labs/0026` |
+| Lab folder | `~/codekerdos/labs/0026` |
 | Demo images | `ob/suid-demo:1` (Part C) |
 | Stack | project `orbit-bazaar-prod` with `compose.secure.yaml`, storefront `1.3.0` on port **9080** |
 | Reports | `capabilities.md`, `audit-before.txt`, `audit-after.txt`, `bench.txt` |
@@ -64,18 +64,18 @@ the whole stack — checked by an audit script and the CIS Docker Benchmark.
 
 - Docker Engine from [Lab 0006](../../level-1-beginner/session-02-lifecycle-production-run/0006-production-docker-run.md), working without `sudo`
 - Git installed (`git --version`)
-- **No earlier lab is needed.** The **Start here** block creates this lab's starting point: the finished app from Sessions 7–8 (`compose.yaml`, `compose.override.yaml`, `compose.prod.yaml`, `.env`, `prod.env`, secrets) and the local registry; old projects are removed so the databases start fresh. Run it even if you did the previous lab — it only writes inside `~/labs/0026`.
+- **No earlier lab is needed.** The **Start here** block creates this lab's starting point: the finished app from Sessions 7–8 (`compose.yaml`, `compose.override.yaml`, `compose.prod.yaml`, `.env`, `prod.env`, secrets) and the local registry; old projects are removed so the databases start fresh. Run it even if you did the previous lab — it only writes inside `~/codekerdos/labs/0026`.
 
 <details>
 <summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (always run it, even if you did the previous lab)</summary>
 
 ```bash
-mkdir -p ~/labs/0026
-cat > ~/labs/0026/start-lab.sh <<'START_SH'
+mkdir -p ~/codekerdos/labs/0026
+cat > ~/codekerdos/labs/0026/start-lab.sh <<'START_SH'
 #!/usr/bin/env bash
 # 0026 — Start here. Creates everything this lab starts from. Safe to run again.
 set -euo pipefail
-WORK="${WORK:-$HOME/labs/0026}"; APP="$WORK/orbit-bazaar"
+WORK="${WORK:-$HOME/codekerdos/labs/0026}"; APP="$WORK/orbit-bazaar"
 mkdir -p "$WORK" && cd "$WORK"
 ok() { printf '  ✔ %s\n' "$*"; }
 reset_project() {  # remove a Compose project's containers, networks and volumes (fresh database)
@@ -959,7 +959,7 @@ fi
 curl -s http://localhost:5000/v2/ >/dev/null && ok "registry on localhost:5000"
 echo "READY — the starting point for Lab 0026 is in $WORK"
 START_SH
-chmod +x ~/labs/0026/start-lab.sh && ~/labs/0026/start-lab.sh
+chmod +x ~/codekerdos/labs/0026/start-lab.sh && ~/codekerdos/labs/0026/start-lab.sh
 ```
 
 </details>
@@ -992,8 +992,8 @@ Part D    orbit-bazaar-prod = compose.yaml + compose.prod.yaml + compose.secure.
 ### ⭐ Step 0 — Variables and a Capability Decoder
 
 ```bash
-export WORK=~/labs/0026
-export APP=~/labs/0026/orbit-bazaar
+export WORK=~/codekerdos/labs/0026
+export APP=~/codekerdos/labs/0026/orbit-bazaar
 export IMG=nginx:1.30-alpine
 mkdir -p "$WORK" && cd "$WORK"
 cat > "$WORK/capdecode.py" <<'EOF'
@@ -1350,7 +1350,7 @@ cat > "$WORK/verify.sh" <<'VERIFY_SH'
 #!/usr/bin/env bash
 # 0026 — auto-checks (100 points). Saves $WORK/verify-result.txt
 set -u
-WORK="${WORK:-$HOME/labs/0026}"; APP="${APP:-$WORK/orbit-bazaar}"
+WORK="${WORK:-$HOME/codekerdos/labs/0026}"; APP="${APP:-$WORK/orbit-bazaar}"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line() { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {
@@ -1468,7 +1468,7 @@ Keep the hardened files (`compose.secure.yaml`, `prod.env`) — Sessions 15–16
 ```bash
 ./break.sh reset
 docker image rm ob/suid-demo:1 2>/dev/null
-cd ~/labs/0026/orbit-bazaar && docker compose -p orbit-bazaar-prod --env-file prod.env -f compose.yaml -f compose.prod.yaml -f compose.secure.yaml down
+cd ~/codekerdos/labs/0026/orbit-bazaar && docker compose -p orbit-bazaar-prod --env-file prod.env -f compose.yaml -f compose.prod.yaml -f compose.secure.yaml down
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━

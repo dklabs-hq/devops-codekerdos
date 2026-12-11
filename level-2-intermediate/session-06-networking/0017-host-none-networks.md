@@ -51,11 +51,11 @@ Bridge networks are the right default. Two special network modes exist for speci
 ### ⭐ Step 0 — Start Here
 
 ```bash
-mkdir -p ~/labs/0017/payments && cd ~/labs/0017
+mkdir -p ~/codekerdos/labs/0017/payments && cd ~/codekerdos/labs/0017
 docker rm -f ob-hostweb ob-hostweb-2 ob-hostweb-bridge ob-agent 2>/dev/null; true
 docker pull -q alpine:3.24
-for i in 1 2 3; do head -c 2000 /dev/urandom > ~/labs/0017/payments/batch-$i.dat; done
-ls -l ~/labs/0017/payments
+for i in 1 2 3; do head -c 2000 /dev/urandom > ~/codekerdos/labs/0017/payments/batch-$i.dat; done
+ls -l ~/codekerdos/labs/0017/payments
 ```
 
 ---
@@ -101,8 +101,8 @@ docker run --rm --network none alpine:3.24 ip addr
 docker run --rm --network none alpine:3.24 wget -T 3 -qO- http://example.com; echo "exit: $?"
 
 docker run --rm --name ob-checksum --network none --read-only \
-  -v ~/labs/0017/payments:/data:ro alpine:3.24 \
-  sh -c 'cd /data && sha256sum *.dat' | tee ~/labs/0017/payments.sha256
+  -v ~/codekerdos/labs/0017/payments:/data:ro alpine:3.24 \
+  sh -c 'cd /data && sha256sum *.dat' | tee ~/codekerdos/labs/0017/payments.sha256
 ```
 
 **🔍 What it shows:** only `lo` (127.0.0.1) exists, so the container can't resolve or reach anything. The
@@ -175,12 +175,12 @@ curl -s http://localhost:8090; curl -s http://localhost:8091
 </details>
 
 ```bash
-cat > ~/labs/0017/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0017/incident.md <<'EOF'
 Symptom: <what you saw: the exact error or status>
 Cause:   <why it happened, with your evidence>
 Fix:     <what you did, and how you proved it works>
 EOF
-code ~/labs/0017/incident.md
+code ~/codekerdos/labs/0017/incident.md
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -200,13 +200,13 @@ code ~/labs/0017/incident.md
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (copy the whole block into your terminal)</summary>
 
 ```bash
-mkdir -p ~/labs/0017
-cat > ~/labs/0017/verify.sh <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0017
+cat > ~/codekerdos/labs/0017/verify.sh <<'VERIFY_SH'
 #!/usr/bin/env bash
 # Lab 0017 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/labs/0017/verify-result.txt for submission.
+# and saves ~/codekerdos/labs/0017/verify-result.txt for submission.
 set -u
-LAB=0017; DIR="$HOME/labs/$LAB"; mkdir -p "$DIR"
+LAB=0017; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT+="$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -250,13 +250,13 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha256sum | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-chmod +x ~/labs/0017/verify.sh
+chmod +x ~/codekerdos/labs/0017/verify.sh
 ```
 
 </details>
 
 ```bash
-~/labs/0017/verify.sh
+~/codekerdos/labs/0017/verify.sh
 ```
 
 | Check | Points |
@@ -275,7 +275,7 @@ chmod +x ~/labs/0017/verify.sh
 | `curl: (7) Failed to connect to localhost port 8090` | `ob-hostweb` exited (port already used by something else) | `docker logs ob-hostweb`; `ss -ltnp 'sport = :8090'` |
 | Host-mode page works in Ubuntu but not in the Windows browser | WSL forwards only some listeners automatically | Use `curl` inside Ubuntu for this lab, or restart WSL |
 | `ip: command not found` inside the container | Very minimal image | `alpine:3.24` has `ip`; use it |
-| `sha256sum: can't open` | Wrong mount path | `-v ~/labs/0017/payments:/data:ro` and `cd /data` |
+| `sha256sum: can't open` | Wrong mount path | `-v ~/codekerdos/labs/0017/payments:/data:ro` and `cd /data` |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
