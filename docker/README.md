@@ -14,7 +14,6 @@ the Docker way. Every lab is a ticket from
 
 | Level | # | Session | Labs and deliverables |
 |---|---|---|---|
-| **Start** | 0 | [Orientation](level-1-beginner/session-00-orientation/orientation-session.md) (60 min, 3–5 days before Session 1) | Course tour, rules, help, setup check |
 | **1 · Beginner** | — | Pre-class setup (at home) | [0000](level-1-beginner/session-01-install-first-commands/0000-pre-class-setup-wsl2.md) |
 | | 1 | [Install Docker & first commands](level-1-beginner/session-01-install-first-commands/notes-session-01.md) | [0001](level-1-beginner/session-01-install-first-commands/0001-install-docker-engine-wsl2.md) · [0002](level-1-beginner/session-01-install-first-commands/0002-docker-command-basics.md) · [0003](level-1-beginner/session-01-install-first-commands/0003-first-web-container.md) |
 | | 2 | [Lifecycle & the production `docker run`](level-1-beginner/session-02-lifecycle-production-run/notes-session-02.md) | [0004](level-1-beginner/session-02-lifecycle-production-run/0004-lifecycle-logs-exit-codes.md) · [0005](level-1-beginner/session-02-lifecycle-production-run/0005-restart-policies-limits.md) · [0006](level-1-beginner/session-02-lifecycle-production-run/0006-production-docker-run.md) |
