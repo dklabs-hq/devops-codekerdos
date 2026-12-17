@@ -76,17 +76,36 @@ docker pull -q "$IMG"
 
 ### ⭐ Step 1 — Four Policies, Four Crashing Containers
 
-Each container waits one second, then crashes with exit code 1, forever:
+Each container waits one second, then crashes with exit code 1, forever. The four commands are the same
+except for the **name** and the **`--restart` policy**:
 
 ```bash
-for p in no on-failure:3 always unless-stopped; do
-  docker run -d --name "ob-crash-${p%%:*}" $L --restart "$p" "$IMG" sh -c 'sleep 1; exit 1'
-done
-sleep 25
-for c in ob-crash-no ob-crash-on-failure ob-crash-always ob-crash-unless-stopped; do
-  docker inspect "$c" --format '{{.Name}}  policy={{.HostConfig.RestartPolicy.Name}}  restarts={{.RestartCount}}  status={{.State.Status}}'
-done
+docker rm -f ob-crash-no ob-crash-on-failure ob-crash-always ob-crash-unless-stopped 2>/dev/null; true
+
+docker run -d --name ob-crash-no             $L --restart no             "$IMG" sh -c 'sleep 1; exit 1'
+docker run -d --name ob-crash-on-failure     $L --restart on-failure:3   "$IMG" sh -c 'sleep 1; exit 1'
+docker run -d --name ob-crash-always         $L --restart always         "$IMG" sh -c 'sleep 1; exit 1'
+docker run -d --name ob-crash-unless-stopped $L --restart unless-stopped "$IMG" sh -c 'sleep 1; exit 1'
 ```
+
+Wait 25 seconds while they crash, then look at each one:
+
+```bash
+sleep 25
+docker inspect ob-crash-no             --format 'policy={{.HostConfig.RestartPolicy.Name}}  restarts={{.RestartCount}}  status={{.State.Status}}'
+docker inspect ob-crash-on-failure     --format 'policy={{.HostConfig.RestartPolicy.Name}}  restarts={{.RestartCount}}  status={{.State.Status}}'
+docker inspect ob-crash-always         --format 'policy={{.HostConfig.RestartPolicy.Name}}  restarts={{.RestartCount}}  status={{.State.Status}}'
+docker inspect ob-crash-unless-stopped --format 'policy={{.HostConfig.RestartPolicy.Name}}  restarts={{.RestartCount}}  status={{.State.Status}}'
+```
+
+| Part | Meaning |
+|---|---|
+| `docker rm -f … 2>/dev/null; true` | Removes old copies, so the step can be run again without `Conflict` errors |
+| `--restart <policy>` | What Docker does when the container's main process ends |
+| `sh -c 'sleep 1; exit 1'` | The "app": runs one second, then fails with exit code 1 |
+| `{{.HostConfig.RestartPolicy.Name}}` | The policy the container was created with |
+| `{{.RestartCount}}` | How many times Docker has restarted it so far |
+| `{{.State.Status}}` | `running`, `restarting` or `exited` right now |
 
 **🔍 What you see**
 
