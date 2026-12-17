@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Serverless request: a client calls GET /stock?sku=OB-1001 on the HTTP API ob-api; the route sends it through an AWS_PROXY integration to the Lambda function ob-stock, which may be invoked by API Gateway thanks to its resource policy; the function runs with the ob-stock-role role, writes logs to /aws/lambda/ob-stock and returns JSON">
+<title>Serverless request: a client calls GET /stock?sku=OB-1001 on the HTTP API ob-api; the route sends it through an AWS_PROXY integration to the Lambda function ob-stock, which may be invoked by API Gateway thanks to its resource policy; the function runs with the ob-stock-role role, writes logs to /aws/lambda/ob-stock and returns JSON</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="420" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0315 · A serverless request</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">No servers: pay per request, scale from zero</text>
+<rect x="20" y="110" width="170" height="110" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="32" y="134" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">Client</text>
+<text x="32" y="155" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">mobile app / curl</text>
+<text x="32" y="173" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">GET /stock?sku=…</text>
+<rect x="240" y="90" width="280" height="150" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="252" y="114" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">HTTP API ob-api</text>
+<text x="252" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">route: GET /stock</text>
+<text x="252" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">integration: AWS_PROXY 2.0</text>
+<text x="252" y="171" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">stage: $default (auto-deploy)</text>
+<text x="252" y="189" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">throttling (stretch) → 429</text>
+<rect x="570" y="90" width="370" height="150" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="582" y="114" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">Lambda ob-stock</text>
+<text x="582" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">python3.13 · arm64 · 128 MB · 5 s</text>
+<text x="582" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">handler: lambda_function.lambda_handler</text>
+<text x="582" y="171" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">env LOW_STOCK=5</text>
+<text x="582" y="189" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">200 / 400 / 404 JSON</text>
+<line x1="190" y1="165" x2="238" y2="165" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<text x="214.0" y="159.0" font-size="11" font-weight="bold" fill="#15803d" text-anchor="middle">HTTPS</text>
+<line x1="520" y1="165" x2="568" y2="165" stroke="#ea580c" stroke-width="2" marker-end="url(#arro)"/>
+<text x="544.0" y="159.0" font-size="11" font-weight="bold" fill="#ea580c" text-anchor="middle">invoke</text>
+<rect x="240" y="270" width="280" height="110" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="252" y="294" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">Resource policy</text>
+<text x="252" y="315" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">add-permission:</text>
+<text x="252" y="333" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">apigateway.amazonaws.com</text>
+<text x="252" y="351" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">source: ob-api only</text>
+<rect x="570" y="270" width="180" height="110" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="582" y="294" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">ob-stock-role</text>
+<text x="582" y="315" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">trust: lambda</text>
+<text x="582" y="333" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">logs only</text>
+<rect x="770" y="270" width="170" height="110" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="782" y="294" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">CloudWatch Logs</text>
+<text x="782" y="315" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">/aws/lambda/ob-stock</text>
+<text x="782" y="333" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">START · REPORT</text>
+</svg>

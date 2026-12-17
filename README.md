@@ -29,7 +29,7 @@ Weeks are a guide; the program may extend. Each phase folder has its sessions, l
 | 0 · Orientation | Before Session 1 | [`orientation/`](orientation/session-00-orientation/) | ✅ Ready |
 | 1 · DevOps Foundations | 1–2 | [`phase-01-devops-foundations/`](#phase-1--devops-foundations) | ✅ Ready |
 | 2 · Linux Mastery | 3–4 | [`phase-02-linux-mastery/`](#phase-2--linux-mastery) | ✅ Ready |
-| 3 · Cloud Fundamentals: AWS First | 5–9 | `phase-03-cloud-aws/` | 🔜 Coming |
+| 3 · Cloud Fundamentals: AWS First | 5–9 | [`phase-03-cloud-aws/`](#phase-3--cloud-fundamentals-aws-first) | ✅ Ready |
 | 4 · Git & Source Control | 10–11 | `phase-04-git/` | 🔜 Coming |
 | 5 · CI/CD Pipelines | 12–13 | `phase-05-cicd/` | 🔜 Coming |
 | 6 · Containers & Orchestration | 14–18 | [`phase-06-containers-orchestration/docker/`](phase-06-containers-orchestration/docker/README.md) | 🐳 Docker track ready · Kubernetes coming |
@@ -56,6 +56,24 @@ Weeks are a guide; the program may extend. Each phase folder has its sessions, l
 | 7 | Networking and first scripts | [0205 Networking toolkit](phase-02-linux-mastery/session-07-networking-scripting/0205-networking-toolkit.md) · [0206 "The site is down"](phase-02-linux-mastery/session-07-networking-scripting/0206-site-down-troubleshooting.md) · [0207 Shell scripting fundamentals](phase-02-linux-mastery/session-07-networking-scripting/0207-shell-scripting-fundamentals.md) | [Notes](phase-02-linux-mastery/session-07-networking-scripting/notes-session-07.md) · [Quiz](phase-02-linux-mastery/session-07-networking-scripting/quiz-session-07.md) · [Scripting cheat sheet](phase-02-linux-mastery/session-07-networking-scripting/cheatsheet-shell-scripting.md) |
 | 8 | Automation · Mini Project 1 | [0208 Safe scripts, functions and cron](phase-02-linux-mastery/session-08-automation-mini-project/0208-functions-cron-automation.md) · 🏗️ [0209 Mini Project 1: system monitor](phase-02-linux-mastery/session-08-automation-mini-project/0209-mini-project-1-system-monitor.md) (built live) | [Notes](phase-02-linux-mastery/session-08-automation-mini-project/notes-session-08.md) · [Quiz](phase-02-linux-mastery/session-08-automation-mini-project/quiz-session-08.md) · 📝 [Assignment: shell automation](phase-02-linux-mastery/session-08-automation-mini-project/assignment-phase-2-shell-automation.md) |
 
+### Phase 3 — Cloud Fundamentals: AWS First
+
+Every lab runs on your own AWS account on the **Free plan** (created with *Sign up for AWS (advanced)*), in **Mumbai
+(`ap-south-1`)**, with the CLI signed in by `aws login` (no access keys). Each lab ends with a Cleanup; lab 0314 sweeps the account.
+
+| # | Session | Labs | Also |
+|---|---|---|---|
+| 9 | A secure account and IAM | [0301 Day one on AWS](phase-03-cloud-aws/session-09-cloud-iam/0301-secure-aws-account.md) · [0302 IAM least privilege](phase-03-cloud-aws/session-09-cloud-iam/0302-iam-least-privilege.md) | [Notes](phase-03-cloud-aws/session-09-cloud-iam/notes-session-09.md) · [Quiz](phase-03-cloud-aws/session-09-cloud-iam/quiz-session-09.md) · [AWS CLI cheat sheet](phase-03-cloud-aws/session-09-cloud-iam/cheatsheet-aws.md) |
+| 10 | EC2 and security groups | [0303 EC2 web server](phase-03-cloud-aws/session-10-ec2-security-groups/0303-ec2-web-server.md) · [0304 The cloud "site down" ladder](phase-03-cloud-aws/session-10-ec2-security-groups/0304-security-groups-cloud-ladder.md) | [Notes](phase-03-cloud-aws/session-10-ec2-security-groups/notes-session-10.md) · [Quiz](phase-03-cloud-aws/session-10-ec2-security-groups/quiz-session-10.md) |
+| 11 | S3 | [0305 Versioning and lifecycle](phase-03-cloud-aws/session-11-s3/0305-s3-versioning-lifecycle.md) · [0306 Static website and presigned URLs](phase-03-cloud-aws/session-11-s3/0306-s3-static-website.md) | [Notes](phase-03-cloud-aws/session-11-s3/notes-session-11.md) · [Quiz](phase-03-cloud-aws/session-11-s3/quiz-session-11.md) |
+| 12 | VPC | [0307 Build a VPC from scratch](phase-03-cloud-aws/session-12-vpc/0307-vpc-from-scratch.md) · [0308 A two-tier network](phase-03-cloud-aws/session-12-vpc/0308-two-tier-network.md) | [Notes](phase-03-cloud-aws/session-12-vpc/notes-session-12.md) · [Quiz](phase-03-cloud-aws/session-12-vpc/quiz-session-12.md) · [VPC & CIDR cheat sheet](phase-03-cloud-aws/session-12-vpc/cheatsheet-vpc-cidr.md) |
+| 13 | RDS | [0309 A private database](phase-03-cloud-aws/session-13-rds/0309-rds-private-database.md) · [0310 Snapshots and point-in-time restore](phase-03-cloud-aws/session-13-rds/0310-rds-backup-restore.md) | [Notes](phase-03-cloud-aws/session-13-rds/notes-session-13.md) · [Quiz](phase-03-cloud-aws/session-13-rds/quiz-session-13.md) |
+| 14 | CloudWatch and CloudTrail | [0311 Metrics, logs, alarms, dashboard](phase-03-cloud-aws/session-14-cloudwatch-cloudtrail/0311-cloudwatch-monitoring.md) · [0312 Who did what?](phase-03-cloud-aws/session-14-cloudwatch-cloudtrail/0312-cloudtrail-audit.md) | [Notes](phase-03-cloud-aws/session-14-cloudwatch-cloudtrail/notes-session-14.md) · [Quiz](phase-03-cloud-aws/session-14-cloudwatch-cloudtrail/quiz-session-14.md) |
+| 15 | Backup and disaster recovery | [0313 AWS Backup and a DR drill](phase-03-cloud-aws/session-15-backup-dr/0313-backup-dr-drill.md) | [Notes](phase-03-cloud-aws/session-15-backup-dr/notes-session-15.md) · [Quiz](phase-03-cloud-aws/session-15-backup-dr/quiz-session-15.md) |
+| 16 | Cost optimization | [0314 Find the waste, clean the account](phase-03-cloud-aws/session-16-cost-optimization/0314-cost-audit.md) | [Notes](phase-03-cloud-aws/session-16-cost-optimization/notes-session-16.md) · [Quiz](phase-03-cloud-aws/session-16-cost-optimization/quiz-session-16.md) |
+| 17 | Serverless · AI Insight | [0315 Lambda and API Gateway](phase-03-cloud-aws/session-17-serverless-ai/0315-lambda-api-gateway.md) · [0316 AWS AI services](phase-03-cloud-aws/session-17-serverless-ai/0316-aws-ai-services.md) | [Notes](phase-03-cloud-aws/session-17-serverless-ai/notes-session-17.md) · [Quiz](phase-03-cloud-aws/session-17-serverless-ai/quiz-session-17.md) |
+| 18 | Mini Project 2 · Phase 3 wrap-up | 🏗️ [0317 Mini Project 2: review sentiment](phase-03-cloud-aws/session-18-mini-project-2/0317-mini-project-2-sentiment-site.md) (built live) | [Notes](phase-03-cloud-aws/session-18-mini-project-2/notes-session-18.md) · [Quiz](phase-03-cloud-aws/session-18-mini-project-2/quiz-session-18.md) · 📝 [Assignment: two-tier architecture](phase-03-cloud-aws/session-18-mini-project-2/assignment-phase-3-two-tier-architecture.md) |
+
 ### Phase 6 — Containers & Orchestration
 
 The **[Docker track](phase-06-containers-orchestration/docker/README.md)**: 18 sessions in three levels,
@@ -70,6 +88,7 @@ labs 0001–0031, Mini Project 5A and the Pulse Clinics capstone. Kubernetes fol
 | Windows | **Ubuntu 24.04 in WSL2** | Work under `~`, never in `/mnt/c` |
 | Mac | **macOS Terminal**, natively (Phases 1–2) | 🍎 notes show every difference. Labs **0202** and **0203** run on your EC2 instance |
 | Anyone | **EC2 Ubuntu 24.04** over SSH | Same commands as WSL; use `curl` instead of a browser for local web pages |
+| Phase 3 | Your **WSL/Mac terminal + AWS CLI v2** (2.32 or newer), signed in with `aws login --remote` | **AWS CloudShell** in the browser works too when your laptop is away |
 
 Every lab keeps its files in **`~/codekerdos/labs/<lab-id>`**. Lab IDs show where a lab belongs:
 
@@ -79,6 +98,7 @@ Every lab keeps its files in **`~/codekerdos/labs/<lab-id>`**. Lab IDs show wher
 | `0001`–`0031` | Phase 6, Docker track |
 | `0101`–`0105` | Phase 1 |
 | `0201`–`0209` | Phase 2 |
+| `0301`–`0317` | Phase 3 (AWS) |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -124,6 +144,9 @@ devops-codekerdos/
 │   └── answer-keys/                   TRAINERS ONLY
 ├── phase-02-linux-mastery/
 │   ├── session-05-…/ … session-08-…/
+│   └── answer-keys/                   TRAINERS ONLY
+├── phase-03-cloud-aws/
+│   ├── session-09-…/ … session-18-…/
 │   └── answer-keys/                   TRAINERS ONLY
 └── phase-06-containers-orchestration/
     └── docker/                        Docker track (level-1 … level-3, answer-keys/)

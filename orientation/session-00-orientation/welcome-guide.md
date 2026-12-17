@@ -55,7 +55,7 @@
 |---|---|---|---|
 | 1–2 | **1 · DevOps Foundations** | What DevOps is, its lifecycle, the main tools | A short write-up: *"Why DevOps?"* |
 | 3–4 | **2 · Linux Mastery** | Files, processes, permissions, networking basics, shell scripts, cron (on your own Ubuntu in WSL2) | **MP1:** a CPU, memory and disk monitor with alerts |
-| 5–9 | **3 · Cloud: AWS** | IAM, EC2, S3, RDS, VPC, monitoring, backups, cost control | **MP2:** a website on S3 with AI sentiment analysis (Comprehend) |
+| 5–9 | **3 · Cloud: AWS** | IAM, EC2, S3, RDS, VPC, monitoring, backups, cost control | **MP2:** a website on S3 with AI sentiment analysis (Comprehend or Bedrock) |
 | 10–11 | **4 · Git & GitHub** | Branches, pull requests, reviews, branching strategies | **MP3:** a team repository with PRs and merges |
 | 12–13 | **5 · CI/CD** | Jenkins and GitHub Actions pipelines | **MP4:** app → automated test → deploy to AWS |
 | 14–18 | **6 · Docker & Kubernetes** | Images, containers, volumes, networks, Compose; Pods, Deployments, Services, Ingress, Helm | **MP5A:** containerize an app · **MP5B:** a multi-tier app on Kubernetes |
@@ -156,6 +156,9 @@ does, a diagram, how to run it, and what you learned.
 
 ### ☁️ AWS: protect your account and your money
 
+- Create your account with **Sign up for AWS (advanced)** and choose the **Free plan**: US$100 of credits (up to US$200),
+  6 months, and you **can't be charged**. (The *(new)* sign-up places accounts from India in Sydney with limited IAM; the
+  course uses Mumbai.) Lab 0301 walks you through it.
 - AWS asks for a **card** to verify your account, and a **phone** for two-factor sign-in.
 - Turn on **MFA** for the root user, and set a **budget alert** on day one (for example US$5).
 - **Clean up after every lab.** Most labs fit AWS's free offers; forgotten resources cost money.
@@ -223,6 +226,6 @@ Paste text, not photos, so others can search for it. Remove passwords and keys f
 - [ ] Joined the **Advance DevOps : Dec 2026** WhatsApp group
 - [ ] Laptop checked against the table above; problems reported this week
 - [ ] Time blocked every week for sessions and self-study
-- [ ] Before the **AWS phase**: AWS account with root MFA and a budget alert
+- [ ] Before the **AWS phase**: AWS account (*Sign up for AWS (advanced)*, Free plan) with root MFA and a budget alert
 
 > ✍️ **Write your goal for this program in one sentence today.** We'll come back to it at the capstone.

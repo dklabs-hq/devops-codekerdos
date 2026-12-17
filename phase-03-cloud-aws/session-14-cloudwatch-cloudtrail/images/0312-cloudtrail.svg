@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="CloudTrail: every API call from the console, CLI or SDK becomes an event with identity, time, source IP and parameters; event history keeps 90 days and answers lookup-events; the trail ob-trail delivers all Regions&#x27; events to the S3 bucket ob-trail with digest files for validation">
+<title>CloudTrail: every API call from the console, CLI or SDK becomes an event with identity, time, source IP and parameters; event history keeps 90 days and answers lookup-events; the trail ob-trail delivers all Regions&#x27; events to the S3 bucket ob-trail with digest files for validation</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="420" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0312 · CloudTrail: the account&#x27;s CCTV</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Who did what, when, from where</text>
+<rect x="20" y="90" width="200" height="150" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="114" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">API calls</text>
+<text x="32" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">console</text>
+<text x="32" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">AWS CLI</text>
+<text x="32" y="171" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">SDKs and services</text>
+<text x="32" y="189" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">(yours and others&#x27;)</text>
+<rect x="270" y="90" width="330" height="150" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="282" y="114" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Event</text>
+<text x="282" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">userIdentity.arn: assumed-role/</text>
+<text x="282" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  ob-contractor/ravi.contractor</text>
+<text x="282" y="171" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">eventName · eventTime · eventID</text>
+<text x="282" y="189" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">sourceIPAddress · userAgent</text>
+<text x="282" y="207" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">requestParameters · errorCode</text>
+<line x1="220" y1="165" x2="268" y2="165" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="650" y="90" width="290" height="150" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="662" y="114" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">Event history</text>
+<text x="662" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">last 90 days · free · per Region</text>
+<text x="662" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">global services → us-east-1</text>
+<text x="662" y="171" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">lookup-events --lookup-attributes</text>
+<text x="662" y="189" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">~5 min delay</text>
+<line x1="600" y1="165" x2="648" y2="165" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<rect x="270" y="270" width="330" height="120" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="282" y="294" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">Trail ob-trail</text>
+<text x="282" y="315" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">all Regions + global events</text>
+<text x="282" y="333" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">log file validation (digests)</text>
+<text x="282" y="351" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">start-logging</text>
+<rect x="650" y="270" width="290" height="120" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="662" y="294" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">S3 ob-trail-&lt;account&gt;</text>
+<text x="662" y="315" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">AWSLogs/&lt;acct&gt;/CloudTrail/&lt;region&gt;/…</text>
+<text x="662" y="333" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">bucket policy: CloudTrail only</text>
+<text x="662" y="351" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">lifecycle: 365 days</text>
+<line x1="435" y1="242" x2="435" y2="268" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrp)"/>
+<line x1="600" y1="330" x2="648" y2="330" stroke="#ea580c" stroke-width="2" marker-end="url(#arro)"/>
+</svg>

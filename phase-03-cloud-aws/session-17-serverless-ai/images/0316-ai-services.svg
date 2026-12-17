@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="AWS AI services for Orbit Bazaar: reviews go to Comprehend or to Bedrock (Nova Micro, called in us-east-1) for sentiment; a product photo goes to Rekognition for labels; an order update goes to Polly and comes back as an MP3; every answer is checked before it&#x27;s used">
+<title>AWS AI services for Orbit Bazaar: reviews go to Comprehend or to Bedrock (Nova Micro, called in us-east-1) for sentiment; a product photo goes to Rekognition for labels; an order update goes to Polly and comes back as an MP3; every answer is checked before it&#x27;s used</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="420" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0316 · AWS AI services for Orbit Bazaar</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Specialist tools and a smart intern; every answer checked</text>
+<rect x="20" y="90" width="200" height="300" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="114" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">Orbit Bazaar data</text>
+<text x="32" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">6 customer reviews</text>
+<text x="32" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start"></text>
+<text x="32" y="171" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">a product photo</text>
+<text x="32" y="189" font-size="12" font-weight="normal" fill="#334155" text-anchor="start"></text>
+<text x="32" y="207" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">an order update</text>
+<text x="32" y="225" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">(text)</text>
+<rect x="270" y="90" width="330" height="90" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="282" y="114" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Comprehend</text>
+<text x="282" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">detect-sentiment → POSITIVE + scores</text>
+<text x="282" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Free plan: may refuse (Paid trial)</text>
+<rect x="270" y="195" width="330" height="90" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="282" y="219" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">Bedrock · Nova Micro (us-east-1)</text>
+<text x="282" y="240" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">strict JSON prompt, temperature 0</text>
+<text x="282" y="258" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ {sentiment, reason}</text>
+<rect x="270" y="300" width="155" height="90" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="282" y="324" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">Rekognition</text>
+<text x="282" y="345" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">labels +</text>
+<text x="282" y="363" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">moderation</text>
+<rect x="445" y="300" width="155" height="90" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="457" y="324" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">Polly</text>
+<text x="457" y="345" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Kajal (neural)</text>
+<text x="457" y="363" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ MP3</text>
+<line x1="220" y1="135" x2="268" y2="135" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<line x1="220" y1="240" x2="268" y2="240" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrp)"/>
+<line x1="220" y1="345" x2="268" y2="345" stroke="#ea580c" stroke-width="2" marker-end="url(#arro)"/>
+<rect x="650" y="90" width="290" height="300" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="662" y="114" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">Check before you trust</text>
+<text x="662" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">parse the JSON</text>
+<text x="662" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">allowed labels only</text>
+<text x="662" y="171" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">confidence thresholds</text>
+<text x="662" y="189" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">moderation before humans</text>
+<text x="662" y="207" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">a human for risky output</text>
+<text x="662" y="225" font-size="12" font-weight="normal" fill="#334155" text-anchor="start"></text>
+<text x="662" y="243" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">model Regions and</text>
+<text x="662" y="261" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">data residency</text>
+<line x1="600" y1="240" x2="648" y2="240" stroke="#dc2626" stroke-width="2" marker-end="url(#arrr)"/>
+<text x="624.0" y="234.0" font-size="11" font-weight="bold" fill="#dc2626" text-anchor="middle">validate</text>
+</svg>

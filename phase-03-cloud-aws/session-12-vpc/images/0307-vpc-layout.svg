@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="The ob-vpc network 10.30.0.0/16 in ap-south-1: public subnets 10.30.1.0/24 (1a) and 10.30.2.0/24 (1b) use ob-public-rt with 0.0.0.0/0 to the internet gateway; private subnets 10.30.11.0/24 and 10.30.12.0/24 use ob-private-rt with only the local route">
+<title>The ob-vpc network 10.30.0.0/16 in ap-south-1: public subnets 10.30.1.0/24 (1a) and 10.30.2.0/24 (1b) use ob-public-rt with 0.0.0.0/0 to the internet gateway; private subnets 10.30.11.0/24 and 10.30.12.0/24 use ob-private-rt with only the local route</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="440" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0307 · ob-vpc 10.30.0.0/16</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Public = a route to the internet gateway. Names don&#x27;t count.</text>
+<rect x="390" y="78" width="180" height="44" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="402" y="102" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">ob-igw (internet gateway)</text>
+<rect x="20" y="135" width="920" height="290" rx="12" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="30" y="153" font-size="12" font-weight="bold" fill="#334155" text-anchor="start">ob-vpc · 10.30.0.0/16 · ap-south-1</text>
+<rect x="40" y="160" width="430" height="250" rx="12" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="50" y="178" font-size="12" font-weight="bold" fill="#334155" text-anchor="start">AZ ap-south-1a</text>
+<rect x="490" y="160" width="430" height="250" rx="12" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="500" y="178" font-size="12" font-weight="bold" fill="#334155" text-anchor="start">AZ ap-south-1b</text>
+<rect x="60" y="190" width="390" height="90" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="72" y="214" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">ob-public-a 10.30.1.0/24</text>
+<text x="72" y="235" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">MapPublicIpOnLaunch true · web servers</text>
+<rect x="510" y="190" width="390" height="90" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="522" y="214" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">ob-public-b 10.30.2.0/24</text>
+<text x="522" y="235" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">MapPublicIpOnLaunch true · web servers</text>
+<rect x="60" y="300" width="390" height="90" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="72" y="324" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">ob-private-a 10.30.11.0/24</text>
+<text x="72" y="345" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">no public IPs · databases</text>
+<rect x="510" y="300" width="390" height="90" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="522" y="324" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">ob-private-b 10.30.12.0/24</text>
+<text x="522" y="345" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">no public IPs · databases</text>
+<line x1="255" y1="188" x2="430" y2="124" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<line x1="705" y1="188" x2="530" y2="124" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<text x="600" y="100" font-size="12" font-weight="normal" fill="#15803d" text-anchor="start">ob-public-rt: 10.30.0.0/16 → local · 0.0.0.0/0 → igw</text>
+<text x="600" y="116" font-size="12" font-weight="normal" fill="#7c3aed" text-anchor="start">ob-private-rt: 10.30.0.0/16 → local (+ S3 endpoint)</text>
+</svg>

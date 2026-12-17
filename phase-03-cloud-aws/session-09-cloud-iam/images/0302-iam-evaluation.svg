@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="IAM policy evaluation: every request starts denied; an explicit Deny anywhere wins; otherwise an Allow is needed; users get permissions from their groups; roles are assumed and give temporary credentials">
+<title>IAM policy evaluation: every request starts denied; an explicit Deny anywhere wins; otherwise an Allow is needed; users get permissions from their groups; roles are assumed and give temporary credentials</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="420" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0302 · How IAM decides</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Every request: identity + action + resource → allowed or denied</text>
+<rect x="20" y="90" width="200" height="120" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="114" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">Request</text>
+<text x="32" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">who: user/ob-dev-priya</text>
+<text x="32" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">action: s3:GetObject</text>
+<text x="32" y="171" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">resource:</text>
+<text x="32" y="189" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ob-assets/images/x.svg</text>
+<rect x="270" y="90" width="190" height="120" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="282" y="114" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">1 · Explicit Deny?</text>
+<text x="282" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">any matching Deny</text>
+<text x="282" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">in any policy</text>
+<text x="282" y="171" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ explicitDeny</text>
+<text x="282" y="189" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">(always wins)</text>
+<rect x="510" y="90" width="190" height="120" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="522" y="114" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">2 · An Allow?</text>
+<text x="522" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">any matching Allow</text>
+<text x="522" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ allowed</text>
+<rect x="750" y="90" width="190" height="120" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="762" y="114" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">3 · Otherwise</text>
+<text x="762" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">nothing matched</text>
+<text x="762" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ implicitDeny</text>
+<text x="762" y="171" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">(the default)</text>
+<line x1="220" y1="150" x2="268" y2="150" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="460" y1="150" x2="508" y2="150" stroke="#dc2626" stroke-width="2" marker-end="url(#arrr)"/>
+<text x="484.0" y="144.0" font-size="11" font-weight="bold" fill="#dc2626" text-anchor="middle">no</text>
+<line x1="700" y1="150" x2="748" y2="150" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<text x="724.0" y="144.0" font-size="11" font-weight="bold" fill="#15803d" text-anchor="middle">no</text>
+<rect x="20" y="250" width="280" height="140" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="32" y="274" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Users and groups</text>
+<text x="32" y="295" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ob-dev-priya ∈ ob-developers</text>
+<text x="32" y="313" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">group: ob-assets-read (managed)</text>
+<text x="32" y="331" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">group: Deny delete images (inline)</text>
+<text x="32" y="349" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">nothing attached to the user</text>
+<rect x="340" y="250" width="280" height="140" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="352" y="274" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">Roles</text>
+<text x="352" y="295" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">no password, no keys</text>
+<text x="352" y="313" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">trust policy: WHO may assume</text>
+<text x="352" y="331" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">permissions: WHAT it may do</text>
+<text x="352" y="349" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ temporary credentials (STS)</text>
+<rect x="660" y="250" width="280" height="140" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="672" y="274" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">ARNs matter</text>
+<text x="672" y="295" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">s3:ListBucket → arn:aws:s3:::bucket</text>
+<text x="672" y="313" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">s3:GetObject → arn:aws:s3:::bucket/*</text>
+<text x="672" y="331" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">prove it: simulate-principal-policy</text>
+</svg>

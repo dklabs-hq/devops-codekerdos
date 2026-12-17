@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="S3 bucket ob-assets: images, prices and logs prefixes; versioning keeps v1, v2, v3 of prices.csv and a delete marker; lifecycle moves logs to Standard-IA at 30 days, Glacier Instant Retrieval at 90 and deletes them at 365; Block Public Access and SSE-S3 encryption on">
+<title>S3 bucket ob-assets: images, prices and logs prefixes; versioning keeps v1, v2, v3 of prices.csv and a delete marker; lifecycle moves logs to Standard-IA at 30 days, Glacier Instant Retrieval at 90 and deletes them at 365; Block Public Access and SSE-S3 encryption on</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="420" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0305 · ob-assets: private, versioned, ageing</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Mistakes recoverable, storage cheaper over time</text>
+<rect x="20" y="90" width="260" height="300" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="114" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">Bucket ob-assets-&lt;account&gt;</text>
+<text x="32" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Region ap-south-1</text>
+<text x="32" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Block Public Access ×4 on</text>
+<text x="32" y="171" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">SSE-S3 encryption on</text>
+<text x="32" y="189" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ACLs off (owner enforced)</text>
+<text x="32" y="207" font-size="12" font-weight="normal" fill="#334155" text-anchor="start"></text>
+<text x="32" y="225" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">images/ shoe-42.svg …</text>
+<text x="32" y="243" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">prices/ prices.csv</text>
+<text x="32" y="261" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">logs/ access-2026-12-01.log …</text>
+<rect x="320" y="90" width="300" height="300" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="332" y="114" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Versioning: prices/prices.csv</text>
+<text x="332" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">v1 (null) · 3 products</text>
+<text x="332" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">v2 · price change</text>
+<text x="332" y="171" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">v3 · 4 products  ← good</text>
+<text x="332" y="189" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">v4 · header only ← bad deploy</text>
+<text x="332" y="207" font-size="12" font-weight="normal" fill="#334155" text-anchor="start"></text>
+<text x="332" y="225" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">fix: copy-object ?versionId=v3</text>
+<text x="332" y="243" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ v5 = v3, history kept</text>
+<text x="332" y="261" font-size="12" font-weight="normal" fill="#334155" text-anchor="start"></text>
+<text x="332" y="279" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">rm → delete marker (undo it)</text>
+<rect x="660" y="90" width="280" height="300" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="672" y="114" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">Lifecycle rules</text>
+<text x="672" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">logs/:</text>
+<text x="672" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  30 days → Standard-IA</text>
+<text x="672" y="171" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  90 days → Glacier Instant</text>
+<text x="672" y="189" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  365 days → expire</text>
+<text x="672" y="207" font-size="12" font-weight="normal" fill="#334155" text-anchor="start"></text>
+<text x="672" y="225" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">whole bucket:</text>
+<text x="672" y="243" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  old versions: 30 days,</text>
+<text x="672" y="261" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  keep the 3 newest</text>
+<text x="672" y="279" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  unfinished uploads: 7 days</text>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Launching ob-web: the AMI, instance type, key pair, security group, instance profile and user data go into run-instances; the instance boots in a subnet of the default VPC with a public IP; cloud-init runs the user data once; customers reach port 80, you reach port 22 from your IP only">
+<title>Launching ob-web: the AMI, instance type, key pair, security group, instance profile and user data go into run-instances; the instance boots in a subnet of the default VPC with a public IP; cloud-init runs the user data once; customers reach port 80, you reach port 22 from your IP only</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="420" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0303 · Launching ob-web</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">One run-instances command, set up entirely by script</text>
+<rect x="20" y="90" width="250" height="300" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="114" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">run-instances</text>
+<text x="32" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">AMI: Ubuntu 24.04 (SSM path)</text>
+<text x="32" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">type: t3.micro</text>
+<text x="32" y="171" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">key pair: ob-key (ed25519)</text>
+<text x="32" y="189" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">SG: ob-web-sg</text>
+<text x="32" y="207" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">profile: ob-web-profile</text>
+<text x="32" y="225" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">user data: userdata.sh</text>
+<text x="32" y="243" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">IMDSv2: HttpTokens=required</text>
+<text x="32" y="261" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">EBS: 8 GiB gp3, encrypted</text>
+<text x="32" y="279" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">tags: Name, Project, Lab</text>
+<rect x="320" y="85" width="400" height="310" rx="12" fill="none" stroke="#1d63ed" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="330" y="103" font-size="12" font-weight="bold" fill="#1d63ed" text-anchor="start">default VPC · subnet in ap-south-1a</text>
+<rect x="345" y="115" width="350" height="150" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="357" y="139" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">ob-web (EC2 instance)</text>
+<text x="357" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">public IP · private IP 172.31.x.x</text>
+<text x="357" y="178" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">cloud-init: user data ONCE, as root</text>
+<text x="357" y="196" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ nginx + index.html (instance ID)</text>
+<text x="357" y="214" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">IMDSv2 → role credentials (rotating)</text>
+<text x="357" y="232" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">SSM agent → Systems Manager</text>
+<rect x="345" y="285" width="350" height="90" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="357" y="309" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">ob-web-sg (security group)</text>
+<text x="357" y="330" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">in: tcp 80 from 0.0.0.0/0</text>
+<text x="357" y="348" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">in: tcp 22 from &lt;your IP&gt;/32 · out: all</text>
+<line x1="270" y1="190" x2="343" y2="190" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<text x="306.5" y="184.0" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">launch</text>
+<rect x="770" y="110" width="170" height="90" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="782" y="134" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">Customers</text>
+<text x="782" y="155" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">http://&lt;public IP&gt;</text>
+<text x="782" y="173" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">port 80</text>
+<rect x="770" y="240" width="170" height="90" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="782" y="264" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">You</text>
+<text x="782" y="285" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ssh -i ob-key.pem</text>
+<text x="782" y="303" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ubuntu@&lt;IP&gt; · port 22</text>
+<line x1="768" y1="155" x2="697" y2="175" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<line x1="768" y1="285" x2="697" y2="320" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrp)"/>
+</svg>
