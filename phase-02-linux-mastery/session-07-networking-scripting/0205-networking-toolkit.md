@@ -133,6 +133,37 @@ Shop HTTP status:       <code>
 EOF
 ```
 
+<details>
+<summary>✅ <b>Click to view</b> — answer: <code>network-facts.md</code> filled in from your own machine (paste the whole block into your terminal, after Step 4)</summary>
+
+```bash
+cd ~/codekerdos/labs/0205
+PRIV=$(hostname -I 2>/dev/null | awk '{print $1}'); [ -n "$PRIV" ] || PRIV=$(ipconfig getifaddr en0)
+PUB=$(curl -s --max-time 5 https://checkip.amazonaws.com); [ -n "$PUB" ] || PUB="unknown: checkip.amazonaws.com did not answer (open it in a browser)"
+DNS=$(awk '/^nameserver/ { print $2; exit }' /etc/resolv.conf)
+GH=$( { dig +short github.com 2>/dev/null; getent hosts github.com 2>/dev/null | awk '{print $1}'; } | grep -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' | head -1)
+listen_on() { { ss -tln 2>/dev/null | awk -v p=":$1" '$4 ~ p"$" { print $4 }'; lsof -nP -iTCP:"$1" -sTCP:LISTEN 2>/dev/null | awk 'NR > 1 { print $9 }'; } | head -1; }
+CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://localhost:8205)
+cat > network-facts.md <<EOF
+# Network facts — my machine
+
+My private IP:          $PRIV
+My public IP:           $PUB
+DNS server I use:       $DNS
+github.com resolves to: $GH
+Port 8205 listens on:   $(listen_on 8205), python3 (serve.sh shop)
+Port 8206 listens on:   $(listen_on 8206), python3 (serve.sh admin)
+Shop HTTP status:       $CODE
+EOF
+cat network-facts.md
+```
+
+Before the Fix-it, the ports show `127.0.0.1:8205` (shop: only this machine) and `0.0.0.0:8206` (admin:
+every interface). Ubuntu's DNS line is often `127.0.0.53`: the local `systemd-resolved` helper, which
+forwards to the real DNS server.
+
+</details>
+
 ---
 
 ### ⭐ Step 1 — Your Addresses
@@ -315,14 +346,23 @@ curl -s --max-time 3 "http://$MYIP:8206" | grep '<h1>' && echo "⚠️ admin rea
    `ss` (🍎 `netstat`) and the two `curl` lines.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3, with the commands</summary>
 
-The shop listens on `127.0.0.1`: only connections to the **loopback** address reach it, so requests to
-the machine's real address are refused. The admin page listens on `0.0.0.0`: every interface, so
-anyone who can reach the machine can open it. Fix: `./serve.sh shop 0.0.0.0` and `./serve.sh admin
-127.0.0.1`. Then `ss -tln | grep -E ':8205|:8206'` shows `0.0.0.0:8205` and `127.0.0.1:8206`; the shop
-answers on `$MYIP`, the admin page doesn't. (On EC2, reaching it from your laptop also needs the
-**security group** to allow the port: Phase 3.)
+1. The shop listens on `127.0.0.1`: only connections to the **loopback** address reach it, so requests to
+   the machine's real address (`$MYIP`) are refused.
+2. Shop: `0.0.0.0` (every interface, so customers can reach it). Admin: `127.0.0.1` (this machine only).
+3. ```bash
+   cd ~/codekerdos/labs/0205
+   ./serve.sh shop 0.0.0.0
+   ./serve.sh admin 127.0.0.1
+   ss -tln | grep -E ':8205|:8206'
+   curl -s --max-time 3 "http://$MYIP:8205" | grep '<h1>' || echo "❌ shop unreachable from outside"
+   curl -s --max-time 3 "http://$MYIP:8206" | grep '<h1>' && echo "⚠️ admin reachable from outside"
+   ```
+   🍎 Mac: `netstat -an | grep -E '\.8205|\.8206' | grep LISTEN` instead of `ss`.
+   `ss` shows `0.0.0.0:8205` and `127.0.0.1:8206`; the shop's `<h1>` prints, the admin line prints
+   nothing. (On EC2, reaching it from your laptop also needs the **security group** to allow the port:
+   Phase 3.)
 
 </details>
 
@@ -336,6 +376,22 @@ Fix:     <the commands you ran, and how you proved it>
 EOF
 nano ~/codekerdos/labs/0205/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0205/incident.md <<'EOF'
+Symptom: the shop worked on localhost:8205 but not on the machine's own IP ($MYIP:8205), while the staff-only admin page on port 8206 answered from outside
+Cause:   the shop listened on 127.0.0.1 (loopback: only this machine can reach it) and the admin page listened on 0.0.0.0 (every interface: anyone who can reach the machine)
+Fix:     ./serve.sh shop 0.0.0.0 and ./serve.sh admin 127.0.0.1; ss -tln shows 0.0.0.0:8205 and 127.0.0.1:8206, the shop answers on $MYIP and the admin page doesn't
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0205/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

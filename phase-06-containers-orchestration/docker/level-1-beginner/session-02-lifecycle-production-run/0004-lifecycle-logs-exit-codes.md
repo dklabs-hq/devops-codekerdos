@@ -31,6 +31,10 @@ its **exit code**, and the engine writes an **event** for everything it does.
 | **143** | Ended by SIGTERM (128 + 15) | `docker stop`, and the app didn't handle the signal itself |
 
 > 💡 **128 + n** means "killed by signal number *n*". SIGKILL is 9, SIGTERM is 15.
+>
+> ⚠️ `docker stop` sends the image's **stop signal**: SIGTERM unless the image sets another. The Nginx
+> image uses **SIGQUIT** (3) for a graceful shutdown, so a non-Nginx program stopped in it would end with
+> **131** (128 + 3). That's why the signal demos below add `--stop-signal SIGTERM`.
 
 ### Your scenario
 
@@ -147,16 +151,18 @@ docker rm ob-life
 
 ### ⭐ Step 3 — Make Containers Exit Every Way
 
-Each line fails (or succeeds) in one specific way. Run them in Terminal 1 and watch the `die` events:
+Each line fails (or succeeds) in one specific way. Run them in Terminal 1 and watch the `die` events
+(the first line clears a previous attempt, so you can repeat this step safely):
 
 ```bash
+docker rm -f ob-exit-0 ob-exit-1 ob-exit-127 ob-exit-137 ob-exit-143 2>/dev/null; true
 docker run --name ob-exit-0   $L "$IMG" sh -c 'echo "nightly report finished"; exit 0'
 docker run --name ob-exit-1   $L "$IMG" sh -c 'echo "ERROR: /config/app.yaml not found" >&2; exit 1'
 docker run --name ob-exit-125 $L --memory banana "$IMG" true;       echo "docker returned: $?"
 docker run --name ob-exit-127 $L "$IMG" ngnix -g 'daemon off;';     echo "docker returned: $?"
 docker run --name ob-exit-137 $L --memory 64m --memory-swap 64m "$IMG" \
   sh -c 'dd if=/dev/zero of=/dev/null bs=200M count=1'
-docker run -d --name ob-exit-143 $L --init "$IMG" sh -c 'while :; do sleep 1; done'
+docker run -d --name ob-exit-143 $L --init --stop-signal SIGTERM "$IMG" sleep 3600
 sleep 2; docker stop ob-exit-143
 ```
 
@@ -169,7 +175,7 @@ sleep 2; docker stop ob-exit-143
 | `ob-exit-125` | A typo in a `docker run` option (`banana` isn't a memory size) |
 | `ob-exit-127` | A typo in the command (`ngnix` instead of `nginx`) |
 | `ob-exit-137` | An app that needs 200 MB but may use only 64 MB, so the kernel kills it |
-| `ob-exit-143` | A service stopped with `docker stop`. `--init` adds a tiny helper as process 1 that passes the stop signal on (more in Step 6) |
+| `ob-exit-143` | A service stopped with `docker stop`. `--stop-signal SIGTERM` makes Docker send SIGTERM instead of this image's SIGQUIT; `--init` adds a tiny helper as process 1 that passes it on to `sleep` (more in Step 5) |
 
 `echo "docker returned: $?"` prints the exit code of the `docker run` command itself.
 
@@ -197,7 +203,7 @@ docker inspect ob-exit-137 --format '{{json .State}}' | python3 -m json.tool
 - `{{json .State}}` prints the whole state: start and finish times, exit code, the OOM flag and any
   error. `python3 -m json.tool` makes it readable.
 
-Now write your cheat sheet **from what you saw**:
+Now write your cheat sheet **from what you saw**. Keep every `|`: each row needs **three** cells filled in.
 
 ```bash
 cat > ~/codekerdos/labs/0004/exit-codes.md <<'EOF'
@@ -212,6 +218,29 @@ cat > ~/codekerdos/labs/0004/exit-codes.md <<'EOF'
 EOF
 code ~/codekerdos/labs/0004/exit-codes.md
 ```
+
+> No VS Code? Use `nano ~/codekerdos/labs/0004/exit-codes.md` (**Ctrl+O**, **Enter** to save, **Ctrl+X** to exit).
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>exit-codes.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0004/exit-codes.md <<'EOF'
+| Code | Container | What you saw (state, logs, inspect) | What it means | First thing to check on call |
+|---|---|---|---|---|
+| 0   | ob-exit-0   | exited (0); logs: "nightly report finished" | The program finished its work normally | Nothing is wrong; confirm the job's output |
+| 1   | ob-exit-1   | exited (1); logs: "ERROR: /config/app.yaml not found" | The app itself reported an error and gave up | docker logs: the app says what went wrong |
+| 125 | ob-exit-125 | no container; docker run said invalid argument "banana"; docker returned 125 | Docker refused the run command, so no container was created | The docker run options (here --memory banana) |
+| 127 | ob-exit-127 | created, never ran; error: executable file not found; docker returned 127 | The command doesn't exist in the image (typo ngnix) | The command and its spelling in docker inspect |
+| 137 | ob-exit-137 | exited (137); OOMKilled=true | The kernel killed it (SIGKILL) for using more memory than its 64 MB limit | OOMKilled and the memory limit, then the app's memory use |
+| 143 | ob-exit-143 | exited (143) less than a second after docker stop; OOMKilled=false | It was stopped by SIGTERM (128 + 15) and didn't handle the signal | Who or what ran docker stop (a deploy, a person) in the events |
+EOF
+awk -F'|' 'NR > 2 { print NF - 1 " separators: " $2 }' ~/codekerdos/labs/0004/exit-codes.md
+```
+
+Every row must show `6 separators`.
+
+</details>
 
 ✅ **Checkpoint:**
 
@@ -234,9 +263,11 @@ Ticket OB-201 is done.
 > order confirmation sometimes gets lost during the restart."
 
 ```bash
-docker run -d --name ob-sig-shell $L "$IMG" sh -c 'while :; do sleep 1; done'
-docker run -d --name ob-sig-init  $L --init "$IMG" sh -c 'while :; do sleep 1; done'
-docker run -d --name ob-sig-trap  $L "$IMG" sh -c 'trap "echo finishing current order, then exiting; exit 0" TERM; while :; do sleep 1; done'
+docker rm -f ob-sig-shell ob-sig-init ob-sig-trap 2>/dev/null; true
+S="--stop-signal SIGTERM"
+docker run -d --name ob-sig-shell $L $S "$IMG" sh -c 'while :; do sleep 1; done'
+docker run -d --name ob-sig-init  $L $S --init "$IMG" sleep 3600
+docker run -d --name ob-sig-trap  $L $S "$IMG" sh -c 'trap "echo finishing current order, then exiting; exit 0" TERM; while :; do sleep 1; done'
 sleep 2
 for c in ob-sig-shell ob-sig-init ob-sig-trap; do
   s=$(date +%s%N); docker stop "$c" >/dev/null; ms=$(( ($(date +%s%N) - s) / 1000000 ))
@@ -250,7 +281,7 @@ docker logs ob-sig-trap
 | Container | Result | Why |
 |---|---|---|
 | `ob-sig-shell` | ~10 000 ms, exit **137** | The shell is process 1, and Linux protects process 1 from signals it doesn't handle. `SIGTERM` is ignored, Docker waits 10 s, then kills it. Work in progress is lost |
-| `ob-sig-init` | < 1 000 ms, exit **143** | `--init` puts a tiny helper (`tini`) in as process 1, which passes `SIGTERM` on |
+| `ob-sig-init` | < 1 000 ms, exit **143** | `--init` puts a tiny helper (`tini`) in as process 1, which passes `SIGTERM` on to `sleep`, and `sleep` stops |
 | `ob-sig-trap` | < 1 000 ms, exit **0** | The program **handles** `SIGTERM`: it finishes its work and exits cleanly. The best outcome |
 
 Session 4 shows how to build images that stop cleanly by design.
@@ -280,14 +311,24 @@ terminal). Answer:
 4. What should happen now, and what would the real fix be?
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–4</summary>
 
-- Status `Restarting (1) …` = the restart policy keeps starting a program that exits with code **1**.
-- `docker inspect ob-pricing-sync --format '{{.RestartCount}} {{.HostConfig.RestartPolicy.Name}}'`
-- `docker logs ob-pricing-sync` repeats the `FATAL` line once per attempt: the config file is missing.
-- Restarting can't fix a missing file. Stop the loop (`docker rm -f ob-pricing-sync`) and give the app its
-  config (Session 5 shows how to mount files). Docker waits a little longer after each failed
-  restart, so a crash loop doesn't use 100% CPU, but it still floods logs and hides the real error.
+```bash
+docker ps -a --filter name=ob-pricing-sync
+docker inspect ob-pricing-sync --format 'restarts={{.RestartCount}} policy={{.HostConfig.RestartPolicy.Name}} exit={{.State.ExitCode}}'
+docker logs ob-pricing-sync
+```
+
+1. **State:** `Restarting (1) … seconds ago`: it is **not** running. It starts, exits with code **1**, and
+   is started again. The restart count (`restarts=`) keeps rising, for example 4–6 after 15 seconds.
+2. **Why it fails:** the logs repeat, once per attempt:
+   `FATAL: cannot open /config/pricing.yaml: No such file or directory`. The config file is missing, so
+   the app exits with code 1.
+3. **Why it keeps coming back:** `policy=always`: the restart policy starts it again after **every** exit.
+   Docker waits a little longer after each failure, so it doesn't use 100% CPU, but it loops for ever.
+4. **Now:** stop the loop with `docker rm -f ob-pricing-sync`: restarting can't create a missing file.
+   **Real fix:** give the app its config file (mount `pricing.yaml` into `/config`, Session 5), then start
+   it again.
 
 </details>
 
@@ -299,6 +340,23 @@ Fix:     <what you did now, and what the real fix is>
 EOF
 code ~/codekerdos/labs/0004/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0004/incident.md <<'EOF'
+Symptom: docker ps -a shows ob-pricing-sync as "Restarting (1)", never Up for long; RestartCount kept rising (about 5 after 15 seconds); exit code 1
+Cause:   docker logs repeats "FATAL: cannot open /config/pricing.yaml: No such file or directory": the config file is missing, so the app exits with code 1, and --restart always starts it again after every exit, which makes a crash loop
+Fix:     stopped the loop with docker rm -f ob-pricing-sync (docker ps -a no longer lists it); the real fix is to provide /config/pricing.yaml (mount the config file, Session 5) and then start the container again
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0004/incident.md
+```
+
+The last command must print `3`. If your restart count was different, change the number in the
+`Symptom` line to yours.
+
+</details>
 
 When you're done: `docker rm -f ob-pricing-sync`
 
@@ -366,8 +424,8 @@ check 10 core    "Exit 1: ob-exit-1 failed with an ERROR log"      "Step 3, seco
 check 5  core    "Exit 125: no ob-exit-125 container exists"       "Step 3: Docker refuses before creating it" c_exit125
 check 10 core    "Exit 127: ob-exit-127 command not found"         "Step 3: the ngnix typo is on purpose" c_exit127
 check 15 core    "Exit 137: ob-exit-137 OOM-killed"                "Step 3: --memory 64m --memory-swap 64m and dd bs=200M" c_exit137
-check 10 core    "Exit 143: ob-exit-143 stopped, with --init"      "Step 3: run -d --init …, then docker stop" c_exit143
-check 20 core    "exit-codes.md: six rows filled in"               "Step 4: every row needs what you saw, meaning, first check" c_sheet
+check 10 core    "Exit 143: ob-exit-143 stopped, with --init"      "Step 3: docker rm -f ob-exit-143, then the Step 3 line with --init --stop-signal SIGTERM, then docker stop" c_exit143
+check 20 core    "exit-codes.md: six rows filled in"               "Step 4: keep every |; each row needs 3 filled cells: | 0 | ob-exit-0 | saw | means | check |" c_sheet
 check 15 core    "incident.md has Symptom, Cause and Fix"          "Fix-it: fill in all three lines" c_incident
 check 5  core    "Crash loop removed (ob-pricing-sync gone)"       "Fix-it: docker rm -f ob-pricing-sync" c_loopgone
 check 10 stretch "Graceful stop: 137 / 143 / 0 measured"           "Step 5" c_graceful
@@ -402,6 +460,24 @@ echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0004/verify.sh"
 2. `~/codekerdos/labs/0004/exit-codes.md`
 3. `~/codekerdos/labs/0004/incident.md`
 
+<details>
+<summary>💡 <b>Click to view</b> — hint: check before you submit</summary>
+
+```bash
+cd ~/codekerdos/labs/0004
+cat exit-codes.md incident.md
+tail -3 verify-result.txt
+```
+
+| Check | Why |
+|---|---|
+| Every cell of `exit-codes.md` holds **your** observation, not text copied from the Overview table | The trainer reads it; copied text is returned |
+| `incident.md` quotes real evidence (the `FATAL` line, the restart count) | A cause without evidence is a guess |
+| `verify-result.txt` says `Result: PASS` and was made **after** your last change | Run `verify.sh` again after editing any file |
+| You haven't edited `verify-result.txt` | The proof code no longer matches if you do |
+
+</details>
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ## 🛠️ Troubleshooting
@@ -414,6 +490,10 @@ echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0004/verify.sh"
 | `Conflict. The container name … is already in use` | You're repeating a step | `docker rm -f <name>`, then repeat |
 | `docker pause` fails with `cgroup` errors | WSL using cgroup v1 without the freezer | `wsl --update`; check `docker info --format '{{.CgroupVersion}}'` shows `2` |
 | `ob-sig-*` all stop quickly | You added `--init` to all three | Only `ob-sig-init` uses `--init` |
+| Step 5 shows ~30 ms and exit `137` for all three, plus `Conflict` errors | Containers from an earlier attempt were still there, already stopped | Run the whole Step 5 block again: its first line removes them |
+| `ob-exit-143` shows `Exited (137)` after a 10-second wait | It was started without `--init` | `docker rm -f ob-exit-143`, then run the Step 3 line exactly as written |
+| `ob-exit-143` or `ob-sig-init` shows `Exited (131)` | `--stop-signal SIGTERM` is missing, so Docker sent Nginx's SIGQUIT (128 + 3) | `docker rm -f <name>`, then run the line again with `--stop-signal SIGTERM` |
+| `exit-codes.md: six rows filled in` fails, but you wrote all six | A row lost one of its `|` separators, or a cell is empty | `cat ~/codekerdos/labs/0004/exit-codes.md`: every row must look like the example in Step 4, with 6 `|` |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -433,6 +513,7 @@ docker rm -f $(docker ps -aq --filter label=lab=0004) 2>/dev/null; true
 - `docker ps -a`, `docker logs` and `docker inspect` keep the evidence. **Read before you restart.**
 - **0** = OK · **1** = app error · **125** = Docker refused · **127** = command not found ·
   **137** = killed (check `OOMKilled`) · **143** = stopped by SIGTERM.
+- `docker stop` sends the image's stop signal: SIGTERM by default, SIGQUIT for Nginx (exit 131 if unhandled).
 - A restart policy can't fix a broken config. It only hides the error in a loop.
 - Process 1 ignores signals it doesn't handle: use exec-form commands, `--init`, or handle `SIGTERM`.
 

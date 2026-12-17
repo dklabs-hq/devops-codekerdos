@@ -368,14 +368,23 @@ sudo -u ob-deploy touch /srv/orbit/releases/1.0.3/index.html
 4. Fix it with least privilege, then prove `ob-deploy` can write and `ob-guest` still can't.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–4, with the commands</summary>
 
-`sudo mkdir` ran as **root**, so the folder is owned by `root` (setgid gave it the `orbit` group, but with
-mode `drwxr-sr-x`: the group can't write). Owning the parent folder gives no rights inside a child.
-`777` would let **every** user, including `ob-guest` and any hacked program, change the release.
-Fix: `sudo chown ob-deploy:orbit /srv/orbit/releases/1.0.3 && sudo chmod 2775
-/srv/orbit/releases/1.0.3`, then `sudo -u ob-deploy touch /srv/orbit/releases/1.0.3/index.html`. Better
-still: let the deploy user create its own folders, and don't do routine work as root.
+1. `ls -ld` shows `drwxr-sr-x … root orbit … 1.0.3`: owner **root**, group **orbit** (from the setgid bit
+   on `releases`), and the group has no `w`. `touch` failed with `Permission denied`.
+2. `sudo mkdir` ran as **root**, so root owns the new folder. Owning the parent folder `/srv/orbit` gives
+   no rights inside a child folder; `ob-deploy` is only in the group, and the group can't write.
+3. `777` lets **every** user write there, including `ob-guest` and any hacked program, so anyone could
+   change the release.
+4. ```bash
+   sudo chown ob-deploy:orbit /srv/orbit/releases/1.0.3
+   sudo chmod 2775 /srv/orbit/releases/1.0.3
+   sudo -u ob-deploy touch /srv/orbit/releases/1.0.3/index.html && echo "ob-deploy can write"
+   sudo -u ob-guest touch /srv/orbit/releases/1.0.3/guest.txt || echo "ob-guest still can't write"
+   ls -ld /srv/orbit/releases/1.0.3
+   ```
+   `ls -ld` shows `drwxrwsr-x … ob-deploy orbit`. Better still: let the deploy user create its own
+   folders, and don't do routine work as root.
 
 </details>
 
@@ -389,6 +398,22 @@ Fix:     <the commands you ran, and how you proved it>
 EOF
 nano ~/codekerdos/labs/0202/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0202/incident.md <<'EOF'
+Symptom: sudo -u ob-deploy touch /srv/orbit/releases/1.0.3/index.html failed with "Permission denied"; ls -ld showed drwxr-sr-x root orbit
+Cause:   sudo mkdir made the folder as root, so root owned it and the orbit group had no write permission; owning /srv/orbit gives no rights inside it; chmod 777 would let every user, ob-guest included, change the release
+Fix:     sudo chown ob-deploy:orbit /srv/orbit/releases/1.0.3 && sudo chmod 2775 /srv/orbit/releases/1.0.3; ob-deploy can now touch index.html, ob-guest still gets Permission denied, ls -ld shows drwxrwsr-x ob-deploy orbit
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0202/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

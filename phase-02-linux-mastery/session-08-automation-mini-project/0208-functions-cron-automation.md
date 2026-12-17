@@ -319,6 +319,33 @@ Test it with fresh logs:
 grep 'disk:' archive-logs.log | tail -2
 ```
 
+<details>
+<summary>✅ <b>Click to view</b> — answer: add <code>disk_report</code> and both calls without nano (paste the whole block into your terminal)</summary>
+
+```bash
+cd ~/codekerdos/labs/0208
+cat > disk_report.part <<'EOF'
+
+disk_report() {               # disk_report <dir>: log how much space a folder uses
+  log INFO "disk: $(du -sh "$1" | cut -f1) used by $1"
+}
+EOF
+grep -q '^disk_report()' archive-logs.sh || awk -v part=disk_report.part '
+  /^usage\(\)/                        { u = 1 }
+  /^  archive_old_logs "\$dir" "\$days"$/ { print "  disk_report \"$dir\"" }
+                                      { print }
+  /^  prune_archives /                { print "  disk_report \"$dir\"" }
+  u && /^}/                           { while ((getline l < part) > 0) print l; u = 0 }
+' archive-logs.sh > archive-logs.sh.tmp && mv archive-logs.sh.tmp archive-logs.sh && chmod +x archive-logs.sh
+rm -f disk_report.part
+bash -n archive-logs.sh && grep -n 'disk_report' archive-logs.sh
+```
+
+`grep` shows 3 lines: the function, and the two calls in `main`, right before `archive_old_logs` and
+right after `prune_archives`. Then run the test lines above.
+
+</details>
+
 ✅ **Checkpoint:** two `disk:` lines, the second showing less space than the first (on some systems both
 show the same small size; that's fine).
 
@@ -369,6 +396,26 @@ sleep 70
 grep 'without a terminal' ~/codekerdos/labs/0208/archive-logs.log | tail -2
 cat ~/codekerdos/labs/0208/cron.log
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: install the cron line with your full paths, without nano (paste into your terminal)</summary>
+
+```bash
+L=~/codekerdos/labs/0208
+( crontab -l 2>/dev/null | grep -v 'labs/0208/archive-logs.sh'
+  echo "* * * * * $L/archive-logs.sh $L/logs 7 >> $L/cron.log 2>&1" ) | crontab -
+crontab -l
+```
+
+`~` is expanded by the shell, so the line in `crontab -l` has your real full paths (`/home/<you>/…`,
+🍎 `/Users/<you>/…`). After the test, switch it to nightly:
+
+```bash
+crontab -l | sed 's|^\* \* \* \* \* \(.*labs/0208/archive-logs\.sh\)|30 2 * * * \1|' | crontab -
+crontab -l
+```
+
+</details>
 
 It works: now change `* * * * *` to **`30 2 * * *`** (`EDITOR=nano crontab -e`) so it runs nightly, and check
 with `crontab -l`.
@@ -427,13 +474,22 @@ Wait a minute or two, then:
    errors appear.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–4, with the commands</summary>
 
-Cron runs commands in your **home folder**, so the relative `fixit-cron.log` was created in `~`. It says
-`/bin/sh: 1: archive-logs.sh: not found` (🍎 `command not found`): cron's `PATH` is only `/usr/bin:/bin`,
-and it doesn't look in the lab folder; the relative log folder would be wrong too. Fix: `EDITOR=nano
-crontab -e`, delete the teammate's line, save; `crontab -l` shows only yours. Rule: **full paths
-everywhere in cron**, and always redirect output to a log you'll actually read.
+1. In your **home folder**: `ls ~` shows `fixit-cron.log`. Cron starts every job in your home folder, so
+   the relative name `fixit-cron.log` is created there.
+2. `/bin/sh: 1: archive-logs.sh: not found` (🍎 `archive-logs.sh: command not found`), once a minute.
+3. In your terminal you `cd`'d to the lab folder and typed `./archive-logs.sh`. Cron's `PATH` is only
+   `/usr/bin:/bin`, it doesn't look in the lab folder, and it doesn't start there: the script name, the
+   log folder `codekerdos/labs/0208/logs` and the log file are all **relative**.
+4. ```bash
+   crontab -l | grep -v 'fixit-cron.log' | crontab -
+   crontab -l
+   wc -l ~/fixit-cron.log; sleep 70; wc -l ~/fixit-cron.log
+   ```
+   `crontab -l` shows only your line with full paths, and the line count of `~/fixit-cron.log` stays the
+   same after a minute: no new errors. Then `rm ~/fixit-cron.log`. Rule: **full paths everywhere in
+   cron**, and always redirect output to a log you'll actually read.
 
 </details>
 
@@ -447,6 +503,22 @@ Fix:     <what you changed in the crontab, and how you proved it>
 EOF
 nano ~/codekerdos/labs/0208/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0208/incident.md <<'EOF'
+Symptom: the teammate's cron job "ran" every minute but never archived anything; fixit-cron.log appeared in my home folder and said "/bin/sh: 1: archive-logs.sh: not found" every minute
+Cause:   cron starts jobs in the home folder with PATH=/usr/bin:/bin, so the relative script name archive-logs.sh, the relative log folder and the relative fixit-cron.log all pointed to the wrong place; in the terminal it worked because I was in the lab folder
+Fix:     removed the teammate's line with crontab -l | grep -v fixit-cron.log | crontab -; crontab -l shows only my line with full paths, and fixit-cron.log gets no new lines
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0208/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

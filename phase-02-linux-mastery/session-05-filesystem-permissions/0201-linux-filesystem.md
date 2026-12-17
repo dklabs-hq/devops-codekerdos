@@ -368,14 +368,24 @@ cat current/VERSION
 4. Prove the site works again.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–4, with the commands</summary>
 
-`cat` fails with `No such file or directory`. `current` still points to `releases/1.0.2`, which no
-longer exists: a **broken** (dangling) link. `[ -e current ]` checks the **target**, so it prints
-`link BROKEN`. The artifact is still in `incoming/`: `tar -xzf ../incoming/orbit-bazaar-1.0.2.tar.gz -C
-releases && mv releases/orbit-bazaar-1.0.2 releases/1.0.2`. Then `cat current/VERSION` prints `1.0.2`. Lesson:
-never delete the release `current` points to, and keep artifacts so you can restore without
-rebuilding.
+1. `cat current/VERSION` fails with `No such file or directory`. `ls -l` shows
+   `current -> releases/1.0.2`, and `readlink current` prints `releases/1.0.2`, which no longer exists:
+   a **broken** (dangling) link.
+2. It prints `link BROKEN`: `[ -e current ]` checks the link's **target**, not the link itself.
+3. The artifact is still in `incoming/`. Unpack it again:
+   ```bash
+   cd ~/codekerdos/labs/0201/orbit-server
+   tar -xzf ../incoming/orbit-bazaar-1.0.2.tar.gz -C releases
+   mv releases/orbit-bazaar-1.0.2 releases/1.0.2
+   ```
+4. ```bash
+   [ -e current ] && echo "link OK" || echo "link BROKEN"
+   cat current/VERSION
+   ```
+   It prints `link OK`, then `1.0.2`. Lesson: never delete the release `current` points to, and keep
+   artifacts so you can restore without rebuilding.
 
 </details>
 
@@ -389,6 +399,22 @@ Fix:     <the commands you ran, and how you proved it>
 EOF
 nano ~/codekerdos/labs/0201/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0201/incident.md <<'EOF'
+Symptom: cat current/VERSION failed with "No such file or directory" and the site showed nothing; [ -e current ] printed link BROKEN
+Cause:   rm -rf releases/1.0.2 deleted the release that the current symlink points to, so current became a broken (dangling) link to releases/1.0.2
+Fix:     tar -xzf ../incoming/orbit-bazaar-1.0.2.tar.gz -C releases && mv releases/orbit-bazaar-1.0.2 releases/1.0.2; now [ -e current ] prints link OK and cat current/VERSION prints 1.0.2
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0201/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

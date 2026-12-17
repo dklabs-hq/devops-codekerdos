@@ -320,6 +320,31 @@ cat > ~/codekerdos/labs/0101/dora.md <<'EOF'
 EOF
 ```
 
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>dora.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0101/dora.md <<'EOF'
+# Orbit Bazaar — one year, two ways of working
+
+| DORA metric | Traditional | DevOps |
+|---|---|---|
+| Deployment frequency | 4 releases a year | 360 releases a year |
+| Lead time for changes | 63 days | less than 1 day |
+| Change failure rate | 75.0% | 0.5% |
+| Time to restore | 20.0 hours | 0.4 hours |
+
+1. Which metrics measure speed, and which measure stability? Speed: deployment frequency and lead time. Stability: change failure rate and time to restore.
+2. Why did the DevOps team fail less often, even though it released 90 times more? Each release had only 2 changes and automated tests on every change caught 90% of bugs, so few bugs escaped, and a failure meant undoing one small change.
+3. One thing Orbit Bazaar should change first, and why: automate the tests on every change, because manual testing of big batches misses 40% of bugs, and automated tests are what make small, frequent releases safe.
+EOF
+grep -cE '^[123]\. ' ~/codekerdos/labs/0101/dora.md
+```
+
+The last command must print `3`. Doing Step 6 too? Its answer adds line 4.
+
+</details>
+
 Open it in an editor and replace every `<…>` with your numbers and answers:
 
 ```bash
@@ -351,12 +376,15 @@ with `4.` and answers: *Which metrics improved, which barely moved, and why does
 not fix everything on its own?*
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answer: Step 6 and line 4 of <code>dora.md</code></summary>
 
-Smaller batches help: lead time drops from 63 to 33 days and the failure rate from 75% to 25%. But 18
-days of hand-offs are still in every release, so lead time can never drop below 18 days, and manual
-testing still misses 40% of bugs. Speed comes from removing the **waiting** and automating the
-**testing**, not only from the calendar.
+Releasing monthly improves lead time (63 → 33 days) and the failure rate (75% → 25%), but 18 days of
+hand-offs are still in every release, so lead time can never drop below 18 days, and manual testing still
+misses 40% of bugs. Add line 4:
+
+```bash
+echo "4. Lead time (63 to 33 days) and failure rate (75% to 25%) improved, but time to restore barely moved; the 18 days of hand-offs and manual testing stay in every release, so only removing the waiting and automating tests fixes it." >> ~/codekerdos/labs/0101/dora.md
+```
 
 </details>
 
@@ -385,12 +413,16 @@ ls -l release-sim.sh my-sim.sh
 3. Make `./my-sim.sh devops` work.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3</summary>
 
-Without a `/` in the name, the shell looks for the command only in a fixed list of system folders
-(the `PATH`), never in the current folder, so you must write `./my-sim.sh`. Then `cat … > my-sim.sh`
-created a **new** file, and new files are not executable: `release-sim.sh` starts with `-rwx`, `my-sim.sh`
-with `-rw-`. Fix: `chmod +x my-sim.sh`, then `./my-sim.sh devops`.
+1. Without a `/` in the name, the shell looks for the command only in the folders listed in `PATH`
+   (system folders), never in the current folder. Fix: type `./my-sim.sh`.
+2. `release-sim.sh` starts with `-rwx`; `my-sim.sh` with `-rw-`. `cat … > my-sim.sh` created a **new**
+   file, and new files are not executable.
+3. ```bash
+   chmod +x my-sim.sh
+   ./my-sim.sh devops
+   ```
 
 </details>
 
@@ -404,6 +436,22 @@ Fix:     <the commands you ran, and how you proved it works>
 EOF
 nano ~/codekerdos/labs/0101/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0101/incident.md <<'EOF'
+Symptom: "my-sim.sh devops" said "command not found", and "./my-sim.sh devops" said "Permission denied"
+Cause:   the shell only looks in the PATH folders for a name without a slash, so the current folder needs ./; and cat created a new file without the execute permission (-rw- instead of -rwx)
+Fix:     ran chmod +x my-sim.sh, then ./my-sim.sh devops printed the DORA metrics; ls -l now shows -rwx
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0101/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

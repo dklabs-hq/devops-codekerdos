@@ -245,13 +245,23 @@ nano ~/codekerdos/labs/0102/plan.md
 Replace the three `<…>` lines with your own **acceptance criteria**: short, checkable statements.
 
 <details>
-<summary>💡 <b>Click to view</b> — example</summary>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>plan.md</code> (paste the whole block into your terminal)</summary>
 
-```text
+```bash
+cat > ~/codekerdos/labs/0102/plan.md <<'EOF'
+# OB-1201 — Free-delivery banner
+
+As a shopper, I want to see the free-delivery offer on the homepage, so that I add enough to my cart.
+
+Done when:
 - The homepage shows "Free delivery on orders over ₹999" above the deals
-- The title and all three deals still show, with real prices
+- The title and all three deals still show, with real prices (no ₹1 test price, no TODO)
 - The live site answers with status 200 and shows the banner
+EOF
+grep -c '^- ' ~/codekerdos/labs/0102/plan.md
 ```
+
+The last command must print `3`.
 
 </details>
 
@@ -414,6 +424,24 @@ EOF
 nano ~/codekerdos/labs/0102/feedback.md
 ```
 
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>feedback.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0102/feedback.md <<'EOF'
+# Feedback after release 1.0.2
+
+What monitoring says: 5 of 5 checks healthy: status=200, version=1.0.2, banner=yes, test_price=no
+What customers say:   ticket #4412 matters most: the banner is too small to notice on phones, so the offer is missed
+Next ticket (Plan):   OB-1202: make the banner bigger and easier to see on phones (font-size 20px)
+EOF
+grep -cE '^(What monitoring says|What customers say|Next ticket)' ~/codekerdos/labs/0102/feedback.md
+```
+
+The last command must print `3`. If your version number differs, change `1.0.2` to yours.
+
+</details>
+
 **🔍 Why it matters:** the loop starts again here. Ticket #4412 says the banner is hard to see on
 phones; #4413 asks for a new feature. Feedback turns into the **next plan**, which is why the
 lifecycle is drawn as a loop.
@@ -475,12 +503,19 @@ awk '{ sub(/₹499/, "₹1") } { print }' site/index.html > site/index.tmp && mv
    you did Step 8). Prove it with `./monitor.sh`.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–4</summary>
 
-`monitor.sh` shows `test_price=yes` and `0 of 5 checks healthy`. `deploy-history.log` ends with a
-line containing `--skip-tests`. **Test** was skipped and **Monitor** caught it, but only after
-customers could see it. Fix: `nano site/index.html` (₹1 → ₹499), then `./build.sh && ./test.sh &&
-./deploy.sh`, then `./monitor.sh` shows `5 of 5 checks healthy`.
+1. `test_price=yes` on every line, and `0 of 5 checks healthy`.
+2. The last line of `deploy-history.log` ends with `--skip-tests`.
+3. **Test** was skipped; **Monitor** caught it, but only after customers could see the ₹1 price.
+4. ```bash
+   awk '{ sub(/— ₹1</, "— ₹499<") } { print }' site/index.html > site/index.tmp && mv site/index.tmp site/index.html
+   grep -n 'water bottle' site/index.html
+   ./build.sh && ./test.sh && ./deploy.sh
+   ./monitor.sh
+   ```
+   `grep` shows `— ₹499`, the tests pass, and `monitor.sh` says `5 of 5 checks healthy`. (Did Step 8?
+   `./pipeline.sh` does the build, test and deploy in one command.)
 
 </details>
 
@@ -494,6 +529,22 @@ Fix:     <the commands you ran, and how you proved it works>
 EOF
 nano ~/codekerdos/labs/0102/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0102/incident.md <<'EOF'
+Symptom: monitor.sh showed test_price=yes and 0 of 5 checks healthy: the shop was selling the water bottle for ₹1 again
+Cause:   the hotfix was deployed with ./deploy.sh --skip-tests (last line of deploy-history.log), so the Test stage was skipped and the ₹1 price went live; Monitor only caught it after customers could see it
+Fix:     changed the price back to ₹499, ran ./build.sh && ./test.sh && ./deploy.sh, and monitor.sh shows 5 of 5 checks healthy with test_price=no
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0102/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

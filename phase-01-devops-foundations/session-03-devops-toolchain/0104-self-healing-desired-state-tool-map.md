@@ -344,6 +344,23 @@ EOF
 nano ~/codekerdos/labs/0104/answers.md
 ```
 
+<details>
+<summary>✅ <b>Click to view</b> — answer: <code>answers.md</code> (your line is filled in automatically) (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0104/answers.md <<EOF
+My machine:      $(python3 --version 2>&1), $(uname -sm)
+Classmate 1:     Python 3.9.6, Darwin arm64 (a Mac with Apple's Command Line Tools)
+Classmate 2:     Python 3.12.3, Linux x86_64 (Ubuntu 24.04 on EC2)
+Why Docker helps: an image packs the app with its own Python and libraries, so it runs the same on every machine, whatever is installed there
+EOF
+cat ~/codekerdos/labs/0104/answers.md
+```
+
+Your own line is filled in from your machine. Replace the two classmate lines with what your classmates' machines really show.
+
+</details>
+
 ✅ **Checkpoint:** `answers.md` has four filled lines.
 
 ---
@@ -371,11 +388,26 @@ Use the lifecycle stage names: **Plan, Code, Build, Test, Deploy, Monitor, Feedb
 more than one; Linux is under all of them).
 
 <details>
-<summary>💡 <b>Click to view</b> — one example row</summary>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>toolmap.md</code> (paste the whole block into your terminal)</summary>
 
-```text
-| Git | Copies of files and lost changes: nobody knows who changed what or how to undo it | Code | 0103 Steps 4–5 |
+```bash
+cat > ~/codekerdos/labs/0104/toolmap.md <<'EOF'
+# The DevOps toolchain — what each tool is for
+
+| Tool | The problem it solves (in your words) | Lifecycle stage(s) | Where you met its idea |
+|---|---|---|---|
+| Linux | Servers need a free, stable operating system where everything can be scripted | All stages (everything runs on it) | 0103 Step 1 |
+| Git | Copies of files and lost changes: nobody knows who changed what, or how to undo it | Code | 0103 Steps 4–5 |
+| Jenkins | Nobody remembers to run the tests, so untested changes go out | Build, Test, Deploy | 0103 Steps 6–7 (the mini CI hook) |
+| Docker | It works on my machine but not on the server, because the software versions differ | Build, Deploy | 0104 Step 5 |
+| Kubernetes | A crashed app stays down until a person notices and restarts it | Deploy, Monitor | 0104 Step 2 (the watchdog) |
+| Terraform | Servers built by clicking can't be rebuilt, reviewed or repeated | Deploy | 0104 Steps 3–4 (apply.sh) |
+| AWS | Buying and installing a new server takes weeks | Deploy, Monitor | 0104 Step 5 |
+EOF
+grep -cE '^\| (Linux|Git|Jenkins|Docker|Kubernetes|Terraform|AWS) ' ~/codekerdos/labs/0104/toolmap.md
 ```
+
+The last command must print `7`.
 
 </details>
 
@@ -425,13 +457,20 @@ ls cloud/server
 4. What rule would have prevented this?
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–4</summary>
 
-The plan said `- DESTROY server web-2`, but `--auto-approve` skipped the question, so nobody read it.
-The log's last line ends with `--auto-approve` and `1 destroyed`. Fix: add `server web-2` back to
-`desired-state.txt` with `nano`, run `./apply.sh plan` (1 to create), then `./apply.sh` and `yes`. Rule:
-**always read the plan before apply**, and never auto-approve by hand. (With real Terraform, the
-server's data would be gone for good: a new one is empty.)
+1. The output said `- DESTROY server web-2` and `1 to destroy`, but `--auto-approve` skipped the question,
+   so nobody read it.
+2. The last line of `apply-history.log` ends with `0 created, 1 destroyed --auto-approve`.
+3. ```bash
+   echo "server web-2" >> desired-state.txt
+   ./apply.sh plan
+   echo yes | ./apply.sh
+   ls cloud/server
+   ```
+   The plan shows `1 to create`; `ls` shows `web-1 web-2 web-3`.
+4. **Always read the plan before apply**, and never use `--auto-approve` by hand. (With real Terraform, the
+   server's data would be gone for good: a new one is empty.)
 
 </details>
 
@@ -445,6 +484,22 @@ Fix:     <the commands you ran, and how you proved it>
 EOF
 nano ~/codekerdos/labs/0104/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0104/incident.md <<'EOF'
+Symptom: after the teammate's tidy-up and ./apply.sh --auto-approve, server web-2 was destroyed: ls cloud/server no longer listed it
+Cause:   the line "server web-2" was removed from desired-state.txt, and --auto-approve skipped reading the plan, which said "- DESTROY server web-2"
+Fix:     added "server web-2" back to desired-state.txt, ./apply.sh plan showed 1 to create, then ./apply.sh with yes; ls cloud/server shows web-1 web-2 web-3
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0104/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

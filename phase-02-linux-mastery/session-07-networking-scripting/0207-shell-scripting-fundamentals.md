@@ -374,11 +374,59 @@ Make `./healthcheck.sh -q urls.txt` print **only** the `FAIL` lines (no `OK` lin
 same exit code. Keep `./healthcheck.sh urls.txt` working as before.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answer: the complete <code>healthcheck.sh</code> with <code>-q</code> (paste the whole block into your terminal)</summary>
 
-Before the usage check: if `"${1:-}"` is `-q`, set `QUIET=yes` and run `shift` (which drops `$1`, so the
-file becomes `$1`). Then print the `OK` line only when `QUIET` isn't `yes`: `[ "$QUIET" = yes ] || echo
-"OK   $code $url"`, and the same for the summary. `${1:-}` means "`$1`, or empty if there is none".
+```bash
+cat > ~/codekerdos/labs/0207/healthcheck.sh <<'EOF'
+#!/usr/bin/env bash
+# healthcheck.sh — checks every URL in a file and reports OK or FAIL for each.
+# Usage: ./healthcheck.sh [-q] <url-file>     (-q: print only the FAIL lines)
+# Exit code: 0 all OK · 1 at least one failure · 2 usage error
+
+QUIET=no
+if [ "${1:-}" = "-q" ]; then
+  QUIET=yes
+  shift
+fi
+
+if [ $# -ne 1 ]; then
+  echo "Usage: $0 [-q] <url-file>"
+  exit 2
+fi
+
+FILE="$1"
+if [ ! -f "$FILE" ]; then
+  echo "Error: file '$FILE' not found"
+  exit 2
+fi
+
+TOTAL=0
+FAILS=0
+while read -r url; do
+  case "$url" in
+    ''|'#'*) continue ;;
+  esac
+  TOTAL=$((TOTAL + 1))
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "$url")
+  if [ "$code" = "200" ]; then
+    [ "$QUIET" = yes ] || echo "OK   $code $url"
+  else
+    echo "FAIL $code $url"
+    FAILS=$((FAILS + 1))
+  fi
+done < "$FILE"
+
+[ "$QUIET" = yes ] || echo "Summary: $((TOTAL - FAILS)) of $TOTAL OK"
+if [ "$FAILS" -gt 0 ]; then
+  exit 1
+fi
+exit 0
+EOF
+chmod +x ~/codekerdos/labs/0207/healthcheck.sh
+cd ~/codekerdos/labs/0207 && ./healthcheck.sh -q urls.txt; echo "exit: $?" && ./healthcheck.sh urls.txt; echo "exit: $?"
+```
+
+The `-q` run prints only the two `FAIL` lines and `exit: 1`; the normal run still prints the `OK` lines and `Summary: 2 of 4 OK`.
 
 </details>
 
@@ -405,13 +453,39 @@ bash -x ./healthcheck-broken.sh http://localhost:8207/missing
 4. Fix the script so the 404 URL prints `FAIL` and exits `1`, and the good URL prints `OK` and exits `0`.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–4, with the commands</summary>
 
-`[: ==: unary operator expected`: the script stores the result in `Code` but tests `code` (bash is
-**case-sensitive**), so `$code` is empty and, unquoted, the test becomes `[ == 200 ]`. The `if` fails, so
-the `else` prints `FAIL`… for every URL, even good ones. And it never `exit 1`s, so the scheduler always
-sees success. Fixes: use one name (`code`), quote it (`[ "$code" = "200" ]`; `=` is the portable
-comparison), quote `"$url"`, and add `exit 1` in the `else` branch.
+1. Line 5 (`if [ $code == 200 ]`): `[: ==: unary operator expected`. `[` sees only `== 200`: the value
+   on the left is missing.
+2. The trace shows `+ '[' == 200 ']'`: `$code` is **empty**. The script stores the result in `Code`
+   (capital C) but tests `code`, and bash is **case-sensitive**. Unquoted, the empty variable vanishes.
+3. The three problems:
+   - the **error**: `Code` vs `code`, and `$code` unquoted;
+   - the **wrong result**: the broken test is false, so the `else` prints `FAIL` for every URL, even
+     good ones;
+   - the **exit code**: there is no `exit 1`, so the scheduler always sees success (`exit: 0`).
+4. Paste this block: it writes the fixed script and tests both URLs.
+
+
+```bash
+cat > ~/codekerdos/labs/0207/healthcheck-broken.sh <<'EOF'
+#!/usr/bin/env bash
+# A teammate's health check, fixed: one variable name, quoted, and exit 1 on failure.
+url="$1"
+code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "$url")
+if [ "$code" = "200" ]; then
+  echo "OK $url"
+else
+  echo "FAIL $url"
+  exit 1
+fi
+EOF
+cd ~/codekerdos/labs/0207
+./healthcheck-broken.sh http://localhost:8207/missing; echo "exit: $?"
+./healthcheck-broken.sh http://localhost:8207/; echo "exit: $?"
+```
+
+`FAIL … exit: 1` for the 404 URL, `OK … exit: 0` for the good one, and no `unary operator` error.
 
 </details>
 
@@ -425,6 +499,22 @@ Fix:     <what you changed, and how you proved it>
 EOF
 nano ~/codekerdos/labs/0207/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0207/incident.md <<'EOF'
+Symptom: healthcheck-broken.sh printed "[: ==: unary operator expected", then FAIL for every URL, and always exited 0, so the scheduler never saw a failure
+Cause:   bash -x showed three problems: the result was stored in Code but $code was tested (bash is case-sensitive), so $code was empty and unquoted; the broken test made every URL FAIL; and there was no exit 1
+Fix:     used one name, code, quoted it as [ "$code" = "200" ], quoted "$url" and added exit 1 in the else branch; the 404 URL prints FAIL with exit 1, the good URL prints OK with exit 0
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0207/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

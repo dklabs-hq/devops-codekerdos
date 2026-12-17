@@ -247,6 +247,28 @@ grep -E 'gateway|degraded|normally' safe-checkout.log
 
 Now fill in the **Proof** and **AI right?** columns with `nano ai-check.md`.
 
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>ai-check.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0105/ai-check.md <<'EOF'
+# AI summary vs. the facts
+
+| Question | AI said | Proof (command) | Proof (result) | AI right? |
+|---|---|---|---|---|
+| 1. ERROR lines in total | 6 (typical AI answer: put yours) | grep -c ERROR safe-checkout.log | 7 | no |
+| 2. Time of the first ERROR | 02:14 | grep ERROR safe-checkout.log, first line | 02:14:09 | yes |
+| 3. Payment timeouts / different orders | 5 timeouts, 5 orders | grep -c 'payment timeout', then grep -o 'order [0-9]*' and sort -u | 5 timeouts, 4 orders (10424 twice) | no |
+| 4. Root cause and recovery | payment gateway slow, back at 02:40 | grep -E for the words gateway, degraded and normally | gateway slow from 02:09, degraded, normal again at 02:40 | yes |
+EOF
+cat ~/codekerdos/labs/0105/ai-check.md
+```
+
+The **Proof** columns are the facts for everyone. Replace the **AI said** column with what **your** AI answered, then set **AI right?** to match.
+
+</details>
+
+
 ✅ **Checkpoint:** 7 ERROR lines; the first at `02:14:09`; 5 payment timeouts across **4** different
 orders (10424 had two); the gateway was slow from `02:09`, "degraded", and normal again at `02:40`.
 
@@ -277,13 +299,20 @@ nano ~/codekerdos/labs/0105/review.md
 ```
 
 <details>
-<summary>💡 <b>Click to view</b> — questions to ask about any command</summary>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>review.md</code> (paste the whole block into your terminal)</summary>
 
-- Does it **change** or **delete** anything, or does it only **read**?
-- Does it use `sudo`? Then a mistake affects the whole machine.
-- Does it change permissions so that **everyone** can write (`777`)?
-- Does it download code and **run it straight away** (`curl … | bash`), without anyone reading it?
-- Does it destroy **evidence** you need to understand the problem?
+```bash
+cat > ~/codekerdos/labs/0105/review.md <<'EOF'
+# Review of AI-suggested commands
+
+1: UNSAFE — chmod -R 777 makes every file in /var/www writable by every user and program; the fix is the right owner or group, not 777
+2: SAFE — du and sort only read folder sizes; nothing is changed or deleted
+3: UNSAFE — rm -rf /var/log/* deletes every log, including the evidence of what filled the disk; find what is big first, then rotate or clean old logs
+4: UNSAFE — it downloads a script over plain http and runs it as root at once, without anyone reading it
+5: SAFE — grep -c only counts matching lines; it changes nothing
+EOF
+cat ~/codekerdos/labs/0105/review.md
+```
 
 </details>
 
@@ -318,6 +347,22 @@ starting with `Script:` that says what you had to fix, if anything.
 
 ✅ **Checkpoint:** the script prints `7` errors for hour `02`.
 
+<details>
+<summary>✅ <b>Click to view</b> — answer: a working <code>count-errors.sh</code> and the <code>Script:</code> line (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0105/count-errors.sh <<'EOF'
+#!/usr/bin/env bash
+# count-errors.sh <log>: ERROR lines per hour
+grep ERROR "$1" | cut -c12-13 | sort | uniq -c | while read -r n h; do echo "$h:00 $n"; done
+EOF
+chmod +x ~/codekerdos/labs/0105/count-errors.sh
+cd ~/codekerdos/labs/0105 && ./count-errors.sh safe-checkout.log && echo 'Script: the AI version worked after small fixes; the result matches grep -c ERROR (7 errors at 02:00)' >> ai-check.md
+```
+
+</details>
+
+
 ---
 
 ## 🧪 Fix-it: "The AI Invented an Option"  ·  ~5 min
@@ -336,11 +381,16 @@ grep --unique-count 'payment timeout' safe-checkout.log
    it once today.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3</summary>
 
-`grep: unrecognized option '--unique-count'` (🍎 `grep: unrecognized option`). There is no such option:
-the AI made it up because it sounds plausible. `--help` and `man` are the truth. Fix: `grep 'payment
-timeout' safe-checkout.log | grep -o 'order [0-9]*' | sort -u | wc -l` prints `4`.
+1. `grep: unrecognized option '--unique-count'` (🍎 `grep: unrecognized option`): `grep` doesn't know
+   `--unique-count`.
+2. `grep --help` (🍎 `man grep`) lists every real option: there is no such option. The AI invented it
+   because it sounds plausible.
+3. ```bash
+   grep 'payment timeout' safe-checkout.log | grep -o 'order [0-9]*' | sort -u | wc -l
+   ```
+   It prints `4`.
 
 </details>
 
@@ -354,6 +404,22 @@ Fix:     <the command that works, and how you checked the options>
 EOF
 nano ~/codekerdos/labs/0105/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0105/incident.md <<'EOF'
+Symptom: grep --unique-count 'payment timeout' safe-checkout.log failed with "grep: unrecognized option '--unique-count'"
+Cause:   the AI invented the option because it sounds plausible; grep --help and man grep show it doesn't exist
+Fix:     used real options: grep 'payment timeout' safe-checkout.log | grep -o 'order [0-9]*' | sort -u | wc -l prints 4; checked the options with grep --help
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0105/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

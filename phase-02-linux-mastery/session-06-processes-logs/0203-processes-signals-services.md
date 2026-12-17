@@ -417,13 +417,23 @@ systemctl status orbit-web --no-pager
 4. Fix the unit, get the service running, and prove it with `curl`.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–4, with the commands</summary>
 
-`Active: failed`, with `status=203/EXEC`: systemd couldn't **execute** the program. The journal says
-`Unable to locate executable '/usr/bin/pyhton3'`: a typo. After 5 failed starts in 60 seconds systemd gives up
-(`start-limit-hit`, from `StartLimitBurst`), so a broken service doesn't restart forever. Fix: `sudo sed -i
-'s|/usr/bin/pyhton3|/usr/bin/python3|' /etc/systemd/system/orbit-web.service`, then `sudo systemctl
-daemon-reload`, `sudo systemctl reset-failed orbit-web`, `sudo systemctl start orbit-web`, and `curl`.
+1. `Active: failed (Result: exit-code)` (or `start-limit-hit`), with `status=203/EXEC`: systemd couldn't
+   **execute** the program.
+2. `Unable to locate executable '/usr/bin/pyhton3': No such file or directory`: a typo in `ExecStart`.
+3. After 5 failed starts within 60 seconds systemd gives up (`start-limit-hit`, from `StartLimitBurst=5`
+   and `StartLimitIntervalSec=60`), so a broken service doesn't restart forever.
+4. ```bash
+   sudo sed -i 's|/usr/bin/pyhton3|/usr/bin/python3|' /etc/systemd/system/orbit-web.service
+   grep ExecStart /etc/systemd/system/orbit-web.service
+   sudo systemctl daemon-reload
+   sudo systemctl reset-failed orbit-web
+   sudo systemctl start orbit-web
+   systemctl is-active orbit-web
+   curl -s http://localhost:8203/ | grep -i 'runs as a service'
+   ```
+   `grep` shows `/usr/bin/python3`, `is-active` prints `active`, and `curl` shows the page.
 
 </details>
 
@@ -437,6 +447,22 @@ Fix:     <the commands you ran, and how you proved it>
 EOF
 nano ~/codekerdos/labs/0203/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0203/incident.md <<'EOF'
+Symptom: systemctl status orbit-web showed "Active: failed" with status=203/EXEC; the journal said "Unable to locate executable '/usr/bin/pyhton3'"
+Cause:   ExecStart had a typo (pyhton3 instead of python3), so systemd could not execute the program; after 5 failed starts in 60 seconds (StartLimitBurst) it hit start-limit-hit and stopped retrying
+Fix:     fixed the typo with sed in orbit-web.service, then daemon-reload, reset-failed and start; systemctl is-active prints active and curl http://localhost:8203/ shows the page
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0203/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

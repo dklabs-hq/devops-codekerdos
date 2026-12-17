@@ -359,6 +359,18 @@ git show --stat $(git log --format=%h --grep OB-1302)
 it. `git show` shows one commit in full. Write the answer to finance in one sentence at the end of
 `~/codekerdos/labs/0103/answers.md`, on a line starting with `Finance:`.
 
+<details>
+<summary>✅ <b>Click to view</b> — answer: the line for finance (paste into your terminal)</summary>
+
+```bash
+cd ~/codekerdos/labs/0103
+echo "Finance: $(git log -1 --grep OB-1302 --format='%an changed the pillow price to ₹949 on %ad in commit %h (%s), because the copy from Ravi had the correct price')" >> answers.md
+cat answers.md
+```
+
+</details>
+
+
 ✅ **Checkpoint:** `git blame` shows your name and the `OB-1302` commit on the pillow line.
 
 ---
@@ -382,12 +394,18 @@ git status
 3. Make the commit properly, and prove with `git log -1 -p` that the change is in it.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3</summary>
 
-`git commit` prints `no changes added to commit`: nothing was **staged**, so no commit was made.
-`git status` lists `site/index.html` under `Changes not staged for commit`. Git only commits what you
-`git add`. Fix: `git add site/index.html`, then the same `git commit -m …`; `git log -1 -p` shows the
-`-` and `+` banner lines, and CI runs.
+1. `git commit` prints `no changes added to commit`: **no** commit was made.
+2. `git status` lists `site/index.html` under `Changes not staged for commit`. Git only commits what you
+   `git add`.
+3. ```bash
+   git add site/index.html
+   git commit -m "OB-1307: lower the free-delivery threshold"
+   git log -1 -p
+   ```
+   `git log -1 -p` shows the `-` (₹999) and `+` (₹799) banner lines, and the CI output appears after the
+   commit.
 
 </details>
 
@@ -401,6 +419,22 @@ Fix:     <the commands you ran, and how you proved it>
 EOF
 nano ~/codekerdos/labs/0103/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0103/incident.md <<'EOF'
+Symptom: git commit printed "no changes added to commit", and git status listed site/index.html under "Changes not staged for commit"
+Cause:   the change was never staged with git add, and Git only puts staged changes into a commit, so no commit was made
+Fix:     ran git add site/index.html, then git commit -m "OB-1307: lower the free-delivery threshold"; git log -1 -p shows the banner change and CI ran on the commit
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0103/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

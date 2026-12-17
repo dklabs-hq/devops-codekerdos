@@ -193,36 +193,81 @@ Work through each ticket the same way:
 Stuck for more than 5 minutes on a ticket? Open its hint:
 
 <details>
-<summary>💡 <b>Click to view</b> — hint for OB-2601 (<code>./break.sh 1</code>)</summary>
+<summary>✅ <b>Click to view</b> — answer for OB-2601 (<code>./break.sh 1</code>)</summary>
 
-curl exit 6. Rung 1: `getent hosts shop.orbit.test` finds nothing, and `grep orbit /etc/hosts` neither.
-Add the line back as in Step 1.
+`❌ FAIL curl_exit=6 curl: (6) Could not resolve host: shop.orbit.test`. Rung 1, the **name**:
+`getent hosts shop.orbit.test` prints nothing and `grep orbit /etc/hosts` neither: the line is gone.
 
-</details>
-
-<details>
-<summary>💡 <b>Click to view</b> — hint for OB-2602 (<code>./break.sh 2</code>)</summary>
-
-curl exit 7, refused. Rung 3: `nc -zv 127.0.0.1 8226` is refused; rung 4: `./shop.sh status` says NOT
-running. `./shop.sh start`, then `tail -3 shop.log`.
+```bash
+echo "127.0.0.1 shop.orbit.test" | sudo tee -a /etc/hosts
+getent hosts shop.orbit.test
+./check-site.sh
+```
 
 </details>
 
 <details>
-<summary>💡 <b>Click to view</b> — hint for OB-2603 (<code>./break.sh 3</code>)</summary>
+<summary>✅ <b>Click to view</b> — answer for OB-2602 (<code>./break.sh 2</code>)</summary>
 
-Refused again, but `./shop.sh status` says **running**. Rung 3: `ss -tlnp | grep python` (🍎 `lsof -nP
--iTCP -sTCP:LISTEN`) shows port **8227**. Rung 4: `cat shop.conf`. Set `PORT=8226` with `nano`, then
-`./shop.sh restart`.
+`❌ FAIL curl_exit=7 curl: (7) Failed to connect to shop.orbit.test port 8226 … Couldn't connect to
+server` (refused). Rung 3, the **port**: `nc -zv 127.0.0.1 8226` is refused. Rung 4, the **process**:
+`./shop.sh status` says `○ NOT running`.
+
+```bash
+./shop.sh start
+tail -3 shop.log
+./check-site.sh
+```
 
 </details>
 
 <details>
-<summary>💡 <b>Click to view</b> — hint for OB-2604 (<code>./break.sh 4</code>)</summary>
+<summary>✅ <b>Click to view</b> — answer for OB-2603 (<code>./break.sh 3</code>)</summary>
 
-The port answers, so rungs 1–4 are fine. Rung 5: `curl -i http://shop.orbit.test:8226/` → `404 File not
-found`. Rung 6: `tail -3 shop.log`; `cat shop.conf` shows `DOCROOT=site-v2`, which doesn't exist (`ls`).
-Set `DOCROOT=site`, then `./shop.sh restart`.
+Refused again (`curl_exit=7`), but `./shop.sh status` says **running**. Rung 3: `ss -tlnp | grep python`
+(🍎 `lsof -nP -iTCP -sTCP:LISTEN`) shows port **8227**. Rung 4: `cat shop.conf` shows `PORT=8227`.
+
+```bash
+printf 'PORT=8226\nDOCROOT=site\n' > shop.conf
+./shop.sh restart
+./check-site.sh
+```
+
+</details>
+
+<details>
+<summary>✅ <b>Click to view</b> — answer for OB-2604 (<code>./break.sh 4</code>)</summary>
+
+`❌ FAIL curl_exit=0 404`: the port answers, so rungs 1–4 are fine. Rung 5, **HTTP**: `curl -i
+http://shop.orbit.test:8226/` shows `404 File not found`. Rung 6, the **log**: `tail -3 shop.log` shows the
+404s; `cat shop.conf` shows `DOCROOT=site-v2`, and `ls` shows that folder doesn't exist.
+
+```bash
+printf 'PORT=8226\nDOCROOT=site\n' > shop.conf
+./shop.sh restart
+./check-site.sh
+```
+
+</details>
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>troubleshooting.md</code>, after all four tickets (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0206/troubleshooting.md <<'EOF'
+# On-call log — shop.orbit.test
+
+| Ticket | Exact error | Rung that found it | Cause | Fix |
+|---|---|---|---|---|
+| OB-2601 | FAIL curl_exit=6 Could not resolve host: shop.orbit.test | Rung 1, name (DNS): getent hosts shop.orbit.test printed nothing | The shop.orbit.test line was gone from /etc/hosts, so the name did not resolve | Added 127.0.0.1 shop.orbit.test back to /etc/hosts with sudo tee -a; check-site.sh shows OK 200 |
+| OB-2602 | FAIL curl_exit=7 Failed to connect to shop.orbit.test port 8226: Couldn't connect to server | Rung 3, port: nc -zv 127.0.0.1 8226 refused; rung 4, process: shop.sh status said NOT running | The shop process was stopped, so nothing listened on port 8226 | ./shop.sh start, checked tail -3 shop.log; check-site.sh shows OK 200 |
+| OB-2603 | FAIL curl_exit=7 Failed to connect to shop.orbit.test port 8226: Couldn't connect to server | Rung 3, port: ss -tlnp showed python listening on 8227; rung 4, config: cat shop.conf | shop.conf said PORT=8227, so the shop ran but on the wrong port | Set PORT=8226 in shop.conf, ./shop.sh restart; check-site.sh shows OK 200 |
+| OB-2604 | FAIL curl_exit=0 404 | Rung 5, HTTP: curl -i showed 404 File not found; rung 6, log: shop.log listed the 404s | shop.conf said DOCROOT=site-v2, a folder that does not exist | Set DOCROOT=site in shop.conf, ./shop.sh restart; check-site.sh shows OK 200 |
+EOF
+grep -cE '^\| OB-260[1-4] ' ~/codekerdos/labs/0206/troubleshooting.md
+```
+
+The last command must print `4`.
 
 </details>
 
@@ -269,15 +314,23 @@ time ./check-site.sh
 4. Fix it and prove it.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–4, with the commands</summary>
 
-It takes about 5 seconds and fails with `curl_exit=28` (timeout): rung 2, reach. (On a few networks a
-router answers at once with `No route to host`, exit 7: same rung.) The name **does**
-resolve, but to `10.255.255.1`, an address nobody answers on: packets go out and nothing comes back,
-so the client waits. (**Refused** means a machine answered "nothing here on that port"; a **timeout**
-means nothing answered at all: wrong IP, machine off, or a firewall dropping packets.) Fix:
-`sudo sh -c "grep -v shop.orbit.test /etc/hosts > /tmp/hosts.ob && cat /tmp/hosts.ob > /etc/hosts"`, then `echo
-"127.0.0.1 shop.orbit.test" | sudo tee -a /etc/hosts`, then `./check-site.sh`.
+1. About **5 seconds**, then `curl_exit=28`: a **timeout**. That points to rung 2, **reach**. (On a few
+   networks a router answers at once with `No route to host`, exit 7: same rung.)
+2. Yes, it resolves, but to `10.255.255.1`: `getent hosts shop.orbit.test` prints `10.255.255.1
+   shop.orbit.test`.
+3. `ping -c 2 -W 2 10.255.255.1` gets no replies (`100% packet loss`). Nobody answers on that address:
+   packets go out and nothing comes back, so the client waits until it gives up. **Refused** means a
+   machine answered "nothing here on that port"; a **timeout** means nothing answered at all (wrong IP,
+   machine off, or a firewall dropping packets).
+4. ```bash
+   sudo sh -c "grep -v shop.orbit.test /etc/hosts > /tmp/hosts.ob && cat /tmp/hosts.ob > /etc/hosts && rm -f /tmp/hosts.ob"
+   echo "127.0.0.1 shop.orbit.test" | sudo tee -a /etc/hosts
+   getent hosts shop.orbit.test
+   time ./check-site.sh
+   ```
+   `getent` prints `127.0.0.1 shop.orbit.test`; `check-site.sh` prints `✅ OK 200` at once.
 
 </details>
 
@@ -291,6 +344,22 @@ Fix:     <the commands you ran, and how you proved it>
 EOF
 nano ~/codekerdos/labs/0206/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0206/incident.md <<'EOF'
+Symptom: check-site.sh hung for about 5 seconds, then failed with curl_exit=28 (timeout); the browser spun and gave up
+Cause:   /etc/hosts sent shop.orbit.test to 10.255.255.1, an address nobody answers on (ping: 100% packet loss), so packets went out and nothing came back: a timeout, not refused
+Fix:     removed the 10.255.255.1 line from /etc/hosts and added 127.0.0.1 shop.orbit.test back; getent hosts shows 127.0.0.1 and check-site.sh prints OK 200 at once
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0206/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

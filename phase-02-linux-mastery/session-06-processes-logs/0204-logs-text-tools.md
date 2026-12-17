@@ -371,11 +371,13 @@ grep 500 access.log | awk '$9 != 500' | head -5
 3. Which number goes in the incident review, and which command should the team use?
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3</summary>
 
-`grep 500` matches the text `500` **anywhere** in a line: in the byte count (`1500`, `5004`), in a
-path (`/product/500`), in a time (`0.500`). Those 7 lines aren't errors. `awk '$9 == 500'` compares
-only the **status field**, so 36 is right. Rule: match the **field**, not the text.
+1. Not in the status field: in the byte count (`1500`, `5004`), in a path (`/product/500`) or in a time
+   (`0.500`).
+2. `grep 500` matches the text `500` **anywhere** in a line. Those 7 lines (43 − 36) aren't errors.
+3. **36** goes in the review. The team should use `awk '$9 == 500' access.log | wc -l`, which compares only
+   the **status field** (field 9). Rule: match the **field**, not the text.
 
 </details>
 
@@ -389,6 +391,22 @@ Fix:     <the right command, and the right number>
 EOF
 nano ~/codekerdos/labs/0204/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0204/incident.md <<'EOF'
+Symptom: grep -c 500 access.log said 43 HTTP 500 errors, but monitoring and awk '$9 == 500' access.log | wc -l said 36
+Cause:   grep 500 matches the text 500 anywhere in a line (byte counts like 1500, paths like /product/500, times like 0.500), so 7 lines that are not errors were counted; the right number is 36
+Fix:     count the status field only with awk: awk '$9 == 500' access.log | wc -l prints 36, and 36 goes in the incident review
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0204/incident.md && grep -c awk ~/codekerdos/labs/0204/incident.md
+```
+
+The commands print `3`, then `2`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
