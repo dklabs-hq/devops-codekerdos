@@ -180,6 +180,21 @@ EOF
 code ~/codekerdos/labs/0007/answer.md
 ```
 
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>answer.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0007/answer.md <<'EOF'
+Is docker commit good enough for production? no
+Because: nobody can see or repeat how a committed image was made (no Dockerfile to review, rebuild or update with security fixes), and everything left in the container goes into the image for good: caches, apt lists, shell history and secrets.
+EOF
+grep -ciE '^(Is docker commit|Because:)' ~/codekerdos/labs/0007/answer.md
+```
+
+The last command must print `2`.
+
+</details>
+
 ---
 
 ### 🚀 Step 5 — Ship an Image Without a Registry  ·  *stretch*
@@ -224,22 +239,23 @@ docker commit ob-leaky ob/toolbox:leaky && docker rm ob-leaky
 3. What must happen now? Write it down, then **delete the image**.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3, with the commands</summary>
 
-```bash
-docker run --rm ob/toolbox:leaky ls -la /root
-docker run --rm ob/toolbox:leaky cat /root/.bash_history
-```
-
-The shell history holds a database password and a payments key. Every layer of an image is kept: if a
-later layer deleted the file, the old layer would still contain it, and anyone with the image can
-extract it. The fix is not "delete the file": **delete the image**, treat both secrets as leaked and
-**rotate** them (change them everywhere), and build images only from Dockerfiles that never contain
-secrets (Session 12).
-
-```bash
-docker image rm ob/toolbox:leaky
-```
+1. Look inside with throwaway containers (no shell needed):
+   ```bash
+   docker run --rm ob/toolbox:leaky ls -la /root
+   docker run --rm ob/toolbox:leaky cat /root/.bash_history
+   ```
+   `/root/.bash_history` contains `mysql -h orders-db -u admin -pFAKE-Passw0rd-123 orders` and
+   `export PAYMENTS_KEY=FAKE_sk_live_000111`.
+2. A database password and a payments key. Every layer of an image is kept: if a later layer deleted the
+   file, the old layer would still contain it, and anyone who has the image can extract it.
+3. Delete the image, treat both secrets as **leaked** and **rotate** them (change them everywhere), and build
+   images only from Dockerfiles that never contain secrets:
+   ```bash
+   docker image rm ob/toolbox:leaky
+   docker image inspect ob/toolbox:leaky >/dev/null 2>&1 || echo "✔ leaky image gone"
+   ```
 
 </details>
 
@@ -251,6 +267,22 @@ Fix:     <what you did, and how you proved it works>
 EOF
 code ~/codekerdos/labs/0007/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0007/incident.md <<'EOF'
+Symptom: ob/toolbox:leaky, made with docker commit, has /root/.bash_history with a database password (-pFAKE-Passw0rd-123) and export PAYMENTS_KEY=FAKE_sk_live_000111
+Cause:   docker commit saves everything left in the container, shell history included; image layers are kept for ever, so deleting the file in a later layer would not remove it, and anyone with the image can read it
+Fix:     deleted the image with docker image rm ob/toolbox:leaky (docker image inspect now fails), treated both secrets as leaked and rotated them, and build images only from Dockerfiles without secrets
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0007/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

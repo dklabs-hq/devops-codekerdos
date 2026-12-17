@@ -280,12 +280,29 @@ curl -s http://localhost:8081 | grep -o '<title>.*</title>'
    check and prove it's `(healthy)`.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3, with the commands</summary>
 
-The health check runs **inside** the container, where Nginx listens on port **80**. Port **8081**
-exists only on the **host** side of `-p 8081:80`. Inside the container nothing listens on 8081:
-`Connection refused`. Remove the canary and run the same command with `http://127.0.0.1/` (port 80) in
-`--health-cmd`.
+1. ```bash
+   docker inspect ob-promo-canary --format '{{range .State.Health.Log}}{{.Output}}{{end}}'
+   ```
+   Every check prints `wget: can't connect to remote host (127.0.0.1): Connection refused`, and `docker ps`
+   shows `(unhealthy)`.
+2. The health check runs **inside** the container, where Nginx listens on port **80**. Port **8081** exists
+   only on the **host** side of `-p 8081:80`, so inside the container nothing listens on 8081.
+3. Recreate it with the check on port 80:
+   ```bash
+   docker rm -f ob-promo-canary
+   docker run -d --name ob-promo-canary \
+     --restart unless-stopped --memory 128m --memory-swap 128m --cpus 0.5 \
+     -v ~/codekerdos/labs/0006/promo:/usr/share/nginx/html:ro -p 8081:80 \
+     --health-cmd "wget -q --spider http://127.0.0.1/ || exit 1" \
+     --health-interval 5s --health-retries 2 \
+     --label app=orbit-bazaar --label env=canary --label owner=marketing \
+     nginx:1.30-alpine
+   sleep 15
+   docker ps --filter name=ob-promo-canary
+   ```
+   `docker ps` shows `Up … (healthy)`.
 
 </details>
 
@@ -297,6 +314,22 @@ Fix:     <what you changed, and how you proved it>
 EOF
 code ~/codekerdos/labs/0006/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0006/incident.md <<'EOF'
+Symptom: ob-promo-canary was Up (unhealthy); the health log said "wget: can't connect to remote host (127.0.0.1): Connection refused", although the page loaded on localhost:8081
+Cause:   the health check runs inside the container and asked for 127.0.0.1:8081, but inside the container Nginx listens on port 80; 8081 exists only on the host side of -p 8081:80
+Fix:     removed the canary and ran the same command with --health-cmd "wget -q --spider http://127.0.0.1/ || exit 1" (port 80); docker ps shows ob-promo-canary Up (healthy)
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0006/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 Leave the fixed `ob-promo-canary` running for `verify.sh`.
 

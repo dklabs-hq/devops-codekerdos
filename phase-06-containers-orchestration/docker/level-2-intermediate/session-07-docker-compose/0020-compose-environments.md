@@ -365,13 +365,29 @@ curl -s http://localhost:8082/api/
 3. Put production back the right way, and prove ports 3000 and 6379 are closed again.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3, with the commands</summary>
 
-`docker compose up` without `-f` loads `compose.yaml` **and** `compose.override.yaml`. The override added the
-debug ports, the bind-mounted code and development mode, and dropped the prod hardening. Fix:
-`docker compose -f compose.yaml -f compose.prod.yaml up -d`. Compose recreates the changed services and
-removes the debug ports. Prevention: `COMPOSE_FILE` in the server's `.env` (Step 7), and never keep a dev
-override on servers.
+1. `compose.override.yaml`. `docker compose up` **without** `-f` always loads `compose.yaml` **and**
+   `compose.override.yaml` if it exists.
+2. Evidence:
+   ```bash
+   docker compose config | grep -E 'published|read_only|NODE_ENV|LOG_LEVEL|source:'
+   docker inspect ob-env-api-1 --format 'ro={{.HostConfig.ReadonlyRootfs}} restart={{.HostConfig.RestartPolicy.Name}} mounts={{range .Mounts}}{{.Destination}} {{end}}'
+   ```
+   Ports `127.0.0.1:3000` (API) and `127.0.0.1:6379` (Redis) are published; `api.js` is bind-mounted from
+   the laptop; `NODE_ENV: development` and `LOG_LEVEL: debug`; both services joined the `front` network; and the
+   prod hardening from `compose.prod.yaml` (read-only root filesystem, restart policy) isn't applied.
+3. Start it with the production files, and prove the ports are closed:
+   ```bash
+   docker compose -f compose.yaml -f compose.prod.yaml up -d --remove-orphans
+   docker compose -f compose.yaml -f compose.prod.yaml ps --format 'table {{.Service}}\t{{.Ports}}'
+   curl -s --max-time 2 http://localhost:3000/ || echo "3000 closed"
+   docker port ob-env-cache-1 || true
+   curl -s http://localhost:8082/api/; echo
+   ```
+   No `3000` or `6379` ports, `3000 closed`, and the API reports `"mode":"production"`. Prevention:
+   `COMPOSE_FILE=compose.yaml:compose.prod.yaml` in the server's `.env`, and never keep a dev override on a
+   server.
 
 </details>
 
@@ -383,6 +399,22 @@ Fix:     <what you did, and how you proved it works>
 EOF
 code ~/codekerdos/labs/0020/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0020/incident.md <<'EOF'
+Symptom: a scanner found ports 3000 and 6379 open on the production host and the API reported mode: development after the on-call engineer ran docker compose up -d
+Cause:   docker compose up without -f loads compose.yaml plus compose.override.yaml; the dev override published the debug ports, bind-mounted the code, set development mode and dropped the prod hardening (docker compose config showed published 3000 and 6379)
+Fix:     ran docker compose -f compose.yaml -f compose.prod.yaml up -d --remove-orphans; docker compose ps shows no 3000 or 6379, curl localhost:3000 fails, the API says mode production; COMPOSE_FILE=compose.yaml:compose.prod.yaml in the server .env prevents it
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0020/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

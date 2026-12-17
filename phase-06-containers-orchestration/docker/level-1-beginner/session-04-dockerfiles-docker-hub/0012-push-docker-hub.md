@@ -233,12 +233,20 @@ docker push "$REPO:1.0.2"
    token in Docker Hub (unused tokens are a risk).
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 3–4, with the commands</summary>
 
-Docker Hub answers with an error such as `unauthorized: access token has insufficient scopes` (or
-`denied: requested access to the resource is denied`). Signing in only needs **read** access; pushing
-needs **write**. The token works, it just isn't allowed to write. Use a token with **Read & Write** for
-pipelines that push, and **Read-only** for machines that only pull.
+3. The push fails with `unauthorized: access token has insufficient scopes` (or `denied: requested access to
+   the resource is denied`). Signing in only needs **read** access; pushing needs **write**. The token works,
+   it just isn't allowed to write.
+4. Sign in again with your **Read & Write** token, push, then delete `ci-readonly` in Docker Hub
+   (**Account settings → Personal access tokens → ci-readonly → Delete**):
+   ```bash
+   read -rsp "Paste the READ & WRITE token: " DH_TOKEN; echo
+   printf '%s' "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin; unset DH_TOKEN
+   docker push "$REPO:1.0.2"
+   docker buildx imagetools inspect "$REPO:1.0.2" | head -3
+   ```
+   `Login Succeeded`, the push ends with a `digest: sha256:…` line, and `imagetools inspect` shows the tag.
 
 </details>
 
@@ -250,6 +258,22 @@ Fix:     <what you did, and how you proved it works>
 EOF
 code ~/codekerdos/labs/0012/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0012/incident.md <<'EOF'
+Symptom: docker login with the ci-readonly token said Login Succeeded, but docker push $REPO:1.0.2 failed with "unauthorized: access token has insufficient scopes"
+Cause:   the ci-readonly token is Read-only: signing in only needs read access, pushing needs write, so Docker Hub refused the push
+Fix:     signed in again with the Read & Write token (via --password-stdin), pushed 1.0.2 (a digest was printed and imagetools inspect shows the tag), and deleted the ci-readonly token in Docker Hub
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0012/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

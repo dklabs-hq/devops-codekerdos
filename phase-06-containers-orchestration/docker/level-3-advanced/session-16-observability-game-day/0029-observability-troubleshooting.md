@@ -1698,14 +1698,108 @@ sudo /opt/orbit-bazaar/bin/gameday.sh cpu      # then: leak, redis, logs
 ```
 
 <details>
-<summary>💡 <b>Click to view</b> — hints for each fault (try without them first)</summary>
+<summary>✅ <b>Click to view</b> — answers for each fault, with the exact commands</summary>
 
-| Fault | Where it shows | How to fix it properly |
-|---|---|---|
-| `cpu` | `docker stats`: catalog-api at ~50% (its limit is 0.5 CPU); throttling panel near 100%; `ContainerCPUThrottled` after a minute. `docker top <container>` lists extra `python -c` processes | Find the processes (`docker top`), restart the container; in real life roll back the release that introduced the busy loop |
-| `leak` | Memory panel for notifier-worker climbs to 100% and drops — again and again; `ContainerOOMKill`; `docker events --filter event=oom`; `sudo dmesg \| grep -i oom` names the killed `node` process. The container stays **Up**, `OOMKilled=false` — only an extra process dies | Find what starts the process (`ps -ef \| grep "docker exec"` on the host), stop it. Lesson: OOM kills inside a container are invisible without metrics or events |
-| `redis` | `AppContainerMissing`; stat panel **5**; notifier-worker turns **unhealthy** (heartbeat stops); orders return `"eventPublished":false`; `docker ps -a` shows redis `Exited (0)` | `docker compose … up -d` from `/opt/orbit-bazaar/current` (or `deploy.sh` with the current version). Why did `restart: unless-stopped` not bring it back? |
-| `logs` | `DiskWillFillWithin1h`; disk panel falling; `ob-status.sh` shows an **unknown container** `ob-chatty` and a log file of hundreds of MB; `docker inspect … LogConfig` shows `max-size=4g` | Remove the container (the log goes with it). Lesson: `--log-opt` on one container **overrides** the safe defaults in `daemon.json` |
+Run each fix on the **server** (`sudo -iu ubuntu`, with `P="docker compose -p orbit-bazaar-prod"` from Step 1).
+
+**cpu — catalog-api burns its CPU limit**
+
+`docker stats` shows catalog-api at about 50% (its limit is 0.5 CPU), the throttling panel near 100% and
+`ContainerCPUThrottled` firing. `docker top` shows two extra `python -c while True: pass` processes. Restart the
+container (in real life: roll back the release that added the busy loop):
+
+```bash
+C=$($P ps -q catalog-api); docker top "$C" -o pid,args | grep -c 'while True'
+docker restart "$C"; sleep 10
+docker stats --no-stream --format '{{.Name}} {{.CPUPerc}}' "$C"
+```
+
+**leak — notifier-worker runs out of memory again and again**
+
+The memory panel climbs to 100% and drops, `ContainerOOMKill` fires, `docker events --filter event=oom` and
+`sudo dmesg | grep -i oom` name a killed `node` process. The container stays `Up` (`OOMKilled=false`): only an
+extra `docker exec` process dies. Stop what keeps starting it, then restart the worker:
+
+```bash
+ps -ef | grep '[o]b-gameday-loop'
+sudo pkill -f ob-gameday-loop
+docker restart $($P ps -q notifier-worker); sleep 10
+docker stats --no-stream --format '{{.Name}} {{.MemUsage}} {{.MemPerc}}' $($P ps -q notifier-worker)
+```
+
+**redis — Redis stopped**
+
+`AppContainerMissing` fires, the stat panel shows **5**, notifier-worker turns unhealthy, orders return
+`"eventPublished":false`, and `docker ps -a` shows redis `Exited (0)`. `restart: unless-stopped` did **not**
+bring it back because it was stopped **on purpose** (`docker stop`): that policy respects a manual stop.
+Start it the same way the deploy does:
+
+```bash
+cd /opt/orbit-bazaar/current && docker compose -p orbit-bazaar-prod --env-file prod.env -f compose.yaml -f compose.prod.yaml \
+  -f compose.secure.yaml -f compose.digests.yaml up -d --wait --wait-timeout 180
+$P ps --format 'table {{.Service}}\t{{.Status}}'
+```
+
+**logs — a chatty container fills the disk**
+
+`DiskWillFillWithin1h` fires, the disk panel falls, `ob-status.sh` shows the unknown container `ob-chatty`
+with a log of hundreds of MB, and `docker inspect ob-chatty --format '{{json .HostConfig.LogConfig}}'` shows
+`max-size=4g`: its own `--log-opt` **overrides** the safe defaults in `daemon.json`. Remove it (the log goes
+with it):
+
+```bash
+docker inspect ob-chatty --format '{{json .HostConfig.LogConfig}} {{.LogPath}}'
+docker rm -f ob-chatty
+df -h / | tail -1
+```
+
+</details>
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the complete <code>gameday-notes.md</code> (laptop) (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0029/gameday-notes.md <<'EOF'
+# Game day notes — Orbit Bazaar production host
+
+Start times of each fault are in /var/lib/ob-gameday/gameday.log on the server (start cpu, start leak, …).
+
+## FAULT: cpu
+- Injected at / fixed at: start cpu in gameday.log / when docker restart of catalog-api finished
+- First signal (alert / panel / command): the CPU throttling panel near 100%, then the ContainerCPUThrottled alert after a minute
+- Evidence (commands and the line that proved it): docker stats showed catalog-api at about 50% (its limit is 0.5 CPU); docker top showed two extra python -c "while True: pass" processes
+- Cause: busy-loop processes inside catalog-api used its whole CPU quota, so requests were throttled
+- Fix: docker restart of the catalog-api container; CPU back to normal, alert green
+- What would prevent it in production: CPU limits (already set) plus a throttling alert, and rolling back a release that adds a busy loop
+
+## FAULT: leak
+- Injected at / fixed at: start leak in gameday.log / when pkill -f ob-gameday-loop and the restart finished
+- First signal (alert / panel / command): the notifier-worker memory panel climbing to 100% and dropping, again and again; ContainerOOMKill
+- Evidence (commands and the line that proved it): docker events --filter event=oom showed oom events; sudo dmesg | grep -i oom named a killed node process; the container stayed Up with OOMKilled=false
+- Cause: a looping docker exec started node processes that allocated memory until the kernel OOM-killed them inside its memory limit
+- Fix: found the loop with ps -ef, stopped it with pkill -f ob-gameday-loop, restarted notifier-worker
+- What would prevent it in production: memory limits plus OOM alerts from events or metrics; OOM kills of extra processes are invisible in docker ps
+
+## FAULT: redis
+- Injected at / fixed at: start redis in gameday.log / when compose up -d --wait reported all healthy
+- First signal (alert / panel / command): AppContainerMissing and the running-containers stat panel showing 5
+- Evidence (commands and the line that proved it): docker ps -a showed redis Exited (0); notifier-worker turned unhealthy; orders returned "eventPublished":false
+- Cause: redis was stopped with docker stop; restart: unless-stopped respects a manual stop, so it stayed down
+- Fix: docker compose ... up -d --wait from /opt/orbit-bazaar/current with the same files as deploy.sh
+- What would prevent it in production: an alert on missing containers (done), and only stopping services through the deploy tooling
+
+## FAULT: logs
+- Injected at / fixed at: start logs in gameday.log / when docker rm -f ob-chatty finished
+- First signal (alert / panel / command): DiskWillFillWithin1h and the falling disk panel
+- Evidence (commands and the line that proved it): ob-status.sh listed an unknown container ob-chatty with a log of hundreds of MB; docker inspect showed LogConfig max-size=4g
+- Cause: a container started by hand with --log-opt max-size=4g, which overrides the 10m default in daemon.json, wrote warnings in a tight loop
+- Fix: docker rm -f ob-chatty (its log file is deleted with it); disk usage dropped
+- What would prevent it in production: start containers only through Compose files under review, alert on unknown containers, and keep the daemon.json log limits
+EOF
+grep -ciE '^## FAULT: *(cpu|leak|redis|logs)' ~/codekerdos/labs/0029/gameday-notes.md
+```
+
+The last command must print `4`.
 
 </details>
 

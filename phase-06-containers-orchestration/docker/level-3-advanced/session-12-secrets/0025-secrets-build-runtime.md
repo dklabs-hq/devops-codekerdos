@@ -360,6 +360,50 @@ echo "--- 4. Trivy secret scan"; $TRIVY image --input /work/leaky.tar --scanners
 Write `~/codekerdos/labs/0025/leak-report.md` with one section per leak path: **history**, **config/inspect**,
 **layer**, **scanner** — what you ran, what you found, and how to prevent it. Ticket DKR-405 is done.
 
+<details>
+<summary>✅ <b>Click to view</b> — answer: the complete <code>leak-report.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0025/leak-report.md <<'EOF'
+# Leak report — ob/leaky:1
+
+Four ways the secrets in ob/leaky:1 can be read by anyone who has the image. Values are shown shortened.
+
+## 1. Image history (build arguments)
+- Ran: `docker image history ob/leaky:1 --no-trunc --format '{{.CreatedBy}}' | grep PIP_TOKEN`
+- Found: `RUN |1 PIP_TOKEN=ghp_FAKE… /bin/sh -c echo "installing private packages with ${PIP_TOKEN}"` — the build
+  argument is recorded in plain text in the history of every layer built after `ARG`.
+- Prevent: never pass secrets with `--build-arg`; use `docker build --secret id=…` and
+  `RUN --mount=type=secret,id=…`, which exist only for that one RUN and are never stored.
+
+## 2. Image config (docker image inspect)
+- Ran: `docker image inspect ob/leaky:1 --format '{{range .Config.Env}}{{println .}}{{end}}'`
+- Found: `DB_PASSWORD=Sup3r…-in-env` — every `ENV` value is stored in the image config for ever and printed by
+  inspect (and inherited by every container).
+- Prevent: no secrets in `ENV`; give them at run time as files (`*_FILE` + a mounted secret file).
+
+## 3. Layer contents
+- Ran: `docker save ob/leaky:1`, unpacked it, and listed every layer blob with `tar -tf` for `app/.env`.
+- Found: `app/.env` with `DB_PASSWORD=Sup3r…-from-dotenv` in the layer made by `COPY .env`. The later
+  `rm /app/.env` only added a new layer that hides the file; the old layer still contains it.
+- Prevent: keep `.env` and secret files out of the build context (`.dockerignore`), never COPY them; deleting in
+  a later step never removes data from an earlier layer.
+
+## 4. Scanner (Trivy secret scan)
+- Ran: `$TRIVY image --input /work/leaky.tar --scanners secret`
+- Found: at least one secret finding (the GitHub-style `ghp_…` token pattern).
+- Prevent: run `--scanners secret` in the CI gate on every image before it is pushed, and run
+  `docker build --check` (it warns `SecretsUsedInArgOrEnv`).
+
+## What to do now
+Treat all three values as leaked: delete `ob/leaky:1` everywhere it was pushed and rotate the token and both
+passwords.
+EOF
+for w in history inspect layer scan; do grep -qi "$w" ~/codekerdos/labs/0025/leak-report.md && echo "✔ $w"; done
+```
+
+</details>
+
 ---
 
 ## Part B — Runtime Environment Variables Are Not Secret Either  ·  ~10 min
@@ -597,12 +641,111 @@ cd "$WORK" && ./break.sh
 ```
 
 <details>
-<summary>💡 <b>Click to view</b> — hints</summary>
+<summary>✅ <b>Click to view</b> — answers for INC-1 to INC-4, with the exact commands</summary>
 
-- `docker inspect` and `docker logs` answer most questions here.
-- Compare the `_FILE` path with the mount target, character by character.
-- Rotation has **two** sides: the file the app reads, and the password the database expects.
-- For INC-4: `docker image history --no-trunc`, then rebuild using `--secret` and `RUN --mount=type=secret`.
+Run each block in your terminal. Expected: INC-1 and INC-4 end with `0`; INC-2 prints `ready to accept connections`; INC-3 shows `connected` health on both 8011 and 8010.
+
+**INC-1 — the payment key is visible to anyone who can run docker**
+
+`-e` puts the key in the container's config: `docker inspect ob-break-stripe` prints `STRIPE_SECRET_KEY=sk_live_…`, and so do `docker exec ob-break-stripe env` and `/proc/1/environ`. Move it to a file the app reads, then rotate the key (it has been exposed):
+
+```bash
+export WORK=~/codekerdos/labs/0025; cd "$WORK"
+docker inspect ob-break-stripe --format '{{range .Config.Env}}{{println .}}{{end}}' | grep STRIPE
+( umask 077; printf '%s' 'sk_live_FAKE51HxQ2eZvKYlo2C8' > secrets/stripe_secret_key )
+docker rm -f ob-break-stripe
+docker run -d --name ob-break-stripe --label lab=0025-break \
+  -e STRIPE_SECRET_KEY_FILE=/run/secrets/stripe_secret_key \
+  -v "$WORK/secrets/stripe_secret_key:/run/secrets/stripe_secret_key:ro" nginx:1.30-alpine
+docker inspect ob-break-stripe | grep -c sk_live || true
+```
+
+**INC-2 — the _FILE path and the mount don't match**
+
+`docker logs ob-break-pg` shows the entrypoint can't read `/run/secrets/db-password` (`No such file or directory`). `POSTGRES_PASSWORD_FILE` says `db-password` (dash), the mount target is `db_password` (underscore). Recreate with matching names:
+
+```bash
+export WORK=~/codekerdos/labs/0025; cd "$WORK"
+docker logs ob-break-pg 2>&1 | tail -3
+docker inspect ob-break-pg --format '{{range .Config.Env}}{{println .}}{{end}}{{range .Mounts}}{{.Destination}}{{println}}{{end}}' | grep -E 'FILE|secrets'
+docker rm -f ob-break-pg
+docker run -d --name ob-break-pg --label lab=0025-break --network ob-secrets-net -e POSTGRES_USER=catalog \
+  -e POSTGRES_PASSWORD_FILE=/run/secrets/db_password -v "$WORK/broken/secrets/db_password:/run/secrets/db_password:ro" \
+  -v ob-break-pgdata:/var/lib/postgresql/data postgres:17-alpine
+sleep 8; docker logs ob-break-pg 2>&1 | grep -m1 'ready to accept connections'
+```
+
+**INC-3 — half a rotation: new password in the file, old one in the database**
+
+`docker logs ob-break-rotate` shows `password authentication failed for user "catalog"`, then it gives up (`on-failure:2`). The file has a new password, but Postgres still has the old one: a rotation has **two** sides. Do the database side, and keep the main lab's files in step so `ob-catalog-db` keeps working:
+
+```bash
+export WORK=~/codekerdos/labs/0025; cd "$WORK"
+docker logs ob-break-rotate 2>&1 | grep -m1 -i 'authentication'
+NEWPW=$(sed -E 's#^postgresql://catalog:([^@]+)@.*#\1#' broken/secrets/db_url_rotated)
+docker exec ob-postgres psql -U catalog -d catalog -c "ALTER USER catalog PASSWORD '$NEWPW';"
+printf '%s\n' "$NEWPW" > secrets/db_password
+printf 'postgresql://catalog:%s@ob-postgres:5432/catalog\n' "$NEWPW" > secrets/db_url; unset NEWPW
+docker start ob-break-rotate; sleep 12
+curl -s http://localhost:8011/health; echo
+curl -s http://localhost:8010/health; echo
+```
+
+**INC-4 — the token is in the image history**
+
+`docker image history --no-trunc ob-break-buildarg:1` shows `RUN |1 REPORTS_API_TOKEN=rpt_FAKE_93hd72kk1 …`. Answer: **no**, don't publish; rotate the token. Fixed Dockerfile with a build secret:
+
+```bash
+export WORK=~/codekerdos/labs/0025; cd "$WORK"
+docker image history --no-trunc ob-break-buildarg:1 | grep -c rpt_FAKE
+cat > broken/buildarg/Dockerfile <<'EOF'
+# syntax=docker/dockerfile:1
+FROM nginx:1.30-alpine
+RUN --mount=type=secret,id=reports_api_token \
+    echo "fetching report templates with $(cat /run/secrets/reports_api_token)" > /dev/null
+EOF
+( umask 077; printf '%s' 'rpt_FAKE_93hd72kk1' > secrets/reports_api_token )
+docker build -q --secret id=reports_api_token,src="$WORK/secrets/reports_api_token" -t ob-break-buildarg:2 broken/buildarg
+docker image history --no-trunc ob-break-buildarg:2 | grep -c rpt_FAKE || true
+```
+
+</details>
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the complete <code>incidents.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0025/incidents.md <<'EOF'
+# Incidents — lab 0025
+
+## INC-1 — payment key exposed
+Symptom: docker inspect ob-break-stripe printed STRIPE_SECRET_KEY=sk_live_… in Config.Env; docker exec env showed it too
+Cause: the key was given with -e, so it is stored in the container config and visible to anyone with access to the Docker API, inspect output, support bundles and child processes
+Fix: wrote the key to secrets/stripe_secret_key (600), recreated the container with STRIPE_SECRET_KEY_FILE and a read-only file mount (inspect now shows 0 matches), and rotated the key at the provider
+Prevent: secrets only as files (*_FILE); never -e or environment: for secrets
+
+## INC-2 — ob-break-pg exits at once
+Symptom: docker logs ob-break-pg: the entrypoint could not read /run/secrets/db-password: No such file or directory
+Cause: POSTGRES_PASSWORD_FILE pointed to /run/secrets/db-password (dash) but the file was mounted at /run/secrets/db_password (underscore)
+Fix: recreated the container with POSTGRES_PASSWORD_FILE=/run/secrets/db_password; Postgres logged ready to accept connections
+Prevent: define secret names once (Compose secrets:) instead of typing paths twice
+
+## INC-3 — ob-break-rotate keeps failing after a rotation
+Symptom: docker logs: password authentication failed for user "catalog"; the restart policy gave up after 2 tries
+Cause: only the file was rotated; Postgres reads POSTGRES_PASSWORD_FILE only when the database is first created, so the database still expected the old password
+Fix: ALTER USER catalog PASSWORD to the new value in ob-postgres, updated secrets/db_password and secrets/db_url to match, started ob-break-rotate; /health on 8011 and 8010 is connected
+Prevent: rotate in order: database first, then the secret files, then restart apps that read secrets only at start
+
+## INC-4 — build-arg token in the image
+Symptom: docker image history --no-trunc ob-break-buildarg:1 showed RUN |1 REPORTS_API_TOKEN=rpt_FAKE_93hd72kk1
+Cause: ARG values are recorded in the image history of the RUN that uses them, so the token ships with the image
+Fix: not published; rotated the token; rebuilt with RUN --mount=type=secret,id=reports_api_token and docker build --secret (history shows 0 matches)
+Prevent: build secrets only via --secret; docker build --check and a secret scan in CI
+EOF
+grep -c '^## INC-' ~/codekerdos/labs/0025/incidents.md
+```
+
+The last command must print `4`.
 
 </details>
 
@@ -682,6 +825,37 @@ cd "$WORK" && ./verify.sh
 
 `verify-result.txt`, `leak-report.md`, `incidents.md`, and `evidence.md` with the Step 6 inspect loop
 output, the Step 7 rotation output and the Step 9 zero counts. **Never** submit the `secrets/` folder.
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: <code>evidence.md</code> captured from your running lab (paste the whole block into your terminal)</summary>
+
+```bash
+export WORK=~/codekerdos/labs/0025; cd "$WORK"
+PW=$(cat "$WORK/secrets/db_password"); TOKEN=$(cat "$WORK/secrets/pip_index_token" 2>/dev/null)
+{
+echo "# Lab 0025 — evidence"; echo
+echo "## Step 6: inspect loop"; echo '```text'
+for c in ob-postgres ob-catalog-db; do
+  if docker inspect "$c" | grep -q "$PW"; then echo "$c: PASSWORD VISIBLE in docker inspect"; else echo "$c: password not in docker inspect"; fi
+done
+docker exec ob-catalog-db sh -c 'ls -l /run/secrets/; tr "\0" "\n" < /proc/1/environ | grep -c postgresql:// || true'
+echo '```'; echo
+echo "## Step 7: after the rotation"; echo '```text'
+curl -s http://localhost:8010/health; echo
+curl -s http://localhost:8010/products | head -c 80; echo
+echo '```'; echo
+echo "## Step 9: zero counts for the build token"; echo '```text'
+echo "history: $(docker image history orbitbazaar/catalog-api:1.0.3-private --no-trunc | grep -c "$TOKEN")"
+echo "inspect: $(docker image inspect orbitbazaar/catalog-api:1.0.3-private | grep -c "$TOKEN")"
+echo "files in the saved image: $(grep -rl "$TOKEN" "$WORK/private-x" 2>/dev/null | wc -l)"
+echo '```'
+} > "$WORK/evidence.md"; unset PW TOKEN
+cat "$WORK/evidence.md"
+```
+
+The passwords and the token are only compared, never written into `evidence.md`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

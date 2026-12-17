@@ -1617,16 +1617,97 @@ cd "$WORK" && ./break.sh
 ```
 
 <details>
-<summary>💡 <b>Click to view</b> — hints</summary>
+<summary>✅ <b>Click to view</b> — answers for INC-1 to INC-4, with the exact commands</summary>
 
-- INC-1: `aws ec2 describe-security-groups` shows the rule. Was anything *listening* on 22? (`sudo ss -tlnp` on the
-  server — Ubuntu runs sshd, but there is no key pair on this instance.) Who changed the group? CloudTrail
-  `AuthorizeSecurityGroupIngress` events answer that in a real account.
-- INC-2: `docker compose -p orbit-bazaar-prod ps`, then `logs catalog-api`. Who owns `secrets/db_url`, and
-  which user does catalog-api run as (`compose.secure.yaml`)?
-- INC-3: which file tells Docker to use the ECR credential helper? `cat ~/.docker/config.json`.
-- INC-4: compare `sha256sum /opt/orbit-bazaar/cosign.pub` with `~/codekerdos/labs/0028/cosign.pub` on the laptop.
-  A signature is only checked against the key you trust.
+INC-1 runs on the **laptop**; INC-2 to INC-4 run on the **server** (`aws ssm start-session --region "$AWS_REGION" --target "$(cat ~/codekerdos/labs/0028/instance-id.txt)"`, then `sudo -iu ubuntu`). Expected: INC-1 ends with `0` rules; INC-2 prints `"version":"1.3…"`; INC-3's pull succeeds; INC-4 shows `VERIFIED` for every image.
+
+**INC-1 — port 22 open to the world**
+
+The rule exists (`describe-security-groups` shows `22` from `0.0.0.0/0`). Ubuntu runs `sshd`, so the port was reachable, but the instance has **no key pair** and Ubuntu cloud images disable password logins, so nobody could log in. Close it (laptop), then check the server's SSH log:
+
+```bash
+export WORK=~/codekerdos/labs/0028 AWS_REGION=ap-south-1; cd "$WORK"
+IID=$(cat instance-id.txt)
+SG=$(aws ec2 describe-instances --region "$AWS_REGION" --instance-ids "$IID" --query 'Reservations[0].Instances[0].SecurityGroups[0].GroupId' --output text)
+aws ec2 describe-security-groups --region "$AWS_REGION" --group-ids "$SG" --query 'SecurityGroups[0].IpPermissions'
+aws ec2 revoke-security-group-ingress --region "$AWS_REGION" --group-id "$SG" --protocol tcp --port 22 --cidr 0.0.0.0/0
+aws ec2 describe-security-groups --region "$AWS_REGION" --group-ids "$SG" --query 'length(SecurityGroups[0].IpPermissions)'
+# then, on the server (aws ssm start-session):  sudo journalctl -u ssh --since "2 hours ago" | grep -cE 'Accepted (publickey|password)'   → 0
+```
+
+**INC-2 — 502: the API can't read its secret**
+
+On the server, `docker compose -p orbit-bazaar-prod logs catalog-api` shows `Permission denied` on `/run/secrets/db_url`: the file is now owned by **root** with mode `600`, and catalog-api runs as the `ubuntu` UID/GID (`compose.secure.yaml`, `HOST_UID`). Give it back to `ubuntu` and restart the API (on the server):
+
+```bash
+sudo chown ubuntu:ubuntu /opt/orbit-bazaar/secrets/db_url && sudo chmod 600 /opt/orbit-bazaar/secrets/db_url
+ls -l /opt/orbit-bazaar/secrets/db_url
+docker restart $(docker ps -q --filter label=com.docker.compose.service=catalog-api)
+sleep 15; curl -s http://127.0.0.1:9080/api/catalog/version; echo
+```
+
+**INC-3 — no basic auth credentials from ECR**
+
+`cat ~/.docker/config.json` prints `{}`: the `credHelpers` entry that tells Docker to use `ecr-login` (the instance role) is gone, so Docker sends no credentials. Write it back (on the server, as `ubuntu`):
+
+```bash
+export AWS_REGION=ap-south-1
+ECR="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.$AWS_REGION.amazonaws.com"
+printf '{ "credHelpers": { "%s": "ecr-login" } }\n' "$ECR" > ~/.docker/config.json && chmod 600 ~/.docker/config.json
+cat ~/.docker/config.json
+docker pull "$ECR/ob/catalog-api:1.3.0" | tail -1
+```
+
+**INC-4 — every image REJECTED: the trusted key was swapped**
+
+ECR is fine. `sha256sum /opt/orbit-bazaar/cosign.pub` on the server differs from `sha256sum ~/codekerdos/labs/0028/cosign.pub` on the laptop: someone installed another public key, so no signature matches. Re-install the trusted key from the bootstrap bundle (on the server, as `ubuntu`) and deploy again:
+
+```bash
+export AWS_REGION=ap-south-1
+B="ob-releases-$(aws sts get-caller-identity --query Account --output text)-$AWS_REGION"
+aws s3 cp --region "$AWS_REGION" --only-show-errors "s3://$B/bootstrap/bootstrap.tar.gz" - | tar -xzO cosign.pub > /tmp/cosign.pub
+sha256sum /tmp/cosign.pub /opt/orbit-bazaar/cosign.pub      # compare /tmp/cosign.pub with the laptop's sha256sum
+install -m 444 /tmp/cosign.pub /opt/orbit-bazaar/cosign.pub && rm /tmp/cosign.pub
+/opt/orbit-bazaar/bin/deploy.sh 1.3.0 2>&1 | tail -6
+```
+
+</details>
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the complete <code>incidents.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0028/incidents.md <<'EOF'
+# Incidents — lab 0028
+
+## INC-1 — Security Hub: port 22 open to 0.0.0.0/0
+Symptom: ob-docker-host-sg had an inbound rule tcp 22 from 0.0.0.0/0; sshd was listening
+Cause: an automation mistake (in a real account CloudTrail AuthorizeSecurityGroupIngress shows who) added the rule; the instance has no key pair and password login is disabled, and the ssh journal shows no Accepted logins, so it was reachable but not entered
+Fix: revoked the rule; the security group has 0 inbound rules again; access stays through SSM Session Manager
+Prevent: an AWS Config rule or Security Hub control that alerts on 0.0.0.0/0, and SG changes only through code
+
+## INC-2 — storefront 502 on catalog requests
+Symptom: catalog-api logs showed Permission denied reading /run/secrets/db_url; the storefront returned 502
+Cause: secrets/db_url was chowned to root:root with mode 600, but catalog-api runs as the ubuntu UID/GID (HOST_UID in compose.secure.yaml), so it could not read its connection string
+Fix: chown ubuntu:ubuntu and chmod 600 on /opt/orbit-bazaar/secrets/db_url, restarted catalog-api; /api/catalog/version answers again
+Prevent: manage file ownership in deploy.sh and check it in ob-status; alert on 5xx from the storefront
+
+## INC-3 — ECR pull: no basic auth credentials
+Symptom: docker pull <ECR>/ob/catalog-api:1.3.0 said no basic auth credentials; ~/.docker/config.json was {}
+Cause: the credHelpers entry that makes Docker use amazon-ecr-credential-helper (the instance role) had been removed
+Fix: wrote { "credHelpers": { "<ECR>": "ecr-login" } } back to ~/.docker/config.json (600); the pull works without docker login
+Prevent: user data owns this file; detect drift by re-running the user-data step or checking the file in ob-status
+
+## INC-4 — deploy.sh 1.3.0 REJECTED for every image
+Symptom: every reference printed REJECTED and DEPLOY ABORTED; sha256sum of /opt/orbit-bazaar/cosign.pub differed from the laptop's cosign.pub
+Cause: the trusted public key on the server had been replaced with another key, so no signature could match — ECR and the images were fine
+Fix: re-installed cosign.pub from the bootstrap bundle in S3 after comparing checksums; deploy.sh 1.3.0 shows VERIFIED for all images
+Prevent: keep cosign.pub read-only and root-owned, record its checksum, and alert when it changes
+EOF
+grep -c '^## INC-' ~/codekerdos/labs/0028/incidents.md
+```
+
+The last command must print `4`.
 
 </details>
 

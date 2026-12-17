@@ -524,6 +524,49 @@ docker run --rm --entrypoint sh gcr.io/distroless/java21-debian12 -c 'echo hi' 2
 
 Write your choice and reasons in `evidence.md` — there is no single right answer.
 
+<details>
+<summary>✅ <b>Click to view</b> — answer: <code>evidence.md</code> (sizes and layers are filled in automatically; set your three times first)</summary>
+
+```bash
+export WORK=~/codekerdos/labs/0022
+# Your three "real" times from Part C: Step 4, Step 5 first build, Step 5 code-only rebuild
+T4="4m 30s"; T5A="4m 10s"; T5B="25s"
+sz() { docker image inspect "orbitbazaar/orders-api:$1" --format '{{.Size}}' 2>/dev/null | awk '{ printf "%.0f MB", $1 / 1000000 }'; }
+LAYERS=$(diff <(docker image inspect orbitbazaar/orders-api:1.0.0 --format '{{range .RootFS.Layers}}{{println .}}{{end}}') \
+              <(docker image inspect orbitbazaar/orders-api:1.0.1 --format '{{range .RootFS.Layers}}{{println .}}{{end}}') | grep -c '^[<>]')
+cat > "$WORK/evidence.md" <<EOF
+# Lab 0022 — evidence
+
+## Image sizes
+| Image | Size |
+|---|---|
+| orbitbazaar/orders-api:naive | $(sz naive) |
+| orbitbazaar/orders-api:stage2 | $(sz stage2) |
+| orbitbazaar/orders-api:1.0.1 | $(sz 1.0.1) |
+
+## Build times (Part C)
+| Build | Time |
+|---|---|
+| Step 4: code change, single cache-less RUN mvn | $T4 |
+| Step 5: first build with dependency layer + cache mount | $T5A |
+| Step 5: code-only rebuild (dependency step CACHED) | $T5B |
+
+## Step 6 push
+Pushing 1.0.1 printed "Layer already exists" for the base and the dependencies layers; only the small
+application layer was uploaded. The layer lists of 1.0.0 and 1.0.1 differ in $LAYERS line(s) (one < and one >).
+
+## Runtime base choice
+eclipse-temurin:21-jre-alpine: it is the smallest of the three with a shell and wget, so the HEALTHCHECK and
+docker exec debugging work, and it gets regular security updates. distroless/java21 has a smaller attack
+surface but no shell, so health checks and debugging need extra tools; the Ubuntu JRE is the biggest.
+EOF
+cat "$WORK/evidence.md"
+```
+
+Only the three `T…` values are yours to set: copy the `real` lines from your `time` outputs.
+
+</details>
+
 ### ⭐ Step 8 — Run It Like Production
 
 ```bash
@@ -623,13 +666,100 @@ cd "$WORK" && ./break.sh
 ```
 
 <details>
-<summary>💡 <b>Click to view</b> — hints</summary>
+<summary>✅ <b>Click to view</b> — answers for INC-1 to INC-4, with the exact fixes</summary>
 
-- `COPY --from=` takes a **stage name** (or number, or image) — check what the stage is called.
-- `UnsupportedClassVersionError … class file version 65.0` means "compiled for Java 21, run on an
-  older Java".
-- In stage `build`, `WORKDIR` is `/src` — where does Maven put `target/`?
-- `FROM build` starts the runtime from the **build** stage — with everything in it.
+Run each block in your terminal. When all four `ob-break-<n>:fixed` images exist, write `incidents.md` (next block), then `./break.sh reset`.
+
+**INC-1 — COPY --from names a stage that doesn't exist**
+
+The build fails at the `COPY --from=builder` line: Docker can't find a stage called `builder`, so it tries to pull an **image** called `builder` (`docker.io/library/builder`) and fails. The first stage is named `AS build`. Fix the name:
+
+```bash
+export WORK=~/codekerdos/labs/0022; cd "$WORK"
+sed -i 's/COPY --from=builder/COPY --from=build/' broken/1/Dockerfile
+grep -n -- "--from=" broken/1/Dockerfile
+docker build -t ob-break-1:fixed broken/1
+```
+
+**INC-2 — The runtime Java is older than the compiler**
+
+`docker run --rm <image>` stops with `UnsupportedClassVersionError … class file version 65.0 … only recognizes class file versions up to 61.0`. 65 = Java **21** (Maven compiles with the JDK 21 image), 61 = Java **17** (the runtime base was changed to `17-jre-alpine`). Put the runtime back on Java 21:
+
+```bash
+export WORK=~/codekerdos/labs/0022; cd "$WORK"
+sed -i 's#eclipse-temurin:17-jre-alpine#eclipse-temurin:21-jre-alpine#' broken/2/Dockerfile
+docker build -t ob-break-2:fixed broken/2
+docker run --rm --entrypoint java ob-break-2:fixed -version 2>&1 | head -1
+```
+
+**INC-3 — COPY --from uses the wrong path**
+
+The build fails with `"/target/orders-api.jar": not found`. In stage `build`, `WORKDIR` is `/src`, so Maven writes the jar to `/src/target/`, not `/target/`:
+
+```bash
+export WORK=~/codekerdos/labs/0022; cd "$WORK"
+sed -i 's#COPY --from=build /target/#COPY --from=build /src/target/#' broken/3/Dockerfile
+docker build -t ob-break-3:fixed broken/3
+```
+
+**INC-4 — The runtime stage starts FROM the build stage**
+
+`FROM build` starts the final image from the **build** stage, with Maven, the JDK, the sources and the download cache in it, so it is as big as the naive image. The runtime stage must start from a JRE and copy only the jar:
+
+```bash
+export WORK=~/codekerdos/labs/0022; cd "$WORK"
+cat > broken/4/Dockerfile <<'EOF'
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /src
+COPY . .
+RUN mvn -B -q package -DskipTests
+
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+COPY --from=build /src/target/orders-api.jar app.jar
+CMD ["java", "-jar", "app.jar"]
+EOF
+docker build -t ob-break-4:fixed broken/4
+docker image ls ob-break-4 --format '{{.Tag}}  {{.Size}}'
+```
+
+</details>
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the complete <code>incidents.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0022/incidents.md <<'EOF'
+# Incidents — lab 0022
+
+## INC-1 — build fails after renaming a stage
+Symptom: docker build in broken/1 failed at COPY --from=builder: Docker tried to pull an image called builder (docker.io/library/builder)
+Cause: the first stage is named AS build; --from=builder named a stage that does not exist, so Docker treated it as an image name
+Fix: changed it to COPY --from=build and built ob-break-1:fixed
+Prevent: keep stage names short and fixed; build every Dockerfile change in CI
+
+## INC-2 — container exits after one second
+Symptom: docker run of the broken/2 image exited with UnsupportedClassVersionError: class file version 65.0, runtime only knows up to 61.0
+Cause: the jar was compiled with Java 21 (version 65) but the runtime base was changed to eclipse-temurin:17-jre-alpine (Java 17, version 61)
+Fix: set the runtime base back to eclipse-temurin:21-jre-alpine, built ob-break-2:fixed; java -version shows 21
+Prevent: compile and run on the same Java major version; pin both images together
+
+## INC-3 — COPY --from fails
+Symptom: docker build in broken/3 failed with "/target/orders-api.jar": not found
+Cause: in the build stage WORKDIR is /src, so Maven writes /src/target/orders-api.jar; the COPY used /target/
+Fix: changed the path to COPY --from=build /src/target/orders-api.jar and built ob-break-3:fixed
+Prevent: use absolute paths that match the build stage's WORKDIR
+
+## INC-4 — multi-stage image still about 800 MB
+Symptom: the broken/4 image was as big as the naive one (about 800 MB) and still contained mvn and javac
+Cause: FROM build started the runtime stage from the build stage, so Maven, the JDK, the sources and the cache all shipped
+Fix: started the runtime stage FROM eclipse-temurin:21-jre-alpine and copied only the jar; ob-break-4:fixed is about 200 MB
+Prevent: the last FROM must be a runtime image; check image size and tools in CI (like verify.sh does)
+EOF
+grep -c '^## INC-' ~/codekerdos/labs/0022/incidents.md
+```
+
+The last command must print `4`.
 
 </details>
 

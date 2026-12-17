@@ -303,11 +303,25 @@ docker build -t ob/site:1.2 .
    `docker run --rm ob/site:1.2 cat /usr/share/nginx/html/index.html | head -3`
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3, with the commands</summary>
 
-The error says something like `failed to compute cache key: "/index.html": not found`. `*.html` in
-`.dockerignore` removes **every** HTML file from the context **before** the build starts, so `COPY` has
-nothing to copy. Delete that line (or be more specific, e.g. `backup/*.html`), then build again.
+1. The `COPY index.html /usr/share/nginx/html/index.html` step fails with an error like
+   `failed to compute cache key: failed to calculate checksum of ref …: "/index.html": not found`.
+2. `*.html` in `.dockerignore` removes **every** HTML file from the build context **before** the build
+   starts, so the builder never receives `index.html`.
+3. Remove that line, build, and prove it (block below). The build succeeds and `cat` prints the first
+   lines of the page.
+
+```bash
+cd ~/codekerdos/labs/0008/site
+cat > .dockerignore <<'EOF'
+# keep the context small
+*.tar
+.git
+EOF
+docker build -t ob/site:1.2 .
+docker run --rm ob/site:1.2 cat /usr/share/nginx/html/index.html | head -3
+```
 
 </details>
 
@@ -319,6 +333,22 @@ Fix:     <what you did, and how you proved it works>
 EOF
 code ~/codekerdos/labs/0008/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0008/incident.md <<'EOF'
+Symptom: docker build -t ob/site:1.2 . failed at the COPY index.html step with "/index.html": not found, although ls -l showed index.html in the folder
+Cause:   the new .dockerignore had the line *.html, which removes every HTML file from the build context before the build starts, so COPY had nothing to copy
+Fix:     removed *.html from .dockerignore (kept *.tar and .git), rebuilt ob/site:1.2, and docker run --rm ob/site:1.2 cat /usr/share/nginx/html/index.html shows the page
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0008/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

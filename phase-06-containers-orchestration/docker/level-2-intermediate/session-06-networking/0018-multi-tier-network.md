@@ -240,19 +240,24 @@ docker logs --tail 3 ob-web
 3. Fix it so the whole chain works again: `curl -s http://localhost:8080/api/` returns `+PONG`.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3, with the commands</summary>
 
-The log says `host not found in upstream "ob-api"`. Nginx resolves `proxy_pass` hostnames **when it
-starts**; if a name can't be resolved, it refuses to start, and the restart policy keeps retrying. The new
-`ob-api` is on the default `bridge`, not `ob-back`. Move it:
-
-```bash
-docker network disconnect bridge ob-api
-docker network connect ob-back ob-api
-```
-
-Within a few seconds the restart policy starts `ob-web` successfully. (Recreating `ob-api` with
-`--network ob-back` works too, and is what a Compose file guarantees: Session 7.)
+1. `ob-web` is `Restarting`, and its log says `[emerg] … host not found in upstream "ob-api" in
+   /etc/nginx/conf.d/default.conf`. Nginx resolves `proxy_pass` host names **when it starts**; if one can't be
+   resolved, it refuses to start, and the restart policy keeps retrying.
+2. ```bash
+   docker inspect ob-api --format '{{range $n, $v := .NetworkSettings.Networks}}{{$n}} {{end}}'
+   ```
+   It prints `bridge`. `ob-web` resolves `ob-api` on `ob-back`, so the name doesn't exist for it.
+3. Move the API to `ob-back`, and prove the chain:
+   ```bash
+   docker network disconnect bridge ob-api
+   docker network connect ob-back ob-api
+   sleep 10
+   docker ps --filter name=ob-web --format '{{.Names}}: {{.Status}}'
+   curl -s http://localhost:8080/api/; echo
+   ```
+   `ob-web` is `Up`, and `curl` returns `+PONG`.
 
 </details>
 
@@ -264,6 +269,22 @@ Fix:     <what you did, and how you proved it works>
 EOF
 code ~/codekerdos/labs/0018/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0018/incident.md <<'EOF'
+Symptom: after the redeploy ob-web kept restarting and logged [emerg] host not found in upstream "ob-api"; the whole shop was down
+Cause:   ob-api was recreated without --network ob-back, so it was on the default bridge; Nginx resolves proxy_pass names when it starts and refuses to start if a name is unknown
+Fix:     docker network disconnect bridge ob-api and docker network connect ob-back ob-api; the restart policy started ob-web and curl http://localhost:8080/api/ returns +PONG
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0018/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

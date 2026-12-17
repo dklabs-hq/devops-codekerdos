@@ -221,6 +221,112 @@ code ~/codekerdos/labs/0021/blog/compose.yaml
 
 </details>
 
+<details>
+<summary>✅ <b>Click to view</b> — answer: the complete <code>compose.yaml</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0021/blog/compose.yaml <<'EOF'
+name: ob-blog
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+x-wp-db-env: &wp-db-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_NAME: wordpress
+  WORDPRESS_DB_USER: wordpress
+  WORDPRESS_DB_PASSWORD_FILE: /run/secrets/db_password
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+      MYSQL_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_root_password, db_password]
+    volumes:
+      - db-data:/var/lib/mysql
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root --password=\"$$(cat /run/secrets/db_root_password)\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    logging: *logging
+    labels:
+      app: orbit-bazaar-blog
+      owner: content-team
+
+  blog:
+    build: ./wordpress
+    image: ob/blog:${BLOG_VERSION:?set BLOG_VERSION in .env}
+    environment: *wp-db-env
+    secrets: [db_password]
+    volumes:
+      - wp-html:/var/www/html
+    ports:
+      - "127.0.0.1:8080:80"
+    networks: [frontend, backend]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    logging: *logging
+    labels:
+      app: orbit-bazaar-blog
+      owner: content-team
+
+  wpcli:
+    image: wordpress:cli-2-php8.4
+    profiles: [tools]
+    user: "33:33"
+    environment: *wp-db-env
+    secrets: [db_password]
+    volumes:
+      - wp-html:/var/www/html
+    networks: [backend]
+
+networks:
+  frontend: {}
+  backend:
+    internal: true
+
+volumes:
+  db-data: {}
+  wp-html: {}
+
+secrets:
+  db_root_password: { file: ./secrets/db_root_password.txt }
+  db_password:      { file: ./secrets/db_password.txt }
+EOF
+cd ~/codekerdos/labs/0021/blog && docker compose config --quiet && echo "valid"
+```
+
+| Requirement | Where it is |
+|---|---|
+| B2 | `build: ./wordpress` + `image: ob/blog:${BLOG_VERSION:?…}` (`:?` makes it required) |
+| B3 | Only `blog` has `ports`, bound to `127.0.0.1:8080` |
+| B4 | `backend` is `internal: true`; `db` only on `backend`; `blog` on both; `wpcli` on `backend` |
+| B5–B7 | Passwords only as `*_FILE` variables pointing at `/run/secrets/…` |
+| B9 | `depends_on: db: condition: service_healthy` |
+| B10 | `restart`, `deploy.resources.limits.memory`, the `*logging` anchor, `app` and `owner` labels |
+| B11 | `user: "33:33"`, the same `*wp-db-env` anchor and `db_password` secret, the `wp-html` volume |
+
+</details>
+
 Check your file, then start the stack:
 
 ```bash
@@ -340,20 +446,27 @@ curl -s http://localhost:8080/ | grep -io 'error establishing a database connect
    any posts, and prove the blog is healthy again. Then delete `/tmp/ob-old-db-password.txt`.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3, with the commands</summary>
 
-`MYSQL_PASSWORD_FILE` is used **only when the data folder is empty**: the first start. The `db-data` volume
-already holds the user with the old password, so MySQL ignores the new file, and WordPress now sends a
-password MySQL doesn't accept. Change the password **inside** MySQL to match the new file:
-
-```bash
-docker compose exec -T db sh -c 'mysql -uroot -p"$(cat /run/secrets/db_root_password)" \
-  -e "ALTER USER '"'"'wordpress'"'"'@'"'"'%'"'"' IDENTIFIED BY '"'"'$(cat /run/secrets/db_password)'"'"'; FLUSH PRIVILEGES;"'
-docker compose restart blog
-```
-
-(The odd quoting passes single quotes through two shells.) Real rotations do this in the database **first**,
-then update the secret and restart the app, so there's no outage.
+1. `blog` is `(unhealthy)`: its health check loads `wp-login.php`, which fails, and the page says
+   `Error establishing a database connection`. `db` is `(healthy)`.
+2. `MYSQL_PASSWORD_FILE` is used **only when the data folder is empty** (the first start), like lab 0014's
+   init scripts. The `db-data` volume already holds the `wordpress` user with the **old** password, so MySQL
+   ignored the new file, and WordPress now sends a password MySQL doesn't accept.
+3. Change the password **inside** MySQL to match the new file, restart the blog, and prove it:
+   ```bash
+   cd ~/codekerdos/labs/0021/blog
+   docker compose exec -T db sh -c 'mysql -uroot -p"$(cat /run/secrets/db_root_password)" \
+     -e "ALTER USER '"'"'wordpress'"'"'@'"'"'%'"'"' IDENTIFIED BY '"'"'$(cat /run/secrets/db_password)'"'"'; FLUSH PRIVILEGES;"'
+   docker compose restart blog
+   sleep 40; docker compose ps
+   docker compose exec -T db sh -c 'mysql -uwordpress -p"$(cat /run/secrets/db_password)" -N -e "SELECT COUNT(*) FROM wp_posts WHERE post_status='"'"'publish'"'"'" wordpress'
+   curl -s http://localhost:8080/ | grep -o '<title>.*</title>'
+   rm /tmp/ob-old-db-password.txt
+   ```
+   `blog` is `(healthy)`, the `wordpress` user logs in with the new password, the posts are still there, and
+   the title is `Orbit Bazaar Blog`. (The odd quoting passes single quotes through two shells. Real rotations
+   change the database **first**, then the secret file, then restart the app: no outage.)
 
 </details>
 
@@ -365,6 +478,22 @@ Fix:     <what you did, and how you proved it works>
 EOF
 code ~/codekerdos/labs/0021/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0021/incident.md <<'EOF'
+Symptom: after writing a new secrets/db_password.txt and running docker compose up -d --force-recreate, blog was unhealthy and the page said "Error establishing a database connection"; db was healthy
+Cause:   MYSQL_PASSWORD_FILE is only used when the data folder is empty; the db-data volume already had the wordpress user with the old password, so MySQL kept it while WordPress sent the new one
+Fix:     ran ALTER USER 'wordpress'@'%' IDENTIFIED BY the new secret inside db, then docker compose restart blog; blog is healthy again, the posts are still there, and /tmp/ob-old-db-password.txt is deleted
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0021/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ---
 
@@ -385,6 +514,105 @@ Write `~/codekerdos/labs/0021/blog/RUNBOOK.md` with these sections (use real com
 | **Rotate the DB password** | The no-outage order from Part E |
 | **Troubleshooting** | At least three symptoms with causes and fixes from this project |
 | **AI usage note** *(only if you used AI)* | Tool, what for, what you changed, how you verified it ([AI guidelines](../../../../ai-guidelines.md)) |
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: a complete <code>RUNBOOK.md</code> (paste the whole block into your terminal)</summary>
+
+````bash
+cat > ~/codekerdos/labs/0021/blog/RUNBOOK.md <<'RUNBOOK_EOF'
+# Orbit Bazaar Blog — Runbook
+
+Project folder: `~/codekerdos/labs/0021/blog` · Compose project: `ob-blog` · Owner: content team
+
+## Architecture
+
+| Part | What |
+|---|---|
+| Services | `blog` (`ob/blog:${BLOG_VERSION}`, WordPress on Apache), `db` (`mysql:8.4`), `wpcli` (`wordpress:cli-2-php8.4`, profile `tools`, one-off tasks) |
+| Networks | `frontend` (blog only) and `backend` (**internal**: no internet; `db`, `blog`, `wpcli`) |
+| Volumes | `ob-blog_db-data` → `/var/lib/mysql`; `ob-blog_wp-html` → `/var/www/html` (shared with `wpcli`) |
+| Secrets | `secrets/db_root_password.txt`, `secrets/db_password.txt` (folder `700`), mounted at `/run/secrets/…` |
+| Published port | Only `blog`: `127.0.0.1:8080` → `80`. The database has no published port |
+
+## Start, stop and status
+
+```bash
+cd ~/codekerdos/labs/0021/blog
+docker compose up -d --build      # start (or apply changes)
+docker compose ps                 # healthy = db (healthy) and blog (healthy)
+docker compose logs --tail 50 blog
+docker compose stop               # stop, keep containers and data
+docker compose down               # remove containers and networks; volumes (data) stay
+```
+
+Healthy looks like: both services `Up … (healthy)`, and `curl -sI http://localhost:8080/ | head -1` returns `200`.
+
+## Back up
+
+```bash
+cd ~/codekerdos/labs/0021/blog
+STAMP=$(date +%Y%m%d-%H%M)
+docker compose exec -T db sh -c 'exec mysqldump --single-transaction -uroot -p"$(cat /run/secrets/db_root_password)" wordpress' > backups/wordpress-$STAMP.sql
+docker run --rm -v ob-blog_wp-html:/data:ro -v "$PWD/backups":/backup alpine:3.24 tar czf /backup/wp-content-$STAMP.tgz -C /data wp-content
+chmod 600 backups/*; echo "$STAMP" > backups/LATEST
+```
+
+Files go to `backups/`. Copy them off the machine every day (for example to an S3 bucket with `aws s3 cp`, or
+with `scp` to a backup server). A backup that only lives on the same disk is not a backup.
+
+## Restore
+
+1. Restore test first, into a throwaway MySQL (never into production first):
+   ```bash
+   docker run -d --name ob-blog-restore-test -e MYSQL_ROOT_PASSWORD=restore-test-only -e MYSQL_DATABASE=wordpress mysql:8.4
+   until docker exec ob-blog-restore-test mysqladmin ping -uroot -prestore-test-only --silent 2>/dev/null; do sleep 3; done
+   docker exec -i ob-blog-restore-test mysql -uroot -prestore-test-only wordpress < backups/wordpress-$(cat backups/LATEST).sql
+   docker exec ob-blog-restore-test mysql -uroot -prestore-test-only -N -e "SELECT COUNT(*) FROM wordpress.wp_posts;"
+   docker rm -f ob-blog-restore-test
+   ```
+2. Real restore: `docker compose stop blog`, then
+   `docker compose exec -T db sh -c 'exec mysql -uroot -p"$(cat /run/secrets/db_root_password)" wordpress' < backups/wordpress-<STAMP>.sql`
+3. Files: `docker run --rm -v ob-blog_wp-html:/data -v "$PWD/backups":/backup alpine:3.24 tar xzf /backup/wp-content-<STAMP>.tgz -C /data`
+4. `docker compose start blog`, check `docker compose ps` and the home page.
+
+## Upgrade
+
+1. Take a backup and run the restore test (above).
+2. Change one pinned version at a time: the `FROM` line in `wordpress/Dockerfile` (then raise `BLOG_VERSION`
+   in `.env`), or the `mysql:8.4` tag (only within a supported upgrade path; never skip major versions).
+3. `docker compose up -d --build`, wait for `(healthy)`, check the site and `wp-admin`.
+4. Roll back: put the old tag back and `docker compose up -d`; restore the backup if the database was changed.
+
+## Rotate the DB password
+
+No-outage order (the database first, the app second):
+
+```bash
+cd ~/codekerdos/labs/0021/blog
+NEW=$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 24)
+docker compose exec -T db sh -c "mysql -uroot -p\"\$(cat /run/secrets/db_root_password)\" -e \"ALTER USER 'wordpress'@'%' IDENTIFIED BY '$NEW'; FLUSH PRIVILEGES;\""
+printf '%s' "$NEW" > secrets/db_password.txt; unset NEW
+docker compose up -d --force-recreate blog
+```
+
+Never change only the secret file: MySQL reads `MYSQL_PASSWORD_FILE` only on the very first start.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Page says "Error establishing a database connection"; `blog` unhealthy | The `wordpress` user's password in MySQL doesn't match `secrets/db_password.txt` (file changed without `ALTER USER`) | Run the rotation's `ALTER USER` with the file's password, then `docker compose restart blog` |
+| `docker compose` fails: `required variable BLOG_VERSION is missing a value` | `.env` missing or empty | `echo "BLOG_VERSION=1.0.0" > .env` |
+| `blog` stays in `Created`, never starts | `db` never becomes healthy (wrong root password file, out of memory) | `docker compose logs db`; check the secret files and the 1G limit |
+| Uploads over 2 MB fail | Image built without `uploads.ini` | Rebuild: `docker compose up -d --build`; check with `php -r 'echo ini_get("upload_max_filesize");'` |
+| Port 8080 already in use | Another container or program on 8080 | `docker ps --filter publish=8080`; stop it or change the port mapping |
+RUNBOOK_EOF
+grep -ciE '^#+ .*(architecture|start|back ?up|restore|upgrade|rotat|troubleshoot)' ~/codekerdos/labs/0021/blog/RUNBOOK.md
+````
+
+The last command must print `7` (at least `6` passes). Add an **AI usage note** section only if you used AI.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

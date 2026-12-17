@@ -283,13 +283,26 @@ curl -sS http://localhost:3001/health; echo
 4. Fix it so `http://localhost:3001/health` answers.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–4, with the commands</summary>
 
-Inside a container, `127.0.0.1` means "this container only". Docker's port publishing forwards traffic
-to the container's **network interface**, not to its private loopback, so an app listening only on
-`127.0.0.1` can't be reached through `-p`. The health check runs **inside** the container, so it still
-passes. The app must listen on `0.0.0.0` (all interfaces) in containers. Remove the container and run it
-again without `-e HOST=127.0.0.1` (the app's default is `0.0.0.0`).
+1. `curl` fails (for example `curl: (56) Recv failure: Connection reset by peer`), yet `docker ps` says
+   `Up … (healthy)`.
+2. ```bash
+   docker logs ob-catalog-local
+   ```
+   It prints `catalog-api local listening on 127.0.0.1:3000`.
+3. Inside a container `127.0.0.1` means "this container only". `-p` forwards traffic to the container's
+   **network interface**, not to its private loopback. The health check runs **inside** the container, so it
+   still reaches `127.0.0.1:3000` and passes.
+4. Recreate it without `HOST=127.0.0.1` (the app's default is `0.0.0.0`):
+   ```bash
+   docker rm -f ob-catalog-local
+   docker run -d --name ob-catalog-local -p 3001:3000 -e APP_VERSION=local ob/catalog-api:1.0.1
+   sleep 5
+   docker logs ob-catalog-local
+   curl -sS http://localhost:3001/health; echo
+   ```
+   The log says `listening on 0.0.0.0:3000` and `curl` returns `{"status":"ok",…}`.
 
 </details>
 
@@ -301,6 +314,22 @@ Fix:     <what you did, and how you proved it works>
 EOF
 code ~/codekerdos/labs/0010/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0010/incident.md <<'EOF'
+Symptom: ob-catalog-local was Up (healthy) but curl http://localhost:3001/health failed (connection reset); docker logs said "listening on 127.0.0.1:3000"
+Cause:   -e HOST=127.0.0.1 made the app listen only on the container's own loopback; -p forwards to the container's network interface, so nothing answered, while the health check inside the container still passed
+Fix:     recreated ob-catalog-local without -e HOST=127.0.0.1 (default 0.0.0.0); docker logs shows listening on 0.0.0.0:3000 and curl http://localhost:3001/health returns "status":"ok"
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0010/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 Leave the fixed `ob-catalog-local` running for `verify.sh`.
 

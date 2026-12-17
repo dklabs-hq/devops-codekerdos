@@ -324,11 +324,20 @@ docker compose ps
    remove `/tmp/ob-dotenv-backup`.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3, with the commands</summary>
 
-`required variable APP_VERSION is missing a value: set APP_VERSION in .env`. The `:?` syntax makes Compose
-stop instead of building an image tagged `ob/catalog-api:` (empty), which would fail later, more
-confusingly. Recreate the file: `echo "APP_VERSION=1.1" > .env`, then `docker compose up -d`.
+1. `required variable APP_VERSION is missing a value: set APP_VERSION in .env`. It comes from the `api`
+   service's line `image: ob/catalog-api:${APP_VERSION:?set APP_VERSION in .env}`.
+2. With `:?` Compose stops at once with a clear message, instead of building and running an image tagged
+   `ob/catalog-api:` (empty), which would fail later and more confusingly.
+3. ```bash
+   cd ~/codekerdos/labs/0019/orbit-bazaar
+   echo "APP_VERSION=1.1" > .env
+   docker compose up -d
+   sleep 15; docker compose ps
+   rm /tmp/ob-dotenv-backup
+   ```
+   Every service is `Up`, with `(healthy)` where it has a health check.
 
 </details>
 
@@ -340,6 +349,22 @@ Fix:     <what you did, and how you proved it works>
 EOF
 code ~/codekerdos/labs/0019/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0019/incident.md <<'EOF'
+Symptom: every docker compose command failed with "required variable APP_VERSION is missing a value: set APP_VERSION in .env"
+Cause:   a teammate moved .env away as a useless dotfile; compose.yaml uses image: ob/catalog-api:${APP_VERSION:?...}, so Compose refuses to run without the variable instead of using an empty tag
+Fix:     recreated .env with echo "APP_VERSION=1.1" > .env, ran docker compose up -d, docker compose ps shows every service Up (healthy), and removed /tmp/ob-dotenv-backup
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0019/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

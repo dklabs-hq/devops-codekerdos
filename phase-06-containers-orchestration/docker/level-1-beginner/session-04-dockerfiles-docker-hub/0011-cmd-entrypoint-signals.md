@@ -291,17 +291,20 @@ docker inspect ob-report-bad --format 'ExitCode={{.State.ExitCode}} Cmd={{json .
 3. Run it correctly as a container named **`ob-report-good`** that reports on `2026-12-24`.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3, with the commands</summary>
 
-The image's `ENTRYPOINT` is already `node report.js`. Everything after the image name **replaces CMD and
-is appended to the entrypoint**, so the container ran `node report.js node report.js --day 2026-12-24`.
-The script sees `node` as its first argument and refuses it (exit code **2**). With an `ENTRYPOINT`
-image, pass **only the arguments**:
-
-```bash
-docker run --name ob-report-good ob/report:1.1.0 --day 2026-12-24
-docker logs ob-report-good
-```
+1. `ExitCode=2`, and the log says `ERROR: unexpected argument "node". Usage: report [--day YYYY-MM-DD]`.
+   `Entrypoint=["node","report.js"]` and `Cmd=["node","report.js","--day","2026-12-24"]`, so the container
+   ran `node report.js node report.js --day 2026-12-24`.
+2. The image's `ENTRYPOINT` is already `node report.js`. Everything after the image name **replaces CMD and
+   is appended to the entrypoint**, so the scheduler's `node report.js` became extra arguments.
+3. Pass only the arguments:
+   ```bash
+   docker run --name ob-report-good ob/report:1.1.0 --day 2026-12-24
+   docker logs ob-report-good
+   docker inspect ob-report-good --format 'ExitCode={{.State.ExitCode}}'
+   ```
+   The report runs `for 2026-12-24` and `ExitCode=0`.
 
 </details>
 
@@ -313,6 +316,22 @@ Fix:     <what you did, and how you proved it works>
 EOF
 code ~/codekerdos/labs/0011/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0011/incident.md <<'EOF'
+Symptom: ob-report-bad exited with code 2 and logged: ERROR: unexpected argument "node". Usage: report [--day YYYY-MM-DD]
+Cause:   the image has ENTRYPOINT ["node","report.js"]; the scheduler passed "node report.js --day 2026-12-24", which replaced CMD and was appended to the entrypoint, so the container ran node report.js node report.js --day 2026-12-24
+Fix:     ran docker run --name ob-report-good ob/report:1.1.0 --day 2026-12-24 (arguments only); docker logs shows the report for 2026-12-24 and ExitCode=0
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0011/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

@@ -160,17 +160,20 @@ docker logs ob-hostweb-2
 3. Remove the failed `ob-hostweb-2`.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3, with the commands</summary>
 
-The log says `bind: Address in use`: in host mode both containers try to listen on the **host's** port
-8090. With a bridge, each container has its own IP, and `-p` maps a free host port:
-
-```bash
-docker rm ob-hostweb-2
-docker run -d --name ob-hostweb-bridge -p 8091:8090 alpine:3.24 \
-  sh -c 'mkdir -p /www && echo "canary" > /www/index.html && httpd -f -p 8090 -h /www'
-curl -s http://localhost:8090; curl -s http://localhost:8091
-```
+1. `docker ps -a` shows `Exited (1)`, and the log says `httpd: bind: Address in use`. In host mode a
+   container uses the **host's** network directly, so both copies try to listen on the host's port 8090, and
+   only one can.
+2. and 3. Remove the failed copy and run the canary on a bridge with its own published port:
+   ```bash
+   docker rm ob-hostweb-2
+   docker run -d --name ob-hostweb-bridge -p 8091:8090 alpine:3.24 \
+     sh -c 'mkdir -p /www && echo "canary" > /www/index.html && httpd -f -p 8090 -h /www'
+   sleep 2
+   curl -s http://localhost:8090; curl -s http://localhost:8091
+   ```
+   The first `curl` prints the host-network page, the second prints `canary`.
 
 </details>
 
@@ -182,6 +185,22 @@ Fix:     <what you did, and how you proved it works>
 EOF
 code ~/codekerdos/labs/0017/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0017/incident.md <<'EOF'
+Symptom: ob-hostweb-2 kept dying: docker ps -a showed Exited and its log said "httpd: bind: Address in use"
+Cause:   with --network host both containers share the host's network, so the second httpd tried to listen on the host's port 8090, which ob-hostweb already used
+Fix:     removed ob-hostweb-2 and ran the canary as ob-hostweb-bridge on a bridge network with -p 8091:8090; curl localhost:8090 and localhost:8091 both answer (8091 prints canary)
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0017/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

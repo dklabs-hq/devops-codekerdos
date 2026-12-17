@@ -246,16 +246,25 @@ docker run -d --name ob-shop $L -p 8080:80 "$IMG"
    on port 8080.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3, with the commands</summary>
 
-```bash
-docker inspect ob-shop --format 'Restart={{.HostConfig.RestartPolicy.Name}} Memory={{.HostConfig.Memory}} NanoCpus={{.HostConfig.NanoCpus}}'
-docker update --restart unless-stopped --memory 128m --memory-swap 128m --cpus 0.5 ob-shop
-sudo systemctl restart docker
-sleep 3; docker ps --filter name=ob-shop; curl -sI http://localhost:8080 | head -1
-```
-
-`Memory=0` and `NanoCpus=0` mean **no limit**.
+1. Policy and limits before the fix:
+   ```bash
+   docker inspect ob-shop --format 'Restart={{.HostConfig.RestartPolicy.Name}} Memory={{.HostConfig.Memory}} NanoCpus={{.HostConfig.NanoCpus}}'
+   ```
+   It prints `Restart=no Memory=0 NanoCpus=0`: no restart policy, and `0` means **no limit**.
+2. Fix it in place (no recreate):
+   ```bash
+   docker update --restart unless-stopped --memory 128m --memory-swap 128m --cpus 0.5 ob-shop
+   docker inspect ob-shop --format 'Restart={{.HostConfig.RestartPolicy.Name}} Memory={{.HostConfig.Memory}} Swap={{.HostConfig.MemorySwap}} NanoCpus={{.HostConfig.NanoCpus}}'
+   ```
+   It prints `Restart=unless-stopped Memory=134217728 Swap=134217728 NanoCpus=500000000`.
+3. Prove it survives an Engine restart:
+   ```bash
+   sudo systemctl restart docker
+   sleep 3; docker ps --filter name=ob-shop; curl -sI http://localhost:8080 | head -1
+   ```
+   `ob-shop` is `Up` again on its own, and `curl` prints `HTTP/1.1 200 OK`.
 
 </details>
 
@@ -267,6 +276,22 @@ Fix:     <the command you ran, and how you proved it survives a restart>
 EOF
 code ~/codekerdos/labs/0005/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0005/incident.md <<'EOF'
+Symptom: ob-shop had Restart=no, Memory=0 and NanoCpus=0: it stayed down after the reboot and had no memory or CPU limit
+Cause:   with restart policy "no" Docker never starts a container again after the Engine restarts; with no limits one leaking or busy container can eat all the host's memory and CPU
+Fix:     docker update --restart unless-stopped --memory 128m --memory-swap 128m --cpus 0.5 ob-shop; after sudo systemctl restart docker, ob-shop came back Up by itself and curl -sI http://localhost:8080 returned HTTP/1.1 200 OK
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0005/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 Leave `ob-shop` running for `verify.sh`.
 

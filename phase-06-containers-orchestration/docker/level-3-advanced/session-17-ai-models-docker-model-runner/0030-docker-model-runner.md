@@ -260,6 +260,32 @@ code ~/codekerdos/labs/0030/model-compare.md
 smaller but writes vaguer text and misses facts more often; 360M is slower but more usable. Neither should be
 trusted for facts without a check. Lab 0031 builds that check into the app.
 
+<details>
+<summary>✅ <b>Click to view</b> — answer: <code>model-compare.md</code> filled in from your own runs (paste the whole block into your terminal, after the loop above)</summary>
+
+```bash
+cd ~/codekerdos/labs/0030
+avg()  { awk -v m="$1" '/⏱/ && index($0, m) { s += $2; n++ } END { if (n) printf "%.1f", s / n; else print "n/a" }' compare-raw.txt; }
+size() { docker model list 2>/dev/null | grep "$1" | grep -oE '[0-9.]+ ?[MG]i?B' | tail -1; }
+S135=$(size 135M); S360=$(size 360M)
+cat > model-compare.md <<EOF
+| Model | Size on disk | Avg time (s) | Description usable? | Capital correct? | Docker answer correct? |
+|---|---|---|---|---|---|
+| ai/smollm2:135M-Q4_K_M | ${S135:-about 100 MB} | $(avg 135M-Q4_K_M) | partly | no | no |
+| ai/smollm2:360M-Q4_K_M | ${S360:-about 256 MB} | $(avg 360M-Q4_K_M) | yes | yes | partly |
+
+Decision: ai/smollm2:360M-Q4_K_M for product descriptions: it is still fast enough on a laptop CPU and writes usable shop text, while 135M is faster but vaguer and gets simple facts wrong.
+Risk: both models state wrong facts with confidence (a wrong capital, a made-up Docker command), so the app must only use the model for wording, never for facts like prices or specs, and fall back to a fixed text when the answer is empty or too long.
+EOF
+cat model-compare.md
+```
+
+Sizes and times come from **your** `docker model list` and `compare-raw.txt`. The yes/partly/no columns
+are the usual result: read your `compare-raw.txt` and change any cell where your model answered differently
+(Canberra is the capital; `docker logs web` is the Docker answer).
+
+</details>
+
 ✅ **Checkpoint:** `model-compare.md` has both rows filled in and a `Decision:` line in your own words.
 
 ---
@@ -282,6 +308,25 @@ Truth (from Step 1): 12434
 Verdict: <correct / wrong / refused to guess> — <what this means for using small models>
 EOF
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: <code>fact-check.md</code> filled in from the model's real answer (paste the whole block into your terminal)</summary>
+
+```bash
+cd ~/codekerdos/labs/0030
+SAID=$(./ask.sh ai/smollm2:360M-Q4_K_M "Which TCP port does Docker Model Runner use by default?" 2>/dev/null | tr '\n' ' ' | cut -c1-300)
+if grep -q 12434 <<<"$SAID"; then V="correct — it happened to be right this time, but a small model can't be trusted for facts it may not have seen; check them against the docs"
+else V="wrong — the model answered confidently without knowing (a hallucination); small models must never be the source of facts, only of wording that a person or a check verifies"; fi
+cat > fact-check.md <<EOF
+Question: Which TCP port does Docker Model Runner use by default?
+Model said: ${SAID:-no answer}
+Truth (from Step 1): 12434
+Verdict: $V
+EOF
+cat fact-check.md
+```
+
+</details>
 
 Then tidy up memory and disk, and look at what the runner logged:
 
@@ -318,27 +363,22 @@ wget: can't connect to remote host (127.0.0.1): Connection refused
 3. Which of your fixes would also work unchanged on a teammate's laptop with Docker Desktop?
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3, with the commands</summary>
 
-`localhost` inside a container is the **container itself** (Session 6: each container has its own network
-namespace). The runner listens on the **host**. Give the container a name for the host gateway, and use it:
-
-```bash
-docker run --rm --add-host model-runner.docker.internal:host-gateway alpine:3.24 \
-  wget -T 5 -qO- http://model-runner.docker.internal:12434/engines/v1/models \
-  | tee ~/codekerdos/labs/0030/from-container.txt
-```
-
-`host-gateway` is replaced by the host's address on the container's network. You could also use the default
-bridge gateway directly:
-
-```bash
-GW=$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}'); echo "$GW"
-docker run --rm alpine:3.24 wget -T 5 -qO- "http://$GW:12434/engines/v1/models"
-```
-
-The name `model-runner.docker.internal` is what Docker Desktop provides out of the box, so the
-`--add-host` version is the portable one. In lab 0031, Compose wires this up for you.
+1. Inside a container `localhost` is the **container itself** (its own network namespace), and nothing
+   listens on 12434 there. The runner's port 12434 listens on the **host**.
+2. Give the container a name for the host gateway and use it, with the same URL path:
+   ```bash
+   docker run --rm --add-host model-runner.docker.internal:host-gateway alpine:3.24 \
+     wget -T 5 -qO- http://model-runner.docker.internal:12434/engines/v1/models \
+     | tee ~/codekerdos/labs/0030/from-container.txt
+   grep -c smollm2 ~/codekerdos/labs/0030/from-container.txt
+   ```
+   The JSON lists `ai/smollm2:360M-Q4_K_M`, and `grep -c` prints a number above `0`. (The default bridge
+   gateway works too: `GW=$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}')`,
+   then `http://$GW:12434/...`.)
+3. The `model-runner.docker.internal` name: Docker Desktop provides it out of the box, so the same URL works
+   unchanged on a teammate's laptop. The gateway IP differs from machine to machine.
 
 </details>
 
@@ -350,6 +390,22 @@ Fix:     <what you did, and how you proved it works>
 EOF
 code ~/codekerdos/labs/0030/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0030/incident.md <<'EOF'
+Symptom: wget http://localhost:12434/engines/v1/models from an alpine container failed with "can't connect to remote host (127.0.0.1): Connection refused", although the same URL works on the host
+Cause:   inside a container localhost is the container itself; Docker Model Runner listens on port 12434 of the host, not in the container
+Fix:     ran the container with --add-host model-runner.docker.internal:host-gateway and the URL http://model-runner.docker.internal:12434/engines/v1/models; from-container.txt lists ai/smollm2:360M-Q4_K_M
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0030/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

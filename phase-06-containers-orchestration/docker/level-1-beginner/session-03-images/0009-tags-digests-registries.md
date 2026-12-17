@@ -224,17 +224,19 @@ docker push ob/site:2.0
 3. Fix it so `2.0` is in **your** registry, and prove it with the registry's tag list.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3, with the commands</summary>
 
-`ob/site:2.0` has no registry part, so Docker assumes **Docker Hub** (`docker.io/ob/site`). You don't
-own the `ob` namespace there: `denied: requested access to the resource is denied`. The registry is fine;
-the **name** is wrong. Tag the image with the registry address, then push:
-
-```bash
-docker tag ob/site:2.0 localhost:5000/ob/site:2.0
-docker push localhost:5000/ob/site:2.0
-curl -s http://localhost:5000/v2/ob/site/tags/list; echo
-```
+1. The first push line is `The push refers to repository [docker.io/ob/site]`: Docker tried **Docker Hub**,
+   and it answered `denied: requested access to the resource is denied`.
+2. `ob/site:2.0` has no registry part, so Docker assumes `docker.io`. You don't own the `ob` namespace
+   there. The private registry is fine; the image **name** is wrong.
+3. Tag it with the registry address, push, and prove it:
+   ```bash
+   docker tag ob/site:2.0 localhost:5000/ob/site:2.0
+   docker push localhost:5000/ob/site:2.0
+   curl -s http://localhost:5000/v2/ob/site/tags/list; echo
+   ```
+   The tag list shows `"2.0"` next to `"1.0"`.
 
 </details>
 
@@ -246,6 +248,22 @@ Fix:     <what you did, and how you proved it works>
 EOF
 code ~/codekerdos/labs/0009/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0009/incident.md <<'EOF'
+Symptom: docker push ob/site:2.0 failed with "denied: requested access to the resource is denied"; the push output said "The push refers to repository [docker.io/ob/site]"
+Cause:   the image name had no registry part, so Docker pushed to Docker Hub (docker.io), where we don't own the ob namespace; the private registry was never contacted
+Fix:     docker tag ob/site:2.0 localhost:5000/ob/site:2.0 and docker push localhost:5000/ob/site:2.0; curl http://localhost:5000/v2/ob/site/tags/list shows "2.0"
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0009/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

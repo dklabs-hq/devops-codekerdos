@@ -294,17 +294,22 @@ docker logs ob-postgres 2>&1 | grep -i 'initialization'
 3. Apply the **right** fix without losing any orders, and prove both tables are there.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3, with the commands</summary>
 
-Init scripts run **only** when the data folder is empty: the very first start. The volume already holds
-a database, so Postgres skipped initialization. Deleting the volume to "re-init" would wipe every order.
-Run the script yourself against the running database:
-
-```bash
-docker exec -i ob-postgres psql -U orders -d orders < ~/codekerdos/labs/0014/initdb/20-promotions.sql
-```
-
-Real teams use a **migration** tool (Flyway, Liquibase, Alembic, Prisma…) for schema changes after day one.
+1. The `SELECT` fails with `ERROR:  relation "promotions" does not exist`, and the log says
+   `PostgreSQL Database directory appears to contain a database; Skipping initialization`. Init scripts run
+   **only** when the data folder is empty: the very first start. The `ob-pgdata` volume already holds a
+   database.
+2. Deleting the volume (`docker volume rm ob-pgdata`) to make Postgres "initialize again": it would wipe
+   every order.
+3. Run the script yourself against the running database, and prove both tables:
+   ```bash
+   docker exec -i ob-postgres psql -U orders -d orders < ~/codekerdos/labs/0014/initdb/20-promotions.sql
+   docker exec ob-postgres psql -U orders -d orders -c "SELECT * FROM promotions;"
+   docker exec ob-postgres psql -U orders -d orders -c "SELECT count(*) FROM orders;"
+   ```
+   `promotions` shows `FLASH40 | 40` and `WELCOME10 | 10`; `orders` still has all its rows. (Real teams use a
+   migration tool such as Flyway, Liquibase or Alembic for schema changes after day one.)
 
 </details>
 
@@ -316,6 +321,22 @@ Fix:     <what you did, and how you proved it works>
 EOF
 code ~/codekerdos/labs/0014/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0014/incident.md <<'EOF'
+Symptom: after recreating ob-postgres, SELECT * FROM promotions failed with relation "promotions" does not exist; the log said Skipping initialization
+Cause:   the postgres image runs /docker-entrypoint-initdb.d scripts only when the data folder is empty; the ob-pgdata volume already held the database, so 20-promotions.sql never ran (deleting the volume would lose every order)
+Fix:     ran the script against the running database: docker exec -i ob-postgres psql -U orders -d orders < initdb/20-promotions.sql; SELECT * FROM promotions shows FLASH40 and WELCOME10 and the orders count is unchanged
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0014/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

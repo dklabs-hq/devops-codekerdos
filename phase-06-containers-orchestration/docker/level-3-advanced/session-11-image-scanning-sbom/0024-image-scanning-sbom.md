@@ -448,6 +448,81 @@ EOF
 **🔍 What it does:** Trivy skips IDs listed in `.trivyignore`; with `exp:YYYY-MM-DD` the exception stops
 working on that date and the finding comes back — so "temporary" really is temporary.
 
+<details>
+<summary>✅ <b>Click to view</b> — answer: <code>triage.md</code> and <code>.trivyignore</code> written from your real scan (paste the whole block into your terminal)</summary>
+
+```bash
+cat > "$WORK/triage.py" <<'EOF'
+import json, sys, collections, datetime
+# triage.py scan-legacy.json [scan-fixed-raw.json [scan-fixed.json]] — writes triage.md and .trivyignore from real scans
+work = sys.argv[1].rsplit("/", 1)[0]
+legacy = json.load(open(sys.argv[1]))
+fixed = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else None        # new image, scanned WITHOUT the ignore file
+final = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else None        # new image, scanned WITH the ignore file
+try: ver = open(work + "/tool-versions.txt").read().split()[1]
+except Exception: ver = "?"
+today = datetime.date.today(); review = today + datetime.timedelta(days=90)
+def totals(d):
+    out = ["| Target | CRITICAL | HIGH | MEDIUM | LOW | Fixable |", "|---|---|---|---|---|---|"]
+    for r in d.get("Results", []):
+        v = r.get("Vulnerabilities") or []
+        c = collections.Counter(x["Severity"] for x in v)
+        out.append(f"| {r['Target'][:60]} | {c['CRITICAL']} | {c['HIGH']} | {c['MEDIUM']} | {c['LOW']} | {sum(1 for x in v if x.get('FixedVersion'))} |")
+    return out
+lib, osfix, osnofix, seen = [], [], [], set()
+rank = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2}
+for r in legacy.get("Results", []):
+    for v in sorted(r.get("Vulnerabilities") or [], key=lambda x: rank.get(x["Severity"], 9)):
+        vid = v["VulnerabilityID"]
+        if not vid.startswith("CVE-") or vid in seen or v["Severity"] not in rank: continue
+        seen.add(vid)
+        if r.get("Type") == "python-pkg": lib.append(v)
+        elif v.get("FixedVersion"): osfix.append(v)
+        else: osnofix.append(v)
+import re
+vkey = lambda x: [int(n) for n in re.findall(r"\d+", x)][:4]
+best = {}   # one version per library that fixes all of its findings (the same rule as fixed-pins.txt)
+for v in lib:
+    for c in [x.strip() for x in (v.get("FixedVersion") or "").split(",") if x.strip()]:
+        if v["PkgName"] not in best or vkey(c) > vkey(best[v["PkgName"]]): best[v["PkgName"]] = c
+rows, ignore = [], []
+def row(v, where, reach, decision, owner, rev):
+    rows.append(f"| {v['VulnerabilityID']} | {v['PkgName']} | {v['Severity']} | {where} | {reach} | {decision} | {owner} | {rev} |")
+for v in lib[:3]:
+    row(v, "app library", "yes — used for outbound HTTP", f"FIX: upgrade to {best.get(v['PkgName'], v['FixedVersion'])}", "catalog team", "—")
+for v in osfix[:2]:
+    row(v, "base image", "no — the app never calls it directly", "FIX: newer base (python:3.13-slim)", "platform", "—")
+for v in osnofix[:max(1, 5 - len(rows))]:
+    row(v, "base image", "no fix exists yet", f"ACCEPT until {review}, re-scan weekly", "security", str(review))
+    ignore.append(v["VulnerabilityID"])
+for v in (lib[3:] + osfix[2:]):
+    if len(rows) >= 5: break
+    row(v, "base image" if v not in lib else "app library", "covered by the same upgrade", "FIX: same upgrade as above", "platform", "—")
+if fixed:   # anything CRITICAL still left after the fix: accept it with an expiry, so it comes back
+    for r in fixed.get("Results", []):
+        for v in r.get("Vulnerabilities") or []:
+            if v["Severity"] == "CRITICAL" and v["VulnerabilityID"] not in ignore:
+                row(v, "base image (python:3.13-slim)", "no — not used by the app", f"ACCEPT until {review}: no fixed package yet, re-scan weekly", "security", str(review))
+                ignore.append(v["VulnerabilityID"])
+md = [f"# catalog-api — vulnerability triage   (scanner: Trivy {ver}, date: {today})", "", "## Before", *totals(legacy), "",
+      "## Decisions", "| CVE | Package | Severity | Where (base / app library) | Reachable in our app? | Decision | Owner | Review by |",
+      "|---|---|---|---|---|---|---|---|", *rows, ""]
+if final: md += ["## After", *totals(final), ""]
+open(work + "/triage.md", "w").write("\n".join(md))
+open(work + "/.trivyignore", "w").write("# Each entry: CVE ID, expiry date, and the triage.md row that justifies it.\n" +
+    "".join(f"{i} exp:{review}\n" for i in ignore))
+print(f"triage.md: {len(rows)} decisions; .trivyignore: {len(ignore)} accepted until {review}")
+EOF
+python3 "$WORK/triage.py" "$WORK/scan-legacy.json"
+cat "$WORK/triage.md"; cat "$WORK/.trivyignore"
+```
+
+It takes the `Before` totals and at least five decisions from `scan-legacy.json`: library findings → **FIX** (upgrade
+to the scan's fixed version), base-image findings with a fix → **FIX: newer base**, base-image findings with no
+fix → **ACCEPT** for 90 days, also written to `.trivyignore` with `exp:`. Step 5 adds the `After` table.
+
+</details>
+
 ✅ **Checkpoint:** `triage.md` has the `Before` table and at least five decisions; `.trivyignore` has an
 entry with `exp:` for every ACCEPT (or only comments if you accepted nothing).
 
@@ -482,6 +557,46 @@ python3 "$WORK/summary.py" "$WORK/scan-legacy.json"; echo; python3 "$WORK/summar
 **🔍 What the commands do:** the new base (`python:3.13-slim`, a newer Debian) replaces hundreds of old
 OS packages at once; the library pins fix the Python findings. The `--ignorefile` applies your accepted
 exceptions.
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the whole Step 5 with the fixed versions taken from your scan (paste instead of the block above)</summary>
+
+```bash
+mkdir -p "$WORK/fixed" && cp -r "$WORK/legacy/app" "$WORK/fixed/"
+# The highest "fixed version" Trivy reported for each library = a version that fixes all its findings
+python3 - "$WORK/scan-legacy.json" > "$WORK/fixed-pins.txt" <<'EOF'
+import json, re, sys
+key = lambda v: [int(x) for x in re.findall(r"\d+", v)][:4]
+best = {}
+for r in json.load(open(sys.argv[1]))["Results"]:
+    if r.get("Type") != "python-pkg": continue
+    for v in r.get("Vulnerabilities") or []:
+        for c in [x.strip() for x in (v.get("FixedVersion") or "").split(",") if x.strip()]:
+            if v["PkgName"] not in best or key(c) > key(best[v["PkgName"]]): best[v["PkgName"]] = c
+for p, default in (("requests", "2.32.5"), ("urllib3", "2.6.3")):
+    print(f"{p}=={best.get(p, default)}")
+EOF
+grep -vE '^(requests|urllib3)==' "$CAT/requirements.txt" > "$WORK/fixed/requirements.txt"
+cat "$WORK/fixed-pins.txt" >> "$WORK/fixed/requirements.txt"
+cat "$WORK/fixed/requirements.txt"
+sed 's/python:3.9-slim-bullseye/python:3.13-slim/' "$WORK/legacy/Dockerfile" > "$WORK/fixed/Dockerfile"
+
+docker build -t orbitbazaar/catalog-api:1.0.2 "$WORK/fixed" 2>&1 | tail -1
+docker save orbitbazaar/catalog-api:1.0.2 -o "$WORK/fixed.tar"
+$TRIVY image --input /work/fixed.tar --scanners vuln --format json --output /work/scan-fixed-raw.json 2>/dev/null
+python3 "$WORK/triage.py" "$WORK/scan-legacy.json" "$WORK/scan-fixed-raw.json"     # accepts any CRITICAL still left, with expiry
+$TRIVY image --input /work/fixed.tar --scanners vuln --ignorefile /work/.trivyignore \
+  --format json --output /work/scan-fixed.json 2>/dev/null
+python3 "$WORK/triage.py" "$WORK/scan-legacy.json" "$WORK/scan-fixed-raw.json" "$WORK/scan-fixed.json"   # adds the After table
+python3 "$WORK/summary.py" "$WORK/scan-legacy.json"; echo; python3 "$WORK/summary.py" "$WORK/scan-fixed.json"
+sed -n '/## After/,$p' "$WORK/triage.md"
+```
+
+The `After` table shows `0` CRITICAL; the `Python` row has no HIGH or CRITICAL for `requests` or `urllib3`.
+If a CRITICAL in the new base has **no fix yet**, it appears in `triage.md` as **ACCEPT** with a review date and in
+`.trivyignore` with the same `exp:` date — the governed way to ship while waiting for the patch.
+
+</details>
 
 ### 🚀 Step 6 — Scan the Dockerfile and Look for Secrets  ·  *stretch*
 
@@ -640,13 +755,116 @@ cd "$WORK" && ./break.sh
 ```
 
 <details>
-<summary>💡 <b>Click to view</b> — hints</summary>
+<summary>✅ <b>Click to view</b> — answers for INC-1 to INC-4, with the exact commands</summary>
 
-- `docker save <image> -o x.tar`, then `$TRIVY image --input /work/x.tar --scanners vuln,secret`.
-- A scanner can only report packages it can **identify** — what did Trivy say about the OS of the
-  scratch image? Which BusyBox version is inside (`docker run --rm ob-break-scratch:1 --help | head -1`)?
-- `$TRIVY config /work/broken/dockerfile/Dockerfile`
-- What decides whether a script "passes" or "fails" in a pipeline? Look at the last line of the gate.
+Run each block from `$WORK` with `$TRIVY` set (Step 0 variables). INC-4's last line must print `GATE: FAIL` and `exit code: 1` for `:legacy`.
+
+**INC-1 — 0 CVEs is not "safe": the image contains AWS keys**
+
+A vulnerability scan only looks for known-vulnerable **packages**. The secret scanner finds `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` in `/app/settings.py` (and every layer keeps them). Answer: **no, never publish it.** Rebuild without the file, and rotate the keys:
+
+```bash
+export WORK=~/codekerdos/labs/0024; cd "$WORK"
+docker save ob-break-secret:1 -o "$WORK/secret.tar"
+$TRIVY image --input /work/secret.tar --scanners vuln,secret 2>/dev/null | grep -iE 'aws|secret|Total' | head -8
+rm broken/secret/app/settings.py
+printf 'FROM nginx:1.30-alpine\nCOPY app/ /app/\n' > broken/secret/Dockerfile
+docker build -q -t ob-break-secret:2 broken/secret
+docker save ob-break-secret:2 -o "$WORK/secret.tar"
+$TRIVY image --input /work/secret.tar --scanners secret 2>/dev/null | grep -ciE 'aws_(access|secret)' || true
+rm -f "$WORK/secret.tar"
+```
+
+**INC-2 — 0 findings because the scanner can't see anything**
+
+Trivy reports that it **can't detect the OS** (no `/etc/os-release`, no package database), so it has nothing to match: 0 means "unknown", not "clean". BusyBox was copied in as a loose binary, so its version and its CVEs are invisible:
+
+```bash
+export WORK=~/codekerdos/labs/0024; cd "$WORK"
+docker run --rm ob-break-scratch:1 --help 2>&1 | head -1
+docker save ob-break-scratch:1 -o "$WORK/scratch.tar"
+$TRIVY image --input /work/scratch.tar --scanners vuln 2>&1 | grep -iE 'os is not detected|unknown os|Total|detected' | head -5
+rm -f "$WORK/scratch.tar"
+```
+
+**INC-3 — Dockerfile review: five problems**
+
+`$TRIVY config /work/broken/dockerfile/Dockerfile` flags: `:latest` tag (not reproducible), `ADD` from a URL (unverified download), `apt-get install` without `--no-install-recommends` and without cleaning the lists, **root** user, and no `HEALTHCHECK`. A reviewed version:
+
+```bash
+export WORK=~/codekerdos/labs/0024; cd "$WORK"
+cat > broken/dockerfile/Dockerfile <<'EOF'
+FROM ubuntu:24.04
+# Download and verify the installer in a build step instead of ADD <url> (checksum from the vendor)
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+RUN useradd --create-home --uid 10001 tools
+USER tools
+# A one-shot tools image has no service to probe: say so explicitly
+HEALTHCHECK NONE
+CMD ["/bin/bash"]
+EOF
+$TRIVY config /work/broken/dockerfile/Dockerfile 2>/dev/null | grep -E 'Failures|Tests' | head -3
+```
+
+**INC-4 — a gate that always passes**
+
+Trivy exits `0` even when it finds vulnerabilities unless you pass `--exit-code 1`, and the script then runs `echo "GATE: PASS"` unconditionally. A script's **exit code** decides pass or fail in a pipeline. Fixed gate:
+
+```bash
+export WORK=~/codekerdos/labs/0024; cd "$WORK"
+cat > broken/gate-from-another-team.sh <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+docker save "$1" -o /tmp/img.tar
+if docker run --rm -v trivy-cache:/root/.cache/ -v /tmp:/work "aquasec/trivy:$TRIVY_VERSION" \
+     image --input /work/img.tar --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 --quiet; then
+  echo "GATE: PASS"
+else
+  echo "GATE: FAIL"; exit 1
+fi
+EOF
+broken/gate-from-another-team.sh orbitbazaar/catalog-api:legacy; echo "exit code: $?"
+```
+
+</details>
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the complete <code>incidents.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0024/incidents.md <<'EOF'
+# Incidents — lab 0024
+
+## INC-1 — 0 CVEs, so safe to publish?
+Symptom: the vulnerability scan of ob-break-secret:1 showed 0 CVEs, but trivy --scanners secret found AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY in /app/settings.py
+Cause: a CVE scan only matches packages; the developer committed real-looking AWS keys in settings.py and COPY put them in a layer
+Fix: not published; rebuilt without settings.py (the secret scan is now clean) and rotated the keys, because anyone who pulled the image has them
+Prevent: run --scanners vuln,secret in the gate; keep keys out of the build context (.dockerignore, secret managers)
+
+## INC-2 — 0 vulnerabilities, no OS
+Symptom: Trivy said the OS could not be detected and reported 0 findings for ob-break-scratch:1, which contains BusyBox
+Cause: the scratch image has no os-release and no package database; BusyBox was copied as a loose binary, so the scanner could not identify it or its version
+Fix: treat 0 as unknown, not clean: build from a base with package metadata, or only copy binaries you built and scanned in the build stage, and keep an SBOM
+Prevent: the gate fails images whose OS or packages cannot be identified
+
+## INC-3 — Dockerfile review
+Symptom: trivy config flagged :latest, ADD from a URL, apt-get without --no-install-recommends, the root user and no HEALTHCHECK
+Cause: the Dockerfile skipped the best practices from labs 0022–0023
+Fix: pinned ubuntu:24.04, replaced ADD <url> with a verified download, apt-get --no-install-recommends plus list cleanup, a non-root user and a HEALTHCHECK
+Prevent: run trivy config (or hadolint) on every Dockerfile in CI
+
+## INC-4 — gate passes every image
+Symptom: gate-from-another-team.sh printed GATE: PASS even for orbitbazaar/catalog-api:legacy with CRITICAL findings
+Cause: trivy returns 0 unless --exit-code 1 is set, and the script ended with an unconditional echo "GATE: PASS"
+Fix: added --exit-code 1, set -euo pipefail and a PASS/FAIL branch; :legacy now prints GATE: FAIL with exit code 1
+Prevent: test a gate with a known-bad image before trusting it
+EOF
+grep -c '^## INC-' ~/codekerdos/labs/0024/incidents.md
+```
+
+The last command must print `4`.
 
 </details>
 

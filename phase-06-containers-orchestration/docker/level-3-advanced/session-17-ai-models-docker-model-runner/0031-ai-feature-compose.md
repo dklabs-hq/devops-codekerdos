@@ -469,6 +469,33 @@ logs. The "first error line" is only the first in the **window**: `docker logs -
 ERROR` finds the real start. That's the syllabus's *AI-assisted log anomaly detection*, done safely: the AI
 shortens the reading; the evidence decides.
 
+<details>
+<summary>✅ <b>Click to view</b> — answer: <code>triage-check.md</code> filled in from your <code>ai-triage.txt</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cd ~/codekerdos/labs/0031
+n()  { awk -v p="$1" '$1 == p { print $2; exit }' ai-triage.txt; }
+FIRST=$(awk '/^== First error line/ { getline; print; exit }' ai-triage.txt | cut -c1-25)
+REAL=$(docker logs ob-flaky 2>&1 | grep -m1 ERROR | cut -c1-25)
+LEAK=$(grep -c 'sk-demo\|10\.0\.9\.12' ai-triage.txt || true)
+cat > triage-check.md <<EOF
+| AI claim | Evidence (a count or a log line) | Correct? |
+|---|---|---|
+| Main problem: order-service database timeouts (db timeout after 5000ms) | ERROR count $(n ERROR), timeout count $(n timeout), in the last 80 lines | yes |
+| When it started: the time of the first ERROR the AI saw | First ERROR in the window: $FIRST; first ERROR in the whole log: $REAL | partly |
+| Next check: the database host and its slow queries or connection limits | WARN count $(n WARN): slow query 1800ms lines come before the timeouts | yes |
+
+Redaction: no; grep -c for sk-demo and 10.0.9.12 in ai-triage.txt printed ${LEAK:-0}, and the evidence lines show <ip> and token=<redacted>.
+Window: no; the last 80 lines start after the errors began, so the first error in the window ($FIRST) is later than the real start ($REAL); docker logs --since 10m ob-flaky with grep -m1 ERROR finds it.
+EOF
+cat triage-check.md
+```
+
+The counts and times come from **your** run. If your AI's bullets said something different (for example an
+invented cause), write its words in the first column and set that row to `no`.
+
+</details>
+
 ✅ **Checkpoint:** `ai-triage.txt` has the evidence section and an AI summary; the `grep -c` for the token and
 IP is `0`; every row in `triage-check.md` has a verdict.
 
@@ -517,25 +544,29 @@ docker compose ps
 3. Fix the timeout based on what you measured, prove that `source` is `model` again, and write the incident.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3, with the commands</summary>
 
-```bash
-docker compose logs --no-log-prefix copy-api | tail -3 | jq -c '{source, reason, ms}'
-```
-
-Every request logs `"reason":"timeout"` with `ms` around 300. The model needs one to a few seconds on a
-laptop CPU, plus several more when it has to load after an idle period. A timeout below the real latency
-doesn't make the app faster; it turns every AI answer into a fallback **silently**, because fallbacks are
-designed not to break anything. Set it back with headroom:
-
-```bash
-sed -i 's/LLM_TIMEOUT_MS: "300"/LLM_TIMEOUT_MS: "20000"/' compose.yaml
-docker compose up -d
-```
-
-Two production lessons: set timeouts from **measured** latency (p95 plus headroom), and **alert on the
-fallback rate**, because a feature that degrades gracefully also degrades quietly. (Twenty seconds is long
-for a shopper, which is why real shops generate descriptions ahead of time, in a queue, and cache them.)
+1. ```bash
+   docker compose logs --no-log-prefix copy-api | tail -3 | jq -c '{source, reason, ms}'
+   ```
+   Every request logs `"source":"fallback"` with `"reason":"timeout"` and `ms` around `300`. The `reason`
+   field tells you: the model never got a chance to answer.
+2. The model needs about one to a few seconds per answer on a laptop CPU (Step 2's `ms`, lab 0030's `⏱`
+   lines), and several seconds more when it has to load again after an idle period. A 300 ms timeout is
+   below the real latency, so **every** answer becomes a fallback, silently.
+3. Put the timeout back with headroom, and prove it:
+   ```bash
+   cd ~/codekerdos/labs/0031
+   sed -i 's/LLM_TIMEOUT_MS: "300"/LLM_TIMEOUT_MS: "20000"/' compose.yaml
+   docker compose up -d
+   sleep 5
+   docker compose exec -T copy-api printenv LLM_TIMEOUT_MS
+   for p in "Steel water bottle" "Desk lamp" "Wool socks"; do
+     curl -s --get --data-urlencode "product=$p" http://localhost:8090/describe | jq -c '{product, source, ms}'
+   done
+   ```
+   `20000`, and every line shows `"source":"model"`. Lessons: set timeouts from **measured** latency (p95
+   plus headroom), and **alert on the fallback rate**, because graceful degradation is also quiet.
 
 </details>
 
@@ -547,6 +578,22 @@ Fix:     <what you did, and how you proved it works>
 EOF
 code ~/codekerdos/labs/0031/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0031/incident.md <<'EOF'
+Symptom: after the tuning every product said "Full description coming soon"; /describe returned source fallback for every product while health and /ready stayed green and no alert fired
+Cause:   LLM_TIMEOUT_MS was lowered from 20000 to 300; the model needs one to a few seconds (more after idle), so every call hit the timeout (logs: reason timeout, ms about 300) and the designed fallback hid it
+Fix:     set LLM_TIMEOUT_MS back to 20000 in compose.yaml and ran docker compose up -d; printenv shows 20000 and /describe returns source model again; we will alert on the fallback rate
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0031/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

@@ -1064,6 +1064,47 @@ docker run --rm --security-opt seccomp=unconfined "$IMG" unshare -r id 2>&1 | he
 
 Record what each capability you saw is for in `capabilities.md`. Ticket DKR-701 is done.
 
+<details>
+<summary>✅ <b>Click to view</b> — answer: the complete <code>capabilities.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0026/capabilities.md <<'EOF'
+# Linux capabilities seen in lab 0026
+
+`CapEff` is a bitmask; each bit is one power that root normally has. Docker's default set has 14 of them.
+
+| Capability | What it allows | In the default set? |
+|---|---|---|
+| CHOWN | Change the owner of any file (`chown`) | yes |
+| DAC_OVERRIDE | Ignore read/write/execute permission checks on files | yes |
+| FOWNER | Act as the owner of any file (chmod, utime) without being it | yes |
+| FSETID | Keep set-user-ID/set-group-ID bits when a file is changed | yes |
+| KILL | Send signals to processes of other users | yes |
+| SETGID | Change the process's group ID (start workers as another group) | yes |
+| SETUID | Change the process's user ID (nginx master starting workers as `nginx`) | yes |
+| SETPCAP | Pass on or drop capabilities of other processes | yes |
+| NET_BIND_SERVICE | Listen on ports below 1024 (port 80) | yes |
+| NET_RAW | Raw and packet sockets (`ping`, also packet spoofing) | yes |
+| SYS_CHROOT | Use `chroot` | yes |
+| MKNOD | Create device files | yes |
+| AUDIT_WRITE | Write to the kernel audit log | yes |
+| SETFCAP | Set file capabilities on executables | yes |
+| NET_ADMIN | Configure networking: interfaces, MTU, routes, firewall (`ip link set lo mtu 1400`) | no: `--cap-add NET_ADMIN` only |
+| SYS_ADMIN | Mount, namespaces and much more: close to full root; `--privileged` includes it | no: never add it |
+
+Results from Step 1:
+
+- Default: `00000000a80425fb` = 14 capabilities; `chown` allowed; network config denied.
+- `--cap-drop ALL`: `0000000000000000` = 0 capabilities; `chown` denied even for root.
+- `--cap-add NET_ADMIN`: network config allowed, and nothing else was added.
+
+Rule: start from `--cap-drop ALL` and add back single capabilities only when a log names the missing one.
+EOF
+grep -c '^| [A-Z_]* |' ~/codekerdos/labs/0026/capabilities.md
+```
+
+</details>
+
 ---
 
 ## Part B — The Two Doors to the Host  ·  ~20 min
@@ -1331,12 +1372,93 @@ cd "$WORK" && ./break.sh
 ```
 
 <details>
-<summary>💡 <b>Click to view</b> — hints</summary>
+<summary>✅ <b>Click to view</b> — answers for INC-1 to INC-4, with the exact commands</summary>
 
-- `docker logs` names the failing operation; match it to a capability (`setgid`, `chown`, `bind to port 80`…).
-  Then choose: add back the few capabilities, **or** switch to an image that does not need them.
-- `--cap-add` exactly one capability is better than `--privileged`.
-- A read-only root filesystem still allows a **volume** or a **tmpfs** at a specific path.
+Expected: INC-1 `HTTP/1.1 200 OK` and `CapEff: 0000000000000000`; INC-2 `Up`; INC-3 `cache warmer: started` and `privileged=false`; INC-4 prints `report`. After `./break.sh reset`, also `docker volume rm ob-break-reports`.
+
+**INC-1 — nginx with no capabilities**
+
+`docker logs ob-break-web` shows `nginx: [emerg] chown("/var/cache/nginx/client_temp", 101) failed (1: Operation not permitted)`: the official image starts as root and needs `CHOWN`, `SETUID`, `SETGID` and `NET_BIND_SERVICE` (port 80). The smallest **safe** change is the image that needs none of them, as the lab's storefront does: unprivileged Nginx on 8080:
+
+```bash
+docker rm -f ob-break-web
+docker run -d --name ob-break-web --label lab=0026-break --cap-drop ALL --security-opt no-new-privileges:true \
+  -p 127.0.0.1:8099:8080 nginxinc/nginx-unprivileged:1.28-alpine
+sleep 2; curl -sI http://127.0.0.1:8099 | head -1
+docker exec ob-break-web sh -c 'grep CapEff /proc/1/status'
+```
+
+**INC-2 — the VPN agent really needs network admin**
+
+The log says `vpn-agent: cannot configure network: permission denied`: changing an interface needs `NET_ADMIN`. Add exactly that one:
+
+```bash
+docker rm -f ob-break-vpn
+docker run -d --name ob-break-vpn --label lab=0026-break --cap-drop ALL --cap-add NET_ADMIN --security-opt no-new-privileges:true \
+  nginx:1.30-alpine sh -c 'ip link set lo mtu 1400 || { echo "vpn-agent: cannot configure network: permission denied" >&2; exit 1; }; sleep 3600'
+sleep 2; docker ps --filter name=ob-break-vpn --format '{{.Names}}: {{.Status}}'
+```
+
+**INC-3 — --privileged for a job that needs nothing**
+
+The cache warmer only prints and sleeps: it needs **no** capability. `--privileged` gives every capability, all devices and turns off seccomp and AppArmor — a container escape away from the host. Remove it all:
+
+```bash
+docker rm -f ob-break-cache
+docker run -d --name ob-break-cache --label lab=0026-break --cap-drop ALL --security-opt no-new-privileges:true \
+  nginx:1.30-alpine sh -c 'echo "cache warmer: started"; sleep 3600'
+sleep 2; docker logs ob-break-cache
+docker inspect ob-break-cache --format 'privileged={{.HostConfig.Privileged}}'
+```
+
+**INC-4 — a read-only root filesystem still needs one writable path**
+
+The log says `reporter: cannot write /data/report.txt`: `--read-only` makes the whole root filesystem read-only. Keep it, and give only `/data` a writable **volume** (reports should outlive the container):
+
+```bash
+docker rm -f ob-break-report
+docker run -d --name ob-break-report --label lab=0026-break --read-only --cap-drop ALL --security-opt no-new-privileges:true \
+  -v ob-break-reports:/data nginx:1.30-alpine sh -c 'echo report > /data/report.txt || { echo "reporter: cannot write /data/report.txt" >&2; exit 1; }; sleep 3600'
+sleep 2; docker exec ob-break-report cat /data/report.txt
+```
+
+</details>
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the complete <code>incidents.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0026/incidents.md <<'EOF'
+# Incidents — lab 0026
+
+## INC-1 — ob-break-web dies with --cap-drop ALL
+Symptom: docker logs: nginx [emerg] chown("/var/cache/nginx/client_temp", 101) failed (1: Operation not permitted)
+Cause: the official nginx image starts as root and needs CHOWN, SETUID, SETGID and NET_BIND_SERVICE to prepare its cache folders, switch workers to the nginx user and bind port 80
+Fix: switched to nginxinc/nginx-unprivileged:1.28-alpine on port 8080 with --cap-drop ALL (127.0.0.1:8099 -> 8080), CapEff 0; the cap-add of those four would also work but grants more
+Prevent: prefer images that run as non-root on high ports, so cap-drop ALL just works
+
+## INC-2 — ob-break-vpn exits
+Symptom: docker logs: vpn-agent: cannot configure network: permission denied
+Cause: changing an interface (ip link set lo mtu) needs CAP_NET_ADMIN, which --cap-drop ALL removed (it is not even in Docker's default set)
+Fix: --cap-drop ALL --cap-add NET_ADMIN and no-new-privileges; the container stays Up
+Prevent: add back exactly one named capability, never --privileged
+
+## INC-3 — --privileged for the cache warmer
+Symptom: ob-break-cache ran with --privileged and seccomp=unconfined; a developer said it fixed it
+Cause: the job only prints and sleeps and needs no capability; --privileged grants all capabilities and devices and disables seccomp, an easy path to the host
+Fix: recreated with --cap-drop ALL and no-new-privileges; it logs cache warmer: started and Privileged=false
+Prevent: the audit script and docker-bench flag privileged containers; block them in review
+
+## INC-4 — ob-break-report cannot write /data
+Symptom: docker logs: reporter: cannot write /data/report.txt
+Cause: --read-only makes the whole root filesystem read-only, including /data
+Fix: kept --read-only and mounted a named volume ob-break-reports at /data; cat /data/report.txt prints report
+Prevent: with a read-only root, list each writable path explicitly: a volume for data, a tmpfs for scratch
+EOF
+grep -c '^## INC-' ~/codekerdos/labs/0026/incidents.md
+```
+
+The last command must print `4`.
 
 </details>
 
@@ -1418,6 +1540,29 @@ cd "$WORK" && ./verify.sh
 
 `verify-result.txt`, `capabilities.md`, `audit-findings.txt`, `audit-after.txt`, `bench.txt`,
 `incidents.md`, and the Step 9 loop output in `evidence.md`.
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: <code>evidence.md</code> with the Step 9 loop output (paste the whole block into your terminal)</summary>
+
+```bash
+export WORK=~/codekerdos/labs/0026
+{
+echo "# Lab 0026 — evidence"; echo; echo "## Step 9 loop"; echo '```text'
+for c in catalog-api orders-api notifier-worker storefront; do
+  id=$($S ps -q "$c")
+  printf '%-16s user=%-12s capeff=%s nnp=%s ro=%s\n' "$c" \
+    "$(docker exec "$id" id -u)" "$(docker exec "$id" sh -c 'grep CapEff /proc/1/status | cut -f2')" \
+    "$(docker inspect "$id" --format '{{json .HostConfig.SecurityOpt}}' | grep -c no-new-privileges)" \
+    "$(docker inspect "$id" --format '{{.HostConfig.ReadonlyRootfs}}')"
+done
+echo '```'
+} > "$WORK/evidence.md"
+cat "$WORK/evidence.md"
+```
+
+`$S` is the Compose command you set earlier in the lab; run the block in the same terminal.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

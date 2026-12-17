@@ -183,11 +183,21 @@ sleep 8; docker logs --tail 3 ob-api
 3. Fix it **without** restarting `ob-api`, and prove the logs say `api: connected`.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3, with the commands</summary>
 
-`ob-db` was started without `--network`, so it's on the default `bridge`, where there's no DNS and which
-`ob-api` isn't on. Attach the database to the API's network:
-`docker network connect ob-shop-net ob-db`. Within a few seconds the API logs `api: connected`.
+1. ```bash
+   for c in ob-db ob-api; do echo "$c: $(docker inspect $c --format '{{range $n, $v := .NetworkSettings.Networks}}{{$n}} {{end}}')"; done
+   ```
+   `ob-db: bridge` and `ob-api: ob-shop-net`.
+2. `ob-db` was started without `--network`, so it's on the default `bridge`: a different network, and the
+   default bridge has no DNS for container names. Containers find each other by name only on the same
+   **user-defined** network.
+3. Attach the database to the API's network (no restart):
+   ```bash
+   docker network connect ob-shop-net ob-db
+   sleep 6; docker logs --tail 3 ob-api
+   ```
+   The newest lines say `api: connected`.
 
 </details>
 
@@ -199,6 +209,22 @@ Fix:     <what you did, and how you proved it works>
 EOF
 code ~/codekerdos/labs/0016/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0016/incident.md <<'EOF'
+Symptom: ob-api logged "api: could not resolve ob-db" every 3 seconds although both containers were Up
+Cause:   ob-db was started without --network, so it was on the default bridge while ob-api was on ob-shop-net; name resolution only works between containers on the same user-defined network
+Fix:     docker network connect ob-shop-net ob-db (no restart); docker logs --tail 3 ob-api now shows "api: connected"
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0016/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

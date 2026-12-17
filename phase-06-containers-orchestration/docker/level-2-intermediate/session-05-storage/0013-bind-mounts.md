@@ -185,11 +185,27 @@ curl -s -o /dev/null -w 'HTTP %{http_code}\n' http://localhost:8081
    `http://localhost:8081` serves the page. Remove the wrongly created folder with `sudo rmdir`.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3, with the commands</summary>
 
-The path says `stie`, not `site`. `-v` created an empty `~/codekerdos/labs/0013/stie` folder (owned by root) and
-mounted it, so Nginx had no `index.html`: 403. Recreate with
-`--mount type=bind,src="$HOME/codekerdos/labs/0013/site",dst=/usr/share/nginx/html,readonly`.
+1. ```bash
+   docker exec ob-dev-site-2 ls -la /usr/share/nginx/html
+   ```
+   The folder is **empty** (only `.` and `..`), so Nginx has no `index.html`: `403 Forbidden`.
+2. ```bash
+   docker inspect ob-dev-site-2 --format '{{range .Mounts}}{{.Source}}{{end}}'
+   ```
+   It prints `…/labs/0013/stie`, not `…/site`. `-v` silently **created** an empty `stie` folder (owned by
+   root) and mounted it.
+3. Recreate it with `--mount`, which refuses a missing folder, and remove the stray folder:
+   ```bash
+   docker rm -f ob-dev-site-2
+   docker run -d --name ob-dev-site-2 -p 8081:80 \
+     --mount type=bind,src="$HOME/codekerdos/labs/0013/site",dst=/usr/share/nginx/html,readonly \
+     nginx:1.30-alpine
+   curl -s -o /dev/null -w 'HTTP %{http_code}\n' http://localhost:8081
+   sudo rmdir ~/codekerdos/labs/0013/stie
+   ```
+   `curl` prints `HTTP 200`.
 
 </details>
 
@@ -201,6 +217,22 @@ Fix:     <what you did, and how you proved it works>
 EOF
 code ~/codekerdos/labs/0013/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0013/incident.md <<'EOF'
+Symptom: ob-dev-site-2 was Up but http://localhost:8081 returned 403 Forbidden; /usr/share/nginx/html inside the container was empty
+Cause:   the -v path had a typo (stie instead of site); -v silently created an empty root-owned ~/codekerdos/labs/0013/stie folder and mounted it, so Nginx had no index.html (Mounts Source showed /labs/0013/stie)
+Fix:     recreated ob-dev-site-2 with --mount type=bind,src=$HOME/codekerdos/labs/0013/site,dst=/usr/share/nginx/html,readonly (it errors on a missing path), curl shows HTTP 200, and removed the stie folder with sudo rmdir
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0013/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

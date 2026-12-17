@@ -742,13 +742,116 @@ cd "$WORK" && ./break.sh
 ```
 
 <details>
-<summary>💡 <b>Click to view</b> — hints</summary>
+<summary>✅ <b>Click to view</b> — answers for INC-1 to INC-4, with the exact fixes</summary>
 
-- Who owns `/app` when `WORKDIR` creates it, and who is running `npm ci`?
-- `exec node worker.js` replaces the shell with node.
-- `docker inspect ob-break-3 --format '{{json .State.Health.Log}}' | python3 -m json.tool` — what does the
-  check say? Does the worker listen on any port?
-- `npm ci` needs a lock file; `git log` would show who deleted it.
+Run each block in your terminal. Expected results: INC-2's `time docker stop` drops to well under a second with `Exit code: 0`; INC-3 prints `healthy`.
+
+**INC-1 — USER before npm ci: permission denied**
+
+`npm ci` fails with `EACCES: permission denied, mkdir '/app/node_modules'`. `WORKDIR /app` created `/app` as **root**, then `USER node` made `npm ci` run as `node`, who can't write there. Install as root, switch user at the end:
+
+```bash
+export WORK=~/codekerdos/labs/0023; cd "$WORK"
+cat > broken/1/Dockerfile <<'EOF'
+FROM node:26-alpine
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+COPY worker.js healthcheck.js ./
+USER node
+CMD ["node", "worker.js"]
+EOF
+docker build -t ob-break-1:fixed broken/1
+```
+
+**INC-2 — start script: slow, lossy stops**
+
+With `node worker.js` (no `exec`) the shell stays PID 1. `docker stop` sends SIGTERM to the shell, which doesn't pass it on; after 10 s Docker sends SIGKILL: exit `137`, about 10 s per stop. `exec` replaces the shell with node:
+
+```bash
+export WORK=~/codekerdos/labs/0023; cd "$WORK"
+cat > broken/2/start.sh <<'EOF'
+#!/bin/sh
+echo "notifier-worker: starting"
+exec node worker.js
+EOF
+chmod +x broken/2/start.sh
+docker build -t ob-break-2:fixed broken/2
+docker run -d --name ob-break-2 --network ob-lab-net -e REDIS_URL=redis://ob-redis:6379 ob-break-2:fixed
+sleep 3; time docker stop ob-break-2
+docker inspect ob-break-2 --format 'Exit code: {{.State.ExitCode}}'; docker rm ob-break-2
+```
+
+**INC-3 — health check that can never pass**
+
+`docker inspect ob-break-3 --format '{{json .State.Health.Log}}'` shows `/bin/sh: curl: not found` on every run. The Alpine node image has no `curl`, and the worker listens on **no** port anyway. Check the heartbeat with `healthcheck.js`, as in the real Dockerfile:
+
+```bash
+export WORK=~/codekerdos/labs/0023; cd "$WORK"
+cat > broken/3/Dockerfile <<'EOF'
+FROM node:26-alpine
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+COPY worker.js healthcheck.js ./
+USER node
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
+  CMD ["node", "healthcheck.js"]
+CMD ["node", "worker.js"]
+EOF
+docker build -t ob-break-3:fixed broken/3
+docker rm -f ob-break-3
+docker run -d --name ob-break-3 --network ob-lab-net -e REDIS_URL=redis://ob-redis:6379 ob-break-3:fixed
+sleep 25; docker inspect ob-break-3 --format '{{.State.Health.Status}}'
+```
+
+**INC-4 — npm ci without a lock file**
+
+`npm ci` fails with `The npm ci command can only install with an existing package-lock.json`. The lock file was deleted from folder 4 (`package*.json` then matches only `package.json`). Restore it from the project (in real life: from Git):
+
+```bash
+export WORK=~/codekerdos/labs/0023; cd "$WORK"
+cp "${SRC:-$HOME/codekerdos/labs/orbit-bazaar/notifier-worker}/package-lock.json" broken/4/
+docker build -t ob-break-4:fixed broken/4
+```
+
+</details>
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the complete <code>incidents.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0023/incidents.md <<'EOF'
+# Incidents — lab 0023
+
+## INC-1 — build fails after moving USER up
+Symptom: npm ci failed with EACCES: permission denied, mkdir '/app/node_modules'
+Cause: WORKDIR /app created /app as root, and USER node came before npm ci, so node could not write into /app
+Fix: install dependencies as root and put USER node after the last COPY; built ob-break-1:fixed
+Prevent: USER goes after installs; hadolint and the image policy check the final user
+
+## INC-2 — deploys slow again
+Symptom: docker stop took about 10 seconds and the container exited with 137, without the clean-shutdown log line
+Cause: start.sh ran node as a child of /bin/sh; the shell is PID 1 and does not forward SIGTERM, so Docker had to SIGKILL after the 10 s timeout
+Fix: used exec node worker.js in start.sh; docker stop now takes well under a second and exits 0
+Prevent: exec-form CMD, or exec on the last line of any start script
+
+## INC-3 — ob-break-3 always unhealthy
+Symptom: orders were processed but the container stayed unhealthy; the health log said /bin/sh: curl: not found
+Cause: the HEALTHCHECK used curl, which the node:26-alpine image does not have, against port 3000, where the worker does not listen
+Fix: HEALTHCHECK CMD ["node", "healthcheck.js"] checks the heartbeat file; ob-break-3:fixed turns healthy
+Prevent: health checks must use tools inside the image and test real work
+
+## INC-4 — npm ci fails in folder 4
+Symptom: npm ci failed: it can only install with an existing package-lock.json
+Cause: package-lock.json had been deleted, so COPY package*.json copied only package.json
+Fix: restored package-lock.json from the project (Git) and built ob-break-4:fixed
+Prevent: commit the lock file and protect it in code review; CI builds with npm ci
+EOF
+grep -c '^## INC-' ~/codekerdos/labs/0023/incidents.md
+```
+
+The last command must print `4`.
 
 </details>
 
@@ -834,6 +937,29 @@ cd "$WORK" && ./verify.sh
 
 `verify-result.txt`, `evidence.md` (the three findings before and after), `hadolint-bad.txt`,
 `hadolint-good.txt`, `policy-bad.txt`, `policy-good.txt` and `incidents.md`.
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: <code>evidence.md</code> with the three findings before and after (filled in from your images)</summary>
+
+```bash
+export WORK=~/codekerdos/labs/0023
+sz() { docker image inspect "orbitbazaar/notifier-worker:$1" --format '{{.Size}}' 2>/dev/null | awk '{ printf "%.0f MB", $1 / 1000000 }'; }
+usr() { u=$(docker image inspect "orbitbazaar/notifier-worker:$1" --format '{{.Config.User}}' 2>/dev/null); echo "${u:-root}"; }
+hc() { docker image inspect "orbitbazaar/notifier-worker:$1" --format '{{if .Config.Healthcheck}}{{json .Config.Healthcheck.Test}}{{else}}none{{end}}' 2>/dev/null; }
+cmd() { docker image inspect "orbitbazaar/notifier-worker:$1" --format '{{json .Config.Cmd}}' 2>/dev/null; }
+cat > "$WORK/evidence.md" <<EOF
+# Lab 0023 — the three findings, before and after
+
+| Finding | Before (:bad) | After (:1.0.0) |
+|---|---|---|
+| 1. Runs as root | user: $(usr bad); docker exec id showed uid=0(root) | user: $(usr 1.0.0) |
+| 2. Shell is PID 1, slow and lossy stop | CMD $(cmd bad): /bin/sh is PID 1, docker stop took about 10 s, exit code 137, no "stopped cleanly" | CMD $(cmd 1.0.0): node is PID 1, stop under 1 s, exit code 0, "stopped cleanly" logged |
+| 3. Huge image, no health check | $(sz bad), health check: $(hc bad) | $(sz 1.0.0), health check: $(hc 1.0.0) |
+EOF
+cat "$WORK/evidence.md"
+```
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

@@ -151,12 +151,22 @@ docker exec ob-resizer-big sh -c 'dd if=/dev/zero of=/cache/photo-raw.tif bs=1M 
    prove it.
 
 <details>
-<summary>💡 <b>Click to view</b> — hint</summary>
+<summary>✅ <b>Click to view</b> — answers to questions 1–3, with the commands</summary>
 
-`docker exec ob-resizer-big df -h /cache` shows `/cache` at 100% of **16 MB**. It's a tmpfs: it lives in
-memory with a fixed size, and the host's disk isn't involved. Recreate it with a bigger tmpfs that still
-has a limit, e.g. `--tmpfs /cache:rw,size=64m,mode=1777`, and run the `dd` again. If the files must
-survive restarts or are really large, they belong in a **volume** instead.
+1. ```bash
+   docker exec ob-resizer-big df -h /cache
+   ```
+   `/cache` is a `tmpfs` of **16.0M**, `100%` used; `dd` stopped with `No space left on device`.
+2. A tmpfs lives in **memory** with a fixed size. The host's disk isn't involved, so its 40 GB don't help.
+3. Recreate it with a bigger tmpfs that still has a limit:
+   ```bash
+   docker rm -f ob-resizer-big
+   docker run -d --name ob-resizer-big --read-only --tmpfs /cache:rw,size=64m,mode=1777 alpine:3.24 sleep infinity
+   docker exec ob-resizer-big sh -c 'dd if=/dev/zero of=/cache/photo-raw.tif bs=1M count=40'; echo "exit: $?"
+   docker exec ob-resizer-big df -h /cache
+   ```
+   `exit: 0`, and `/cache` shows 64M with about 40M used. (Files that must survive restarts, or are really
+   large, belong in a **volume**.)
 
 </details>
 
@@ -168,6 +178,22 @@ Fix:     <what you did, and how you proved it works>
 EOF
 code ~/codekerdos/labs/0015/incident.md
 ```
+
+<details>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+
+```bash
+cat > ~/codekerdos/labs/0015/incident.md <<'EOF'
+Symptom: dd of a 40 MB photo into /cache in ob-resizer-big failed with "No space left on device" although the laptop had 40 GB free
+Cause:   /cache is a tmpfs limited to size=16m: it lives in memory with a fixed size, so the host disk is not used; df -h /cache showed 16.0M at 100%
+Fix:     recreated ob-resizer-big with --read-only --tmpfs /cache:rw,size=64m,mode=1777; the 40 MB dd now exits 0 and df -h /cache shows 64M
+EOF
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0015/incident.md
+```
+
+The last command must print `3`.
+
+</details>
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
