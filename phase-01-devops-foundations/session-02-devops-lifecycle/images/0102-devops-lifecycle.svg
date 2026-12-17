@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="The DevOps lifecycle as an infinity loop: Plan, Code, Build, Test on the Dev side, Deploy, Monitor, Feedback on the Ops side, with this lab&#x27;s file for each stage">
+<title>The DevOps lifecycle as an infinity loop: Plan, Code, Build, Test on the Dev side, Deploy, Monitor, Feedback on the Ops side, with this lab&#x27;s file for each stage</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="440" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0102 · The DevOps lifecycle is a loop</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Each pass is one small change. Feedback becomes the next plan.</text>
+<path d="M 480,255 C 410,120 170,120 170,255 C 170,390 410,390 480,255 C 550,120 790,120 790,255 C 790,390 550,390 480,255" fill="none" stroke="#334155" stroke-width="3"/>
+<text x="300" y="262" font-size="20" font-weight="bold" fill="#cbd5e1" text-anchor="middle">DEV</text>
+<text x="660" y="262" font-size="20" font-weight="bold" fill="#cbd5e1" text-anchor="middle">OPS</text>
+<rect x="317" y="141" width="156" height="48" rx="24" fill="#fff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="395" y="162" font-size="15" font-weight="bold" fill="#1d63ed" text-anchor="middle">Plan</text>
+<text x="395" y="180" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" font-family="Consolas, Menlo, monospace">plan.md</text>
+<rect x="127" y="151" width="156" height="48" rx="24" fill="#fff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="205" y="172" font-size="15" font-weight="bold" fill="#1d63ed" text-anchor="middle">Code</text>
+<text x="205" y="190" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" font-family="Consolas, Menlo, monospace">site/index.html</text>
+<rect x="127" y="316" width="156" height="48" rx="24" fill="#fff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="205" y="337" font-size="15" font-weight="bold" fill="#1d63ed" text-anchor="middle">Build</text>
+<text x="205" y="355" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" font-family="Consolas, Menlo, monospace">build.sh -&gt; .tar.gz</text>
+<rect x="317" y="324" width="156" height="48" rx="24" fill="#fff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="395" y="345" font-size="15" font-weight="bold" fill="#1d63ed" text-anchor="middle">Test</text>
+<text x="395" y="363" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" font-family="Consolas, Menlo, monospace">test.sh -&gt; exit code</text>
+<rect x="487" y="141" width="156" height="48" rx="24" fill="#fff" stroke="#15803d" stroke-width="1.5"/>
+<text x="565" y="162" font-size="15" font-weight="bold" fill="#15803d" text-anchor="middle">Deploy</text>
+<text x="565" y="180" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" font-family="Consolas, Menlo, monospace">deploy.sh -&gt; :8102</text>
+<rect x="687" y="231" width="156" height="48" rx="24" fill="#fff" stroke="#15803d" stroke-width="1.5"/>
+<text x="765" y="252" font-size="15" font-weight="bold" fill="#15803d" text-anchor="middle">Monitor</text>
+<text x="765" y="270" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" font-family="Consolas, Menlo, monospace">monitor.sh -&gt; log</text>
+<rect x="487" y="324" width="156" height="48" rx="24" fill="#fff" stroke="#15803d" stroke-width="1.5"/>
+<text x="565" y="345" font-size="15" font-weight="bold" fill="#15803d" text-anchor="middle">Feedback</text>
+<text x="565" y="363" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" font-family="Consolas, Menlo, monospace">feedback.md</text>
+<line x1="466" y1="236" x2="450" y2="214" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="510" y1="300" x2="492" y2="274" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="497" y1="234" x2="513" y2="214" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<text x="480" y="420" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="middle">Feedback (support tickets, monitoring) → next ticket → Plan</text>
+</svg>

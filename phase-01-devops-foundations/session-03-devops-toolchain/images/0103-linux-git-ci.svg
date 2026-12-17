@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Three stations: Linux under everything, Git turning a pile of file copies into a history of commits, and a CI server running tests on every commit and recording passed or failed builds">
+<title>Three stations: Linux under everything, Git turning a pile of file copies into a history of commits, and a CI server running tests on every commit and recording passed or failed builds</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="420" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0103 · Linux, Git and a mini CI server</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Feel the problem, then see the idea each tool uses to solve it</text>
+<rect x="20" y="85" width="300" height="245" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="34" y="111" font-size="15" font-weight="bold" fill="#ea580c" text-anchor="start">Without Git: copies</text>
+<text x="34" y="134" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">index-final.html</text>
+<text x="34" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">index-final-v2.html</text>
+<text x="34" y="172" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">index-final-v2-REAL (Ravi).html</text>
+<text x="34" y="225" font-size="13" font-weight="normal" fill="#dc2626" text-anchor="start">Which one is live?</text>
+<text x="34" y="247" font-size="13" font-weight="normal" fill="#dc2626" text-anchor="start">Who changed the price, and why?</text>
+<text x="34" y="269" font-size="13" font-weight="normal" fill="#dc2626" text-anchor="start">How do I undo a mistake?</text>
+<line x1="325" y1="205" x2="355" y2="205" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="360" y="85" width="280" height="245" rx="10" fill="#e0ebff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="374" y="111" font-size="15" font-weight="bold" fill="#1d63ed" text-anchor="start">With Git: history</text>
+<circle cx="392" cy="150" r="13" fill="#fff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="392" y="154" font-size="12" font-weight="bold" fill="#1d63ed" text-anchor="middle">1</text>
+<text x="415" y="147" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">a1f3  OB-1301 homepage</text>
+<text x="415" y="164" font-size="11" font-weight="normal" fill="#64748b" text-anchor="start">author · time · message</text>
+<line x1="392" y1="164" x2="392" y2="190" stroke="#1d63ed" stroke-width="1.5" marker-end="url(#arrb)"/>
+<circle cx="392" cy="205" r="13" fill="#fff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="392" y="209" font-size="12" font-weight="bold" fill="#1d63ed" text-anchor="middle">2</text>
+<text x="415" y="202" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">7c2e  OB-1302 pillow price</text>
+<text x="415" y="219" font-size="11" font-weight="normal" fill="#64748b" text-anchor="start">author · time · message</text>
+<line x1="392" y1="219" x2="392" y2="245" stroke="#1d63ed" stroke-width="1.5" marker-end="url(#arrb)"/>
+<circle cx="392" cy="260" r="13" fill="#fff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="392" y="264" font-size="12" font-weight="bold" fill="#1d63ed" text-anchor="middle">3</text>
+<text x="415" y="257" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">d90b  OB-1303 charger deal</text>
+<text x="415" y="274" font-size="11" font-weight="normal" fill="#64748b" text-anchor="start">author · time · message</text>
+<text x="374" y="318" font-size="12" font-weight="normal" fill="#1d63ed" text-anchor="start" font-family="Consolas, Menlo, monospace">git add -&gt; git commit -&gt; git log</text>
+<line x1="645" y1="205" x2="675" y2="205" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="680" y="85" width="260" height="245" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="694" y="111" font-size="15" font-weight="bold" fill="#15803d" text-anchor="start">CI: test every commit</text>
+<rect x="694" y="125" width="232" height="50" rx="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="810" y="147" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="middle">post-commit hook</text>
+<text x="810" y="165" font-size="11" font-weight="normal" fill="#64748b" text-anchor="middle">runs ./test.sh by itself</text>
+<line x1="810" y1="177" x2="810" y2="200" stroke="#15803d" stroke-width="1.5" marker-end="url(#arrg)"/>
+<text x="694" y="222" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">ci.log</text>
+<rect x="694" y="232" width="232" height="24" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="704" y="249" font-size="12" font-weight="bold" fill="#15803d" text-anchor="start" font-family="Consolas, Menlo, monospace">#1 PASSED  OB-1303</text>
+<rect x="694" y="262" width="232" height="24" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="704" y="279" font-size="12" font-weight="bold" fill="#dc2626" text-anchor="start" font-family="Consolas, Menlo, monospace">#2 FAILED  OB-1304 (TODO)</text>
+<rect x="694" y="292" width="232" height="24" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="704" y="309" font-size="12" font-weight="bold" fill="#15803d" text-anchor="start" font-family="Consolas, Menlo, monospace">#3 PASSED  OB-1304 fix</text>
+<rect x="20" y="345" width="920" height="55" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="480" y="370" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle">Linux: free, stable, fully scriptable. Git, Jenkins, Docker, Kubernetes, Terraform and most of AWS run on it</text>
+<text x="480" y="390" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle">macOS is Unix-like: same shell, same core commands</text>
+</svg>

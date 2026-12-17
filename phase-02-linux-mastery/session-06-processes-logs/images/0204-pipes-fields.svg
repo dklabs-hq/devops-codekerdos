@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="A pipeline: access.log flows through awk to take the status field, sort, uniq -c and sort -rn to give counts per status; a log line split into fields $1 IP, $4 time, $6-$7 method and path, $9 status, $10 bytes, $11 seconds">
+<title>A pipeline: access.log flows through awk to take the status field, sort, uniq -c and sort -rn to give counts per status; a log line split into fields $1 IP, $4 time, $6-$7 method and path, $9 status, $10 bytes, $11 seconds</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="400" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0204 · Fields and pipes</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Small tools, each with one job, joined by | into an answer.</text>
+<rect x="20" y="85" width="920" height="120" rx="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<rect x="35" y="105" width="120" height="34" rx="5" fill="#e0ebff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="95.0" y="127" font-size="11" font-weight="bold" fill="#1d63ed" text-anchor="middle" font-family="Consolas, Menlo, monospace">203.0.113.80</text>
+<text x="95.0" y="165" font-size="11" font-weight="bold" fill="#1d63ed" text-anchor="middle">$1 IP</text>
+<rect x="161" y="105" width="40" height="34" rx="5" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="181.0" y="127" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle" font-family="Consolas, Menlo, monospace">- -</text>
+<text x="181.0" y="165" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">$2 $3</text>
+<rect x="207" y="105" width="185" height="34" rx="5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="299.5" y="127" font-size="11" font-weight="bold" fill="#7c3aed" text-anchor="middle" font-family="Consolas, Menlo, monospace">[20/Dec/2026:14:58:48</text>
+<text x="299.5" y="165" font-size="11" font-weight="bold" fill="#7c3aed" text-anchor="middle">$4 time</text>
+<rect x="398" y="105" width="60" height="34" rx="5" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="428.0" y="127" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle" font-family="Consolas, Menlo, monospace">+0530]</text>
+<text x="428.0" y="165" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">$5</text>
+<rect x="464" y="105" width="55" height="34" rx="5" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="491.5" y="127" font-size="11" font-weight="bold" fill="#0f766e" text-anchor="middle" font-family="Consolas, Menlo, monospace">&quot;POST</text>
+<text x="491.5" y="165" font-size="11" font-weight="bold" fill="#0f766e" text-anchor="middle">$6</text>
+<rect x="525" y="105" width="85" height="34" rx="5" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="567.5" y="127" font-size="11" font-weight="bold" fill="#0f766e" text-anchor="middle" font-family="Consolas, Menlo, monospace">/checkout</text>
+<text x="567.5" y="165" font-size="11" font-weight="bold" fill="#0f766e" text-anchor="middle">$7 path</text>
+<rect x="616" y="105" width="80" height="34" rx="5" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="656.0" y="127" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle" font-family="Consolas, Menlo, monospace">HTTP/1.1&quot;</text>
+<text x="656.0" y="165" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">$8</text>
+<rect x="702" y="105" width="55" height="34" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="729.5" y="127" font-size="11" font-weight="bold" fill="#dc2626" text-anchor="middle" font-family="Consolas, Menlo, monospace">500</text>
+<text x="729.5" y="165" font-size="11" font-weight="bold" fill="#dc2626" text-anchor="middle">$9 status</text>
+<rect x="763" y="105" width="60" height="34" rx="5" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="793.0" y="127" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle" font-family="Consolas, Menlo, monospace">180</text>
+<text x="793.0" y="165" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">$10 bytes</text>
+<rect x="829" y="105" width="55" height="34" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="856.5" y="127" font-size="11" font-weight="bold" fill="#b45309" text-anchor="middle" font-family="Consolas, Menlo, monospace">5.598</text>
+<text x="856.5" y="165" font-size="11" font-weight="bold" fill="#b45309" text-anchor="middle">$11 sec</text>
+<text x="35" y="192" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">awk splits each line on spaces: awk &#x27;{print $9}&#x27; prints the status · awk &#x27;$9 &gt;= 500&#x27; keeps server errors</text>
+<rect x="20" y="235" width="140" height="70" rx="10" fill="#fff" stroke="#15803d" stroke-width="1.5"/>
+<text x="90" y="265" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">access.log</text>
+<text x="90" y="288" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle">2,400 lines</text>
+<text x="167" y="275" font-size="20" font-weight="bold" fill="#1d63ed" text-anchor="middle">|</text>
+<rect x="175" y="235" width="140" height="70" rx="10" fill="#fff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="245" y="265" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">awk &#x27;{print $9}&#x27;</text>
+<text x="245" y="288" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle">200 200 304 …</text>
+<text x="322" y="275" font-size="20" font-weight="bold" fill="#1d63ed" text-anchor="middle">|</text>
+<rect x="330" y="235" width="140" height="70" rx="10" fill="#fff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="400" y="265" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">sort</text>
+<text x="400" y="288" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle">200 200 … 304 …</text>
+<text x="477" y="275" font-size="20" font-weight="bold" fill="#1d63ed" text-anchor="middle">|</text>
+<rect x="485" y="235" width="140" height="70" rx="10" fill="#fff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="555" y="265" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">uniq -c</text>
+<text x="555" y="288" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle">2228 200 · 99 304 …</text>
+<text x="632" y="275" font-size="20" font-weight="bold" fill="#1d63ed" text-anchor="middle">|</text>
+<rect x="640" y="235" width="140" height="70" rx="10" fill="#fff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="710" y="265" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">sort -rn</text>
+<text x="710" y="288" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle">biggest first</text>
+<text x="787" y="275" font-size="20" font-weight="bold" fill="#1d63ed" text-anchor="middle">|</text>
+<rect x="795" y="235" width="140" height="70" rx="10" fill="#fff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="865" y="265" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">head -5</text>
+<text x="865" y="288" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle">top 5</text>
+<rect x="20" y="325" width="920" height="55" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="40" y="350" font-size="13" font-weight="bold" fill="#b45309" text-anchor="start">Redirection:</text>
+<text x="140" y="350" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">&gt; overwrite   &gt;&gt; append   2&gt; errors   &gt; f 2&gt;&amp;1 both   | tee -a f  screen and file</text>
+<text x="40" y="370" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Match the field, not the text: grep 500 also matches bytes, paths and times</text>
+</svg>

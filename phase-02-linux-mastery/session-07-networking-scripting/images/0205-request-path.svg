@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="A request from a browser: DNS turns orbit-bazaar.example into an IP; the packet reaches the server; port 8205 leads to the shop program; listening on 0.0.0.0 accepts connections from everywhere, 127.0.0.1 only from the same machine">
+<title>A request from a browser: DNS turns orbit-bazaar.example into an IP; the packet reaches the server; port 8205 leads to the shop program; listening on 0.0.0.0 accepts connections from everywhere, 127.0.0.1 only from the same machine</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="420" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0205 · From a name to the program that answers</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Four links. Every &quot;site is down&quot; is a break in one of them.</text>
+<rect x="20" y="85" width="210" height="160" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="34" y="111" font-size="15" font-weight="bold" fill="#7c3aed" text-anchor="start">1 · Name → IP</text>
+<text x="34" y="134" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">DNS</text>
+<text x="34" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">dig +short name</text>
+<text x="34" y="172" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">getent hosts name</text>
+<text x="34" y="191" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">/etc/hosts first</text>
+<line x1="232" y1="165" x2="252" y2="165" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="255" y="85" width="210" height="160" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="269" y="111" font-size="15" font-weight="bold" fill="#0f766e" text-anchor="start">2 · Reach</text>
+<text x="269" y="134" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">IP routing</text>
+<text x="269" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ping -c 3 ip</text>
+<text x="269" y="172" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">private vs public IP</text>
+<text x="269" y="191" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">timeouts = no answer</text>
+<line x1="467" y1="165" x2="487" y2="165" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="490" y="85" width="210" height="160" rx="10" fill="#e0ebff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="504" y="111" font-size="15" font-weight="bold" fill="#1d63ed" text-anchor="start">3 · Port</text>
+<text x="504" y="134" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">who listens?</text>
+<text x="504" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ss -tlnp</text>
+<text x="504" y="172" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">nc -zv host 8205</text>
+<text x="504" y="191" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">refused = nobody</text>
+<line x1="702" y1="165" x2="722" y2="165" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="725" y="85" width="210" height="160" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="739" y="111" font-size="15" font-weight="bold" fill="#15803d" text-anchor="start">4 · Program</text>
+<text x="739" y="134" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">HTTP</text>
+<text x="739" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">curl -I / -v</text>
+<text x="739" y="172" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">200 · 301 · 404 · 500</text>
+<text x="739" y="191" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">app logs</text>
+<rect x="20" y="265" width="450" height="135" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="40" y="292" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start" font-family="Consolas, Menlo, monospace">Listening on 0.0.0.0:8205</text>
+<text x="40" y="318" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">every interface: localhost AND the machine&#x27;s IP</text>
+<text x="40" y="340" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">other machines can connect (if a firewall allows)</text>
+<text x="40" y="362" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">use for: the public shop (behind a load balancer)</text>
+<rect x="490" y="265" width="450" height="135" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="510" y="292" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start" font-family="Consolas, Menlo, monospace">Listening on 127.0.0.1:8206</text>
+<text x="510" y="318" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">loopback only: this machine, nobody else</text>
+<text x="510" y="340" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">connections to the real IP are refused</text>
+<text x="510" y="362" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">use for: admin tools, databases, internal apps</text>
+</svg>

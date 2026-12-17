@@ -1,24 +1,24 @@
 # 0000 — Pre-class Setup: Your Linux Workstation with WSL2
 
-| Level | Session | When | Duration | Cost | Tools |
+| Part of | Session | When | Duration | Cost | Tools |
 |---|---|---|---|---|---|
-| 1 · Beginner | Before Session 1 | **At home, before the first Docker class** | 40–60 min (plus downloads and one reboot) | 🟢 Free | Windows 10 22H2 / 11, PowerShell, WSL2, Ubuntu 24.04, Windows Terminal, VS Code |
+| Orientation | Before Session 1 | **At home, before Session 1** | 40–60 min (plus downloads and one reboot) | 🟢 Free | Windows 10 22H2 / 11, PowerShell, WSL2, Ubuntu 24.04, Windows Terminal, VS Code |
 
-> **Do this before Session 1.** Session 1 starts by installing Docker into the Ubuntu you prepare
-> here. If the setup check doesn't say `READY`, message your trainer **before** class.
+> **Do this before Session 1.** Every Linux lab from Phase 1 on runs in the Ubuntu you prepare here, and
+> in Phase 6 you'll install Docker into it. If the setup check doesn't say `READY`, message your trainer **before** class.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ## 🌍 Overview
 
-Docker runs containers on **Linux**. Most of you have a Windows laptop, so first we give it a real Linux
-system. It runs inside Windows, starts in about a second and costs nothing.
+DevOps runs on **Linux**: servers, CI agents and containers all use it. Most of you have a Windows laptop,
+so first we give it a real Linux system. It runs inside Windows, starts in about a second and costs nothing.
 
 | Think of it as… | What it really is | Why we need it |
 |---|---|---|
-| A Linux computer living inside your Windows laptop | **WSL2** (Windows Subsystem for Linux, version 2) | Runs a real Linux kernel, which Docker needs |
+| A Linux computer living inside your Windows laptop | **WSL2** (Windows Subsystem for Linux, version 2) | Runs a real Linux kernel, which Docker needs later (Phase 6) |
 | The operating system on that Linux computer | **Ubuntu 24.04 LTS** | The same Linux most cloud servers run |
-| The manager that starts background services | **systemd** | Starts Docker automatically (Session 1) |
+| The manager that starts background services | **systemd** | Starts background services: your own in Phase 2, Docker in Phase 6 |
 | Your desk for the course | **`~/codekerdos/labs`** folder | Every lab gets its own folder here |
 | A Windows editor that edits Linux files directly | **VS Code + WSL extension** | Edit files without copying them back and forth |
 
@@ -26,14 +26,14 @@ system. It runs inside Windows, starts in about a second and costs nothing.
 
 > **🤔 Why not Docker Desktop?** Docker Desktop is a Windows/Mac app that needs a paid licence at
 > larger companies, and servers never run it. Servers run **Docker Engine** on Linux, and that's
-> what you'll install in Session 1, inside the Ubuntu you prepare now.
+> what you'll install in Phase 6, inside the Ubuntu you prepare now.
 
 ### Not on Windows?
 
 | Your laptop | What to do |
 |---|---|
 | **Linux** (Ubuntu 22.04/24.04/26.04, Debian, Fedora) | Skip Parts A–C. Do Parts D and E. |
-| **macOS** | Create an **Ubuntu 24.04 VM** (for example with [Multipass](https://canonical.com/multipass) or UTM; 4 GB RAM, 40 GB disk), then do Parts D and E inside it. |
+| **macOS** | Phases 1–2 run **natively** in the **Terminal** app; the labs show a 🍎 note wherever a command differs. Install Apple's Command Line Tools once (`xcode-select --install`, for `git` and `python3`) and create `~/codekerdos/labs` (Step 7). Labs 0202 and 0203 run on your EC2 instance. For Phase 6 (Docker) you'll create an **Ubuntu 24.04 VM** (for example with [Multipass](https://canonical.com/multipass) or UTM; 4 GB RAM, 40 GB disk) and do Parts D and E inside it. |
 | **Locked-down company laptop** | Ask IT to allow WSL2 and virtualization (Part A). If they refuse, tell your trainer now, not on the day. |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -58,7 +58,7 @@ system. It runs inside Windows, starts in about a second and costs nothing.
 | Free disk on `C:` | 30 GB | 50 GB |
 | CPU | 4 logical cores with virtualization (VT-x / AMD-V) | 8 logical cores |
 | Rights | Administrator on the laptop (once) | — |
-| Accounts | A free [Docker Hub](https://hub.docker.com/signup) account (Part E) | — |
+| Accounts | A free [Docker Hub](https://hub.docker.com/signup) account (Part E; first used in Phase 6) | — |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -215,7 +215,7 @@ command -v docker && readlink -f "$(command -v docker)" || echo "docker: not ins
 |---|---|
 | `docker: not installed (good)` | Nothing. Continue. |
 | A path containing `docker-desktop` | Docker Desktop is connected to this Ubuntu. In Docker Desktop: **Settings → Resources → WSL integration → turn off Ubuntu-24.04**, then quit Docker Desktop (or uninstall it). In PowerShell: `wsl --shutdown`, then check again. |
-| `/usr/bin/docker` from an old install | Leave it. Session 1 removes old packages before installing. |
+| `/usr/bin/docker` from an old install | Leave it. The Docker phase removes old packages before installing. |
 
 ---
 
@@ -283,9 +283,9 @@ cd ~/codekerdos/labs && code .
 ### Step 9 — Docker Hub Account
 
 Create a free account at <https://hub.docker.com/signup> and verify your email. You'll push your
-first image there in Session 4. Write your **Docker Hub username** down; you'll need it.
+first image there in the Docker phase (Phase 6). Write your **Docker Hub username** down; you'll need it.
 
-> 🔐 Never share your Docker Hub password with anyone, including in class chats. In Session 4 you'll
+> 🔐 Never share your Docker Hub password with anyone, including in class chats. In the Docker phase you'll
 > sign in with an **access token**, never with your password.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -406,4 +406,4 @@ echo "✔ setup-check.sh created. Run it with: ~/codekerdos/labs/0000/setup-chec
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-**Next:** [0001 — Install Docker Engine on WSL2](0001-install-docker-engine-wsl2.md)
+**Next:** [0101 — Release Day at Orbit Bazaar](../../phase-01-devops-foundations/session-01-what-is-devops/0101-release-day-simulation.md) (Phase 1, Session 1) · Docker track: [0001 — Install Docker Engine on WSL2](../../phase-06-containers-orchestration/docker/level-1-beginner/session-01-install-first-commands/0001-install-docker-engine-wsl2.md)

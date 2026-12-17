@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Cron at 02:30 starts archive-logs.sh; set -euo pipefail; main calls archive_old_logs and prune_archives; log writes to the screen and archive-logs.log; trap cleanup runs on exit; the crontab line&#x27;s five time fields minute, hour, day of month, month, day of week">
+<title>Cron at 02:30 starts archive-logs.sh; set -euo pipefail; main calls archive_old_logs and prune_archives; log writes to the screen and archive-logs.log; trap cleanup runs on exit; the crontab line&#x27;s five time fields minute, hour, day of month, month, day of week</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="460" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0208 · A script built to run unattended</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Cron starts it at 02:30; strict mode, functions, logging and a trap keep it safe.</text>
+<rect x="20" y="85" width="920" height="90" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="40" y="110" font-size="14" font-weight="bold" fill="#b45309" text-anchor="start">crontab line</text>
+<rect x="40" y="120" width="48" height="30" rx="5" fill="#fff" stroke="#b45309" stroke-width="1.5"/>
+<text x="64" y="141" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">30</text>
+<text x="64" y="166" font-size="10" font-weight="normal" fill="#475569" text-anchor="middle">minute</text>
+<rect x="100" y="120" width="48" height="30" rx="5" fill="#fff" stroke="#b45309" stroke-width="1.5"/>
+<text x="124" y="141" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">2</text>
+<text x="124" y="166" font-size="10" font-weight="normal" fill="#475569" text-anchor="middle">hour</text>
+<rect x="160" y="120" width="48" height="30" rx="5" fill="#fff" stroke="#b45309" stroke-width="1.5"/>
+<text x="184" y="141" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">*</text>
+<text x="184" y="166" font-size="10" font-weight="normal" fill="#475569" text-anchor="middle">day</text>
+<rect x="220" y="120" width="48" height="30" rx="5" fill="#fff" stroke="#b45309" stroke-width="1.5"/>
+<text x="244" y="141" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">*</text>
+<text x="244" y="166" font-size="10" font-weight="normal" fill="#475569" text-anchor="middle">month</text>
+<rect x="280" y="120" width="48" height="30" rx="5" fill="#fff" stroke="#b45309" stroke-width="1.5"/>
+<text x="304" y="141" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="middle" font-family="Consolas, Menlo, monospace">*</text>
+<text x="304" y="166" font-size="10" font-weight="normal" fill="#475569" text-anchor="middle">weekday</text>
+<text x="350" y="141" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" font-family="Consolas, Menlo, monospace">/full/path/archive-logs.sh /full/path/logs 7 &gt;&gt; /full/path/cron.log 2&gt;&amp;1</text>
+<rect x="20" y="195" width="600" height="245" rx="10" fill="#e0ebff" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="40" y="222" font-size="15" font-weight="bold" fill="#1d63ed" text-anchor="start" font-family="Consolas, Menlo, monospace">archive-logs.sh</text>
+<rect x="40" y="240" width="210" height="28" rx="5" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+<text x="50" y="259" font-size="12" font-weight="bold" fill="#dc2626" text-anchor="start" font-family="Consolas, Menlo, monospace">set -euo pipefail</text>
+<text x="262" y="259" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">stop on errors · unset vars · failing pipes</text>
+<rect x="40" y="278" width="210" height="28" rx="5" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="50" y="297" font-size="12" font-weight="bold" fill="#334155" text-anchor="start" font-family="Consolas, Menlo, monospace">log() · die() · usage()</text>
+<text x="262" y="297" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">one way to report, fail and explain</text>
+<rect x="40" y="316" width="210" height="28" rx="5" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="50" y="335" font-size="12" font-weight="bold" fill="#7c3aed" text-anchor="start" font-family="Consolas, Menlo, monospace">trap cleanup EXIT</text>
+<text x="262" y="335" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">temp files always removed</text>
+<rect x="40" y="354" width="210" height="28" rx="5" fill="#fff" stroke="#15803d" stroke-width="1.5"/>
+<text x="50" y="373" font-size="12" font-weight="bold" fill="#15803d" text-anchor="start" font-family="Consolas, Menlo, monospace">main &quot;$@&quot;</text>
+<text x="262" y="373" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ archive_old_logs dir days → prune_archives</text>
+<rect x="40" y="392" width="210" height="28" rx="5" fill="#fff" stroke="#b45309" stroke-width="1.5"/>
+<text x="50" y="411" font-size="12" font-weight="bold" fill="#b45309" text-anchor="start" font-family="Consolas, Menlo, monospace">-n</text>
+<text x="262" y="411" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">dry run: show, change nothing</text>
+<rect x="640" y="195" width="300" height="245" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="660" y="222" font-size="15" font-weight="bold" fill="#15803d" text-anchor="start">Where output goes</text>
+<text x="660" y="252" font-size="13" font-weight="normal" fill="#334155" text-anchor="start">screen (when you run it)</text>
+<text x="660" y="274" font-size="13" font-weight="normal" fill="#334155" text-anchor="start">archive-logs.log (every run)</text>
+<text x="660" y="296" font-size="13" font-weight="normal" fill="#334155" text-anchor="start">cron.log (what cron saw)</text>
+<text x="660" y="318" font-size="13" font-weight="normal" fill="#334155" text-anchor="start">archive/logs-&lt;time&gt;.tar.gz</text>
+<text x="660" y="340" font-size="13" font-weight="normal" fill="#334155" text-anchor="start"></text>
+<text x="660" y="362" font-size="13" font-weight="normal" fill="#334155" text-anchor="start">Cron starts in ~ with</text>
+<text x="660" y="384" font-size="13" font-weight="normal" fill="#334155" text-anchor="start">PATH=/usr/bin:/bin</text>
+<text x="660" y="406" font-size="13" font-weight="normal" fill="#334155" text-anchor="start">→ full paths everywhere</text>
+</svg>
