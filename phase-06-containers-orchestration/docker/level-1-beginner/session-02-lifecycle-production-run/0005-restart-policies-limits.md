@@ -54,7 +54,7 @@ slowed down. Nothing is killed.
 | Need | Check |
 |---|---|
 | [0004](0004-lifecycle-logs-exit-codes.md) done | You know exit codes 1 and 137 |
-| `sudo` | Step 3 restarts Docker Engine |
+| `sudo` | Step 2 and the Fix-it restart Docker Engine |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -242,7 +242,7 @@ docker inspect ob-pids --format 'PidsLimit={{.HostConfig.PidsLimit}}'
 ```
 
 ✅ **Checkpoint:** `can't fork: Resource temporarily unavailable`, then `PidsLimit=50`. Leave `ob-pids`
-running for `verify.sh`.
+for `verify.sh` (running or stopped: the Fix-it's engine restart stops it, and that's fine).
 
 ---
 
@@ -429,6 +429,7 @@ echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0005/verify.sh"
 | `docker stats` shows 100% for `ob-busy` | `--cpus` missing or misspelled | `docker inspect ob-busy --format '{{.HostConfig.NanoCpus}}'` must not be `0` |
 | `Memory limit should be smaller than already set memoryswap limit` | `docker update --memory` alone, smaller than the old swap value | Always set `--memory` and `--memory-swap` together |
 | `Bind for 0.0.0.0:8080 failed` | A container from lab 0003 still uses 8080 | `docker ps --filter publish=8080`, then `docker rm -f` it |
+| After `sudo systemctl restart docker`, `ob-always` / `ob-shop` still shows `Up … minutes` (not restarted) | `live-restore` is on in `/etc/docker/daemon.json`: containers keep running through an engine restart | `docker info --format '{{.LiveRestoreEnabled}}'` prints `true`: remove the `live-restore` line, `sudo systemctl restart docker`, then repeat the step |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

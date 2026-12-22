@@ -153,6 +153,9 @@ docker run -d --name ob-promo-web \
 > can resolve to the IPv6 address `::1` first. Nginx's start-up script normally adds an IPv6 listener,
 > but it **can't edit its config on a read-only filesystem**, so only IPv4 works. Using `127.0.0.1`
 > avoids a container that is healthy on one laptop and unhealthy on another.
+>
+> The same reason explains a line in `docker logs ob-promo-web`: `10-listen-on-ipv6-by-default.sh: info: can not modify
+> /etc/nginx/conf.d/default.conf (read-only file system?)`. It's **expected**, not an error: Nginx starts normally on IPv4.
 
 ---
 
@@ -455,6 +458,7 @@ echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0006/verify.sh"
 | `403 Forbidden` from curl | `index.html` missing from `~/codekerdos/labs/0006/promo` | Re-run the `cat >` block in Step 0 |
 | `Bind for 0.0.0.0:8080 failed` | `ob-shop` (0005) or `ob-welcome` (0003) still runs | `docker rm -f ob-shop ob-welcome` |
 | `kill: (…) - No such process` | The container restarted between commands | Run the `inspect` and `kill` lines again |
+| After `sudo systemctl restart docker`, `ob-promo-web` still shows `Up … minutes` (not restarted) | `live-restore` is on in `/etc/docker/daemon.json`: containers keep running through an engine restart | `docker info --format '{{.LiveRestoreEnabled}}'` prints `true`: remove the `live-restore` line, `sudo systemctl restart docker`, then repeat Step 4b |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
