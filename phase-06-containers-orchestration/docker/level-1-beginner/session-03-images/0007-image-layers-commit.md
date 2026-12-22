@@ -99,12 +99,14 @@ docker image inspect nginx:1.30-alpine --format 'ExposedPorts={{json .Config.Exp
 ### ⭐ Step 2 — Change a Container by Hand
 
 ```bash
+docker rm -f ob-toolbox-build 2>/dev/null; true
 docker run --name ob-toolbox-build ubuntu:24.04 bash -c '
   apt-get update &&
   apt-get install -y --no-install-recommends curl ca-certificates &&
   mkdir -p /opt/orbit &&
   echo "Orbit Bazaar on-call toolbox. Try: curl -I https://example.com" > /opt/orbit/motd.txt'
 docker diff ob-toolbox-build | head -20
+docker diff ob-toolbox-build | grep -E 'motd.txt$|/usr/bin/curl$'
 docker diff ob-toolbox-build | wc -l
 ```
 
@@ -117,8 +119,9 @@ finished). The changes live in its **writable layer**. `docker diff` lists them:
 | `C` | **C**hanged |
 | `D` | **D**eleted |
 
-✅ **Checkpoint:** lines such as `A /opt/orbit/motd.txt`, `A /usr/bin/curl` and many under
-`/var/lib/apt/lists`, about a thousand lines in total.
+✅ **Checkpoint:** the first 20 lines are mostly under `/etc` (the list is sorted by path, and the new
+certificates in `/etc/ssl/certs` come first); the `grep` finds `A /opt/orbit/motd.txt` and `A /usr/bin/curl`;
+several hundred lines in total (many under `/etc/ssl/certs` and `/var/lib/apt/lists`).
 
 ---
 
@@ -226,6 +229,7 @@ docker run --rm ob/toolbox:commit-2
 Create the image (this imitates what the contractor did):
 
 ```bash
+docker rm -f ob-leaky 2>/dev/null; true
 docker run --name ob-leaky ubuntu:24.04 bash -c '
   echo "mysql -h orders-db -u admin -pFAKE-Passw0rd-123 orders" >> /root/.bash_history
   echo "export PAYMENTS_KEY=FAKE_sk_live_000111" >> /root/.bash_history
@@ -382,6 +386,7 @@ echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0007/verify.sh"
 |---|---|---|
 | `apt-get update` fails: `Temporary failure resolving` | No DNS inside containers (VPN or company network) | Try without VPN; see [0000 Troubleshooting](../../../../orientation/session-00-orientation/0000-pre-class-setup-wsl2.md) |
 | `Error response from daemon: No such container: ob-toolbox-build` | Step 2 container removed or named differently | Run Step 2 again |
+| `Conflict. The container name "/ob-toolbox-build" is already in use` | An old copy of the container still exists | Run the whole Step 2 block: its first line removes the old copy |
 | `docker diff` prints nothing | You ran it on an **image** name | `docker diff` needs a **container** |
 | `invalid reference format` with `--change` | Quotes got lost when copying | Copy the whole line again: single quotes outside, double quotes inside |
 | `sha256sum: WARNING: 1 computed checksum did NOT match` | The archive changed after the checksum | Save again; never edit the `.tar.gz` |
