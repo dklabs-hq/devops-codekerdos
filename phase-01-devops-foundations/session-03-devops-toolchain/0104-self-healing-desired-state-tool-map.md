@@ -290,13 +290,11 @@ safe. That property is called **idempotent**.
 
 > 🎫 **Ticket OB-1402 · from operations:** "Black Friday is coming. We need a third web server."
 
-```bash
-nano desired-state.txt
-```
-
-Add a line `server web-3` at the end. Save, then:
+Add the line `server web-3` to the end of the code, then plan and apply (type `yes` when asked):
 
 ```bash
+echo "server web-3" >> desired-state.txt
+cat desired-state.txt
 ./apply.sh plan
 ./apply.sh
 ls cloud/server
@@ -334,6 +332,9 @@ from code. That's Phase 3.
 
 Write down what you found:
 
+> 💡 **vim in 30 seconds:** `vim <file>` opens it · press `i` to start typing · `Esc` to stop typing ·
+> type `:wq` and **Enter** to save and quit · `:q!` and **Enter** quits **without** saving.
+
 ```bash
 cat > ~/codekerdos/labs/0104/answers.md <<'EOF'
 My machine:      <python3 version and uname -sm>
@@ -341,7 +342,7 @@ Classmate 1:     <their versions>
 Classmate 2:     <their versions>
 Why Docker helps: <one sentence>
 EOF
-nano ~/codekerdos/labs/0104/answers.md
+vim ~/codekerdos/labs/0104/answers.md
 ```
 
 <details>
@@ -381,7 +382,7 @@ cat > ~/codekerdos/labs/0104/toolmap.md <<'EOF'
 | Terraform | <problem> | <stages> | <lab and step> |
 | AWS | <problem> | <stages> | <lab and step> |
 EOF
-nano ~/codekerdos/labs/0104/toolmap.md
+vim ~/codekerdos/labs/0104/toolmap.md
 ```
 
 Use the lifecycle stage names: **Plan, Code, Build, Test, Deploy, Monitor, Feedback** (a tool can serve
@@ -429,11 +430,19 @@ mkdir -p cloud/server/test-by-hand
 
 **🔍 What you see:** the plan wants to **destroy** `test-by-hand`, because it isn't in the desired
 state. This mismatch between code and reality is called **drift**. Decide: if the server is needed,
-add it to `desired-state.txt`; if not, apply and let it be removed. Here it isn't needed: run
-`./apply.sh` and answer `yes`.
+add it to `desired-state.txt`; if not, apply and let it be removed. Here it isn't needed, so apply
+(type `yes` when asked):
+
+```bash
+./apply.sh
+ls cloud/server
+```
 
 ✅ **Checkpoint:** `Plan: 0 to create, 1 to destroy`, then `ls cloud/server` shows `web-1 web-2 web-3`
 again.
+
+> ⚠️ Finish this step **before** the Fix-it. If `test-by-hand` is still there, the Fix-it's
+> `--auto-approve` destroys it too, and this stretch check can't pass.
 
 ---
 
@@ -465,14 +474,27 @@ ls cloud/server
 3. ```bash
    echo "server web-2" >> desired-state.txt
    ./apply.sh plan
-   echo yes | ./apply.sh
+   ./apply.sh
    ls cloud/server
    ```
-   The plan shows `1 to create`; `ls` shows `web-1 web-2 web-3`.
+   The plan shows `1 to create`; after `yes`, `ls` shows `web-1 web-2 web-3`. (These are the commands
+   in **Fix it now** below.)
 4. **Always read the plan before apply**, and never use `--auto-approve` by hand. (With real Terraform, the
    server's data would be gone for good: a new one is empty.)
 
 </details>
+
+**Fix it now** (answer 3). `verify.sh` checks that `web-2` is really back, so don't skip this:
+
+```bash
+cd ~/codekerdos/labs/0104
+echo "server web-2" >> desired-state.txt
+./apply.sh plan
+./apply.sh
+ls cloud/server
+```
+
+✅ **Checkpoint:** `Plan: 1 to create, 0 to destroy`; after `yes`, `ls cloud/server` shows `web-1 web-2 web-3`.
 
 Record it:
 
@@ -482,11 +504,11 @@ Symptom: <what happened to web-2>
 Cause:   <what the teammate changed, and what they skipped>
 Fix:     <the commands you ran, and how you proved it>
 EOF
-nano ~/codekerdos/labs/0104/incident.md
+vim ~/codekerdos/labs/0104/incident.md
 ```
 
 <details>
-<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> — ⚠️ run the fix commands above first; this file only records them</summary>
 
 ```bash
 cat > ~/codekerdos/labs/0104/incident.md <<'EOF'
@@ -608,7 +630,7 @@ echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0104/verify.sh"
 | The site never comes back after the crash | The watchdog isn't running (it stops when you close the terminal on some systems) | Start it again: the two `watchdog` lines in Step 2 |
 | `watchdog.log` keeps saying `restarting` every 2 seconds | Port 8104 is used by another program, so the server can't start | `cat server.log`; free the port or ask the trainer |
 | `apply.sh` prints `Cancelled. Nothing changed.` | You typed something other than exactly `yes` | Run `./apply.sh` again and type `yes` |
-| `comm: … not in sorted order` | `desired-state.txt` has a line with extra spaces or Windows line endings | Edit it with `nano`, one `type name` pair per line |
+| `comm: … not in sorted order` | `desired-state.txt` has a line with extra spaces or Windows line endings | Edit it with `vim desired-state.txt`, one `type name` pair per line |
 | You're not sure what's running | Background processes are invisible | `cat server.pid watchdog.pid`; `./stop.sh` stops both |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
