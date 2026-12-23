@@ -233,10 +233,14 @@ git log --oneline
 
 ### ⭐ Step 5 — Change, See the Difference, Undo a Mistake
 
-Ravi's pillow price is the real one. Make the change with `nano site/index.html` (`₹899` → `₹949`),
-then:
+> 💡 **vim in 30 seconds:** `vim <file>` opens it · press `i` to start typing · `Esc` to stop typing ·
+> type `:wq` and **Enter** to save and quit · `:q!` and **Enter** quits **without** saving.
+
+Ravi's pillow price is the real one. Change `₹899` to `₹949` (the first line does the edit; you could also
+make it by hand with `vim site/index.html`), then look at the difference and commit:
 
 ```bash
+sed 's/₹899/₹949/' site/index.html > /tmp/page && cat /tmp/page > site/index.html
 git diff
 git add site/index.html
 git commit -m "OB-1302: pillow price ₹949 (from Ravi's copy)"
@@ -301,17 +305,19 @@ echo "✔ .git/hooks/post-commit created in ~/codekerdos/labs/0103"
 
 </details>
 
-Trigger it with a good change (add a fourth deal with `nano site/index.html`, for example
-`<li>Solar phone charger — ₹1,299</li>` under the pillow), then:
+Trigger it with a good change: a fourth deal, `<li>Solar phone charger — ₹1,299</li>`, under the pillow (the
+first line adds it; by hand it would be `vim site/index.html`):
 
 ```bash
+awk '{ print } /Zero-gravity/ { print "    <li>Solar phone charger — ₹1,299</li>" }' site/index.html > /tmp/page && cat /tmp/page > site/index.html
+grep -c '<li>' site/index.html
 git add site/index.html
 git commit -m "OB-1303: add solar phone charger deal"
 cat ci.log
 ```
 
-✅ **Checkpoint:** after the commit, the output ends with `✅ BUILD #1 PASSED`, and `ci.log` has a line
-`#1 … PASSED …`.
+✅ **Checkpoint:** `grep -c` prints `4`; after the commit, the output ends with `✅ BUILD #1 PASSED`, and `ci.log`
+has a line `#1 … PASSED …`. (`nothing to commit` and no CI lines? The page didn't change: run the `awk` line.)
 
 ---
 
@@ -325,10 +331,12 @@ git add site/index.html
 git commit -m "OB-1304: add star map poster"
 ```
 
-Read the output, then fix it with a **new** commit: open `nano site/index.html`, remove the comment
-`<!-- TODO: check price -->` from the poster line, then:
+Read the output, then fix it with a **new** commit: remove the comment `<!-- TODO: check price -->` from the
+poster line (the first line does it; by hand: `vim site/index.html`):
 
 ```bash
+sed 's/ <!-- TODO: check price -->//' site/index.html > /tmp/page && cat /tmp/page > site/index.html
+grep -c 'TODO' site/index.html
 git add site/index.html
 git commit -m "OB-1304: remove TODO from star map poster"
 cat ci.log
@@ -340,8 +348,8 @@ git log --oneline
 passes. With Jenkins, the same happens on a server for the whole team, and failed builds can't reach
 production.
 
-✅ **Checkpoint:** `ci.log` shows `#1 … PASSED`, `#2 … FAILED`, `#3 … PASSED`; `git log --oneline` shows
-five commits.
+✅ **Checkpoint:** `grep -c 'TODO'` prints `0`; `ci.log` shows `#1 … PASSED`, `#2 … FAILED`, `#3 … PASSED`;
+`git log --oneline` shows five commits.
 
 ---
 
@@ -417,8 +425,10 @@ Symptom: <what git commit and git status said>
 Cause:   <why the change was not in the commit>
 Fix:     <the commands you ran, and how you proved it>
 EOF
-nano ~/codekerdos/labs/0103/incident.md
+vim ~/codekerdos/labs/0103/incident.md
 ```
+
+In vim: press `i`, replace each `<…>` with your answer, then `Esc`, `:wq`, **Enter**.
 
 <details>
 <summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
@@ -544,8 +554,8 @@ echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0103/verify.sh"
 | `error: unknown switch 'b'` on `git init` | Very old Git | `git init`, then `git branch -m main` |
 | The commit works but no `🤖 CI build` lines appear | The hook is missing or not executable | Paste the Step 6 block again; `ls -l .git/hooks/post-commit` must start with `-rwx` |
 | `./test.sh: Permission denied` inside the CI output | `test.sh` lost its execute permission | `chmod +x test.sh`, then commit again |
-| `nothing to commit, working tree clean` | You didn't change the file, or didn't save it in nano | Make the change, **Ctrl+O**, **Enter**, **Ctrl+X**, then `git add` and commit |
-| You're stuck in a strange editor after `git commit` | You ran `git commit` without `-m`, so Git opened an editor for the message | In vim: type `:q!` and Enter. Then use `git commit -m "message"` |
+| `nothing to commit, working tree clean` | You didn't change the file, or didn't save it in vim | Make the change, then **Esc**, `:wq`, **Enter**, then `git add` and commit (or use the one-line command in the step) |
+| You're stuck in a strange editor after `git commit` | You ran `git commit` without `-m`, so Git opened an editor for the message | In vim: **Esc**, then `:q!` and **Enter** (in nano: **Ctrl+X**). Then use `git commit -m "message"` |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
