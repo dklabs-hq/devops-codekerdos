@@ -424,15 +424,20 @@ sudo -u ob-deploy touch /srv/orbit/releases/1.0.3/index.html
    no rights inside a child folder; `ob-deploy` is only in the group, and the group can't write.
 3. `777` lets **every** user write there, including `ob-guest` and any hacked program, so anyone could
    change the release.
-4. ```bash
-   sudo chown ob-deploy:orbit /srv/orbit/releases/1.0.3
-   sudo chmod 2775 /srv/orbit/releases/1.0.3
-   sudo -u ob-deploy touch /srv/orbit/releases/1.0.3/index.html && echo "ob-deploy can write"
-   sudo -u ob-guest touch /srv/orbit/releases/1.0.3/guest.txt || echo "ob-guest still can't write"
-   ls -ld /srv/orbit/releases/1.0.3
-   ```
-   `ls -ld` shows `drwxrwsr-x … ob-deploy orbit`. Better still: let the deploy user create its own
-   folders, and don't do routine work as root.
+4. Fix it with least privilege, **then prove it**: run **every** line below. The third line creates the
+   `index.html` that `verify.sh` checks; the fourth proves `ob-guest` is still blocked.
+
+```bash
+sudo chown ob-deploy:orbit /srv/orbit/releases/1.0.3
+sudo chmod 2775 /srv/orbit/releases/1.0.3
+sudo -u ob-deploy touch /srv/orbit/releases/1.0.3/index.html && echo "ob-deploy can write"
+sudo -u ob-guest touch /srv/orbit/releases/1.0.3/guest.txt || echo "ob-guest still can't write"
+ls -ld /srv/orbit/releases/1.0.3
+```
+
+   Expected: `ob-deploy can write`; then `touch: cannot touch '/srv/orbit/releases/1.0.3/guest.txt': Permission denied`
+   and `ob-guest still can't write`; `ls -ld` shows `drwxrwsr-x … ob-deploy orbit`. Better still: let the deploy user
+   create its own folders, and don't do routine work as root.
 
 </details>
 
@@ -534,7 +539,7 @@ check 15 core    "Group orbit: ob-deploy and ob-dev in, ob-guest out" "Step 7: g
 check 20 core    "/srv/orbit: ob-deploy:orbit 2775; ob-dev's file"   "Step 8: chown -R ob-deploy:orbit; chmod 2775; test with sudo -u" c_shared
 check 10 core    "/srv/orbit/secrets.conf: 600, owned by ob-deploy" "Step 9: sudo install -m 600 -o ob-deploy -g orbit …" c_secret
 check 10 core    "sudo for one command; ob-dev expires; ob-guest nologin" "Step 10: sudo-rules.txt and accounts.txt" c_sudo
-check 15 core    "Release 1.0.3 owned by ob-deploy, who wrote in it" "Fix-it: chown, chmod 2775 (not 777), then sudo -u ob-deploy touch" c_release
+check 15 core    "Release 1.0.3 owned by ob-deploy, who wrote in it" "Fix-it answer 4: run all 5 lines (the touch as ob-deploy creates 1.0.3/index.html)" c_release
 check 10 core    "incident.md has Symptom, Cause and Fix"           "Fix-it: fill in all three lines" c_incident
 check 10 stretch "audit.txt: found, fixed and re-checked"           "Step 11" c_audit
 line "──────────────────────────────────────────────────────────────────────"
