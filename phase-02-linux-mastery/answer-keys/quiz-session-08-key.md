@@ -1,21 +1,21 @@
-# Quiz Answer Key — Session 8: Automation, Cron and Mini Project 1
+# Quiz Answer Key — Session 8: Server Triage
 
 > 🔒 Trainer and grader use only. One point per question; pass mark 7 / 10.
 
-**Answer string:** `BCADBACBDC`
+**Answer string:** `ACDBDABCBD`
 
 | Q | Answer | Level | Why it's right, and why the others are wrong |
 |---|---|---|---|
-| 1 | **B** | Recall | `-u` = "nounset": using an unset variable is an error. A, C and D are invented. |
-| 2 | **C** | Analyse | An unset variable expands to nothing, so the path becomes `/*`. Bash doesn't fix typos (A); B and D are false. |
-| 3 | **A** | Recall | With `pipefail`, the pipeline's status is the last non-zero one. B, C and D are invented. |
-| 4 | **D** | Apply | minute 30, hour 2, full path, output logged. A swaps the fields; B puts them in day/month; C uses a bare name, which cron can't find. |
-| 5 | **B** | Analyse | Minimal `PATH` and home folder as working directory. A, C and D are false. |
-| 6 | **A** | Recall | The `EXIT` trap runs however the script ends. B and C are false; D describes a trap on INT. |
-| 7 | **C** | Apply | `/proc/stat` holds cumulative counters; usage is the change over an interval. A, B and D are false. |
-| 8 | **B** | Analyse | `[ 73.4 -gt 50 ]` is an error → false → `else`. A doesn't help (still a decimal); C and D are wrong. |
-| 9 | **D** | Apply | A test config proves the alert path safely. A and C risk an outage; B isn't a test. |
-| 10 | **C** | Analyse | Retention must protect the live release. Deleting it (A) takes the site down; B and D change things the script shouldn't. |
+| 1 | **A** | Analyse | Load ≈ 2× the 4 cores with `id 0`: CPU saturation, rising from 6.1 (15 min) to 7.9 (1 min). `wa 1` rules out the disk (B); load isn't a percentage (C); nothing here is about memory (D). |
+| 2 | **C** | Recall | `available` estimates free plus reclaimable cache. `free` (A) ignores cache Linux can drop; `buff/cache` (B) is the cache itself; `shared` (D) is tmpfs and shared memory. |
+| 3 | **D** | Apply | Raising the report's niceness to 19 makes it give way to checkout at once, without losing its work. A loses the work; B doesn't help now; C lowers the wrong process's disk priority. |
+| 4 | **B** | Analyse | `oom-kill` = the kernel killed the unit for going over its memory limit; the cgroup kept it from affecting the rest. A, C and D give other results (`exit-code`, `signal`, `203/EXEC`). |
+| 5 | **D** | Apply | Make the service fit its budget, with a drop-in so the original file stays untouched. A just leaves it dead; B removes the safety net; C loses the change at the next package update. |
+| 6 | **A** | Analyse | Space but no room for new files = inodes used up (`df -i` at 100%). B and D aren't disk problems; C ignores the second thing `df` can show. |
+| 7 | **B** | Apply | `ls -1t` lists newest first, `tail -n +3` prints from the third name on: exactly what would be deleted. A deletes everything, including `current`; C selects the two to **keep**; D only shows the total size. |
+| 8 | **C** | Analyse | `lsof +L1` lists open files with zero links (deleted but still open). `du` (A) and `find` (B) only see files that still have a name; `df -i` (D) counts inodes. |
+| 9 | **B** | Recall | `copytruncate` copies the log, then empties it in place, so the open file descriptor stays valid. `create` (A) needs the app to reopen the file; C and D don't rotate anything by themselves. |
+| 10 | **D** | Recall | `pidstat -d` shows `kB_rd/s` and `kB_wr/s` per process. A, B and C are system-wide and not about disk writes. |
 
-**If many learners miss the same question:** re-teach at the start of Phase 3 with a 2-minute live demo
-(`bash -c 'set -u; echo $NOPE'`; a crontab line built field by field).
+**If many learners miss the same question:** re-teach at the start of Session 9 with a 2-minute live demo
+(`df -h` next to `df -i` for Q6; `rm` a file held open by `tail -f`, then `lsof +L1` for Q8).

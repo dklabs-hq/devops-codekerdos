@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="From text to answers: Filebeat&#x27;s decode_json_fields processor turns the shop API&#x27;s JSON log line into fields under shop (level, status, path, ms, request_id); Kibana&#x27;s data view over filebeat-* lets you query them with KQL in Discover, follow a request by its X-Request-ID, build a Lens dashboard exported as NDJSON into Git, and run an Elasticsearch query rule every minute that writes to an alert index when 5xx lines pass a threshold; Alertmanager stays the paging path">
+<title>From text to answers: Filebeat&#x27;s decode_json_fields processor turns the shop API&#x27;s JSON log line into fields under shop (level, status, path, ms, request_id); Kibana&#x27;s data view over filebeat-* lets you query them with KQL in Discover, follow a request by its X-Request-ID, build a Lens dashboard exported as NDJSON into Git, and run an Elasticsearch query rule every minute that writes to an alert index when 5xx lines pass a threshold; Alertmanager stays the paging path</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="470" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0808 · Kibana for operators</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">JSON becomes fields at the shipper · KQL answers real questions · dashboards and rules are code too</text>
+<rect x="20" y="95" width="260" height="140" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="119" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">Before</text>
+<text x="32" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">message: &#x27;{&quot;level&quot;: &quot;info&quot;,</text>
+<text x="32" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  &quot;status&quot;: 200, &quot;ms&quot;: 3.1,</text>
+<text x="32" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  &quot;request_id&quot;: &quot;…&quot;}&#x27;</text>
+<text x="32" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">one string: nothing to filter</text>
+<rect x="320" y="95" width="300" height="158" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="332" y="119" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">Filebeat processor</text>
+<text x="332" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">if: namespace shop</text>
+<text x="332" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">    and container api</text>
+<text x="332" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">decode_json_fields:</text>
+<text x="332" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  fields: [&quot;message&quot;]</text>
+<text x="332" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  target: shop</text>
+<text x="332" y="230" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  add_error_key: true</text>
+<rect x="660" y="95" width="280" height="140" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="672" y="119" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">After</text>
+<text x="672" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">shop.status: 500 (long)</text>
+<text x="672" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">shop.ms: 3.1 (float)</text>
+<text x="672" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">shop.path · shop.level</text>
+<text x="672" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">shop.request_id (keyword)</text>
+<line x1="280" y1="165" x2="318" y2="165" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="620" y1="165" x2="658" y2="165" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrp)"/>
+<rect x="20" y="275" width="220" height="140" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="32" y="299" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Discover + KQL</text>
+<text x="32" y="320" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">data view cluster-logs</text>
+<text x="32" y="338" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">shop.status &gt;= 500</text>
+<text x="32" y="356" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">shop.request_id :</text>
+<text x="32" y="374" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  &quot;ob-trace-…&quot;</text>
+<rect x="260" y="275" width="220" height="140" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="272" y="299" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">Shop logs dashboard</text>
+<text x="272" y="320" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Lens: by status,</text>
+<text x="272" y="338" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">slowest paths (p95),</text>
+<text x="272" y="356" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">errors per pod</text>
+<text x="272" y="374" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ NDJSON in Git</text>
+<rect x="500" y="275" width="220" height="140" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="512" y="299" font-size="14" font-weight="bold" fill="#b45309" text-anchor="start">ES query rule</text>
+<text x="512" y="320" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">5xx &gt; 20 in 5 min</text>
+<text x="512" y="338" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">every minute</text>
+<text x="512" y="356" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ index connector</text>
+<text x="512" y="374" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  ob-log-alerts</text>
+<rect x="740" y="275" width="200" height="140" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="752" y="299" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">Free licence</text>
+<text x="752" y="320" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">no Slack connector</text>
+<text x="752" y="338" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Alertmanager pages</text>
+<text x="752" y="356" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Kibana records</text>
+<text x="20" y="445" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">Fix-it: fields: [&quot;msg&quot;] (a key inside the JSON) → the processor finds no source field → silently does nothing</text>
+</svg>

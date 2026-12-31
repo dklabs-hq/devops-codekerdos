@@ -8,7 +8,7 @@
 
 | Part | Time | Trainer focus |
 |---|---|---|
-| A · Skeleton | 10 min | Type it on the shared screen, slowly. Explain `HERE` with lab 0208's Fix-it in mind |
+| A · Skeleton | 10 min | Type it on the shared screen, slowly. Explain `HERE` with lab 0212's Fix-it in mind |
 | B · Config, disk, `check` | 15 min | First visible win: an ALERT with `sysmon-test.conf`. Explain `.` (source) and `${!v}` |
 | C · Memory | 10 min | `MemAvailable` vs `MemFree`; Mac users read their branch aloud |
 | D · CPU + load test | 10 min | Draw the two-sample idea on the board; run `yes` and watch `top` together |

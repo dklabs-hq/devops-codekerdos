@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Jenkins on EC2: your laptop opens an SSH tunnel to ob-jenkins through a security group that allows only port 22 from your IP; Jenkins listens on 127.0.0.1:8080 inside the server, so the browser on your laptop reaches it as localhost:8080; Jenkins clones ob-deals-api from GitHub over HTTPS and runs the tests in its workspace">
+<title>Jenkins on EC2: your laptop opens an SSH tunnel to ob-jenkins through a security group that allows only port 22 from your IP; Jenkins listens on 127.0.0.1:8080 inside the server, so the browser on your laptop reaches it as localhost:8080; Jenkins clones ob-deals-api from GitHub over HTTPS and runs the tests in its workspace</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="440" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0501 · Jenkins on EC2, reached only through an SSH tunnel</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">No web port in the security group · Jenkins listens on 127.0.0.1 · builds clone the public repository</text>
+<rect x="20" y="110" width="250" height="190" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="32" y="134" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Your laptop (WSL)</text>
+<text x="32" y="155" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">browser → localhost:8080</text>
+<text x="32" y="173" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ssh -fN -L 8080:localhost:8080</text>
+<text x="32" y="191" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">jenkins.env (chmod 600)</text>
+<text x="32" y="209" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  JID, JIP, API token</text>
+<text x="32" y="227" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">~/.ssh/ob-jenkins-key.pem</text>
+<rect x="330" y="90" width="400" height="300" rx="12" fill="none" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="340" y="108" font-size="12" font-weight="bold" fill="#ea580c" text-anchor="start">ob-jenkins-sg: inbound tcp 22 from &lt;your IP&gt;/32 only</text>
+<rect x="350" y="120" width="360" height="250" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="362" y="144" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">ob-jenkins  (c7i-flex.large, Ubuntu 24.04)</text>
+<text x="362" y="165" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Java 21 + Jenkins LTS (apt, signed repo)</text>
+<text x="362" y="183" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">listens on 127.0.0.1:8080 only</text>
+<text x="362" y="201" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">JENKINS_HOME = /var/lib/jenkins</text>
+<text x="362" y="219" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  jobs · builds · credentials · plugins</text>
+<text x="362" y="237" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">workspace/ob-deals-freestyle</text>
+<text x="362" y="255" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  python3 -m unittest …</text>
+<text x="362" y="273" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">30 GiB encrypted gp3 · IMDSv2</text>
+<rect x="780" y="140" width="160" height="120" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="792" y="164" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">GitHub</text>
+<text x="792" y="185" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ob-deals-api</text>
+<text x="792" y="203" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">(public repo)</text>
+<text x="792" y="221" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">git clone https</text>
+<line x1="270" y1="170" x2="348" y2="170" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<text x="309.0" y="162" font-size="11" font-weight="bold" fill="#1d63ed" text-anchor="middle">SSH tunnel :22</text>
+<line x1="710" y1="200" x2="778" y2="200" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<text x="744.0" y="192" font-size="11" font-weight="bold" fill="#15803d" text-anchor="middle">clone</text>
+<text x="30" y="330" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">✖ no rule for 8080: scanners can&#x27;t find this Jenkins</text>
+<text x="30" y="350" font-size="12" font-weight="normal" fill="#15803d" text-anchor="start">✔ stop it between sessions: jenkins-down.sh</text>
+<text x="350" y="410" font-size="12" font-weight="normal" fill="#b45309" text-anchor="start">Second lock: even if someone opened 8080, Jenkins answers only on localhost.</text>
+</svg>

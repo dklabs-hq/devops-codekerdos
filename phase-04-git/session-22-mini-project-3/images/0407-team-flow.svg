@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Mini Project 3 team flow: the maintainer creates the repository with a ruleset and three issues; each of the three teammates works on a feat branch and opens a pull request; reviews approve or request changes; the first PR merges, the other two get conflicts in deals.csv and CONTRIBUTORS.md, which their authors resolve by merging origin/main; all three merge, the test workflow is green, and the maintainer publishes release v1.0.0">
+<title>Mini Project 3 team flow: the maintainer creates the repository with a ruleset and three issues; each of the three teammates works on a feat branch and opens a pull request; reviews approve or request changes; the first PR merges, the other two get conflicts in deals.csv and CONTRIBUTORS.md, which their authors resolve by merging origin/main; all three merge, the test workflow is green, and the maintainer publishes release v1.0.0</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="470" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0407 · Mini Project 3: three people, one repository</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Issues → branches → PRs → reviews → merges in order → conflicts resolved by authors → release v1.0.0</text>
+<rect x="20" y="95" width="920" height="75" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="119" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">A · The maintainer sets up the repository</text>
+<text x="32" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">public repo from the starter · ruleset: 1 approval, test check, no force push, no delete · teammates invited · issues #1 #2 #3 assigned</text>
+<rect x="20" y="190" width="300" height="110" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="32" y="214" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">B · Maintainer</text>
+<text x="32" y="235" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">feat/1-hot-deals</text>
+<text x="32" y="253" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">own file + test, a deal row,</text>
+<text x="32" y="271" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">a CONTRIBUTORS line · PR: Closes #1</text>
+<rect x="330" y="190" width="300" height="110" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="342" y="214" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">B · Developer 2</text>
+<text x="342" y="235" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">feat/2-sort-deals</text>
+<text x="342" y="253" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">own file + test, a deal row,</text>
+<text x="342" y="271" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">a CONTRIBUTORS line · PR: Closes #2</text>
+<rect x="640" y="190" width="300" height="110" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="652" y="214" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">B · Developer 3</text>
+<text x="652" y="235" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">feat/3-validate-deals</text>
+<text x="652" y="253" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">own file + test, a deal row,</text>
+<text x="652" y="271" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">a CONTRIBUTORS line · PR: Closes #3</text>
+<text x="20" y="325" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">C · Reviews (round robin): #1 approved · #2 changes requested → empty-list test added → approved · #3 approved</text>
+<rect x="20" y="345" width="290" height="105" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="32" y="369" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">D1 · #1 merged first</text>
+<text x="32" y="390" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">no conflict</text>
+<text x="32" y="408" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">main: 2 deals, 2 contributors</text>
+<rect x="330" y="345" width="300" height="105" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="342" y="369" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">D2 · #2 and #3 conflict</text>
+<text x="342" y="390" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">deals.csv + CONTRIBUTORS.md</text>
+<text x="342" y="408" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">author: git merge origin/main,</text>
+<text x="342" y="426" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">keep everyone&#x27;s lines, test, push</text>
+<rect x="650" y="345" width="290" height="105" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="662" y="369" font-size="14" font-weight="bold" fill="#b45309" text-anchor="start">E · Release v1.0.0</text>
+<text x="662" y="390" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">4 deals · 3 contributors · test green</text>
+<text x="662" y="408" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">gh release create --generate-notes</text>
+<line x1="310" y1="397" x2="328" y2="397" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<line x1="630" y1="397" x2="648" y2="397" stroke="#dc2626" stroke-width="2" marker-end="url(#arrr)"/>
+</svg>

@@ -2,7 +2,7 @@
 
 | Phase | Session | Duration | Cost | Tools |
 |---|---|---|---|---|
-| 2 · Linux Mastery | 6 · Processes, Services & Logs | ⭐ Core 60 min · 🚀 Stretch 10 min | 🟢 Free | Bash, `ps`, `top`, `kill`, `systemctl`, `journalctl` on Ubuntu 24.04 (WSL2 or EC2) |
+| 2 · Linux Mastery | 6 · Processes, Services & Logs | ⭐ Core 65 min · 🚀 Stretch 10 min | 🟢 Free | Bash, `ps`, `top`, `kill`, `systemctl`, `journalctl` on Ubuntu 24.04 (WSL2 or EC2) |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -374,7 +374,39 @@ process has a new PID. Exactly what Kubernetes does for containers in Phase 6.
 
 ---
 
-### 🚀 Step 9 — The Reboot Test  ·  *stretch*
+### ⭐ Step 9 — Change a Service Without Editing Its File
+
+Operations wants a memory cap and a slower restart for `orbit-web`. You don't edit the unit: you add a **drop-in**, a
+small file that overrides only the lines it names. (For services installed by packages this matters even more: an
+upgrade replaces the package's unit file, but never your drop-in.)
+
+```bash
+sudo mkdir -p /etc/systemd/system/orbit-web.service.d
+printf '[Service]\nMemoryMax=100M\nRestartSec=5\n' | sudo tee /etc/systemd/system/orbit-web.service.d/override.conf
+sudo systemctl daemon-reload
+sudo systemctl restart orbit-web
+systemctl cat orbit-web
+systemctl show orbit-web -p MemoryMax -p RestartUSec -p DropInPaths
+sudo systemctl reload orbit-web
+sudo systemctl reload-or-restart orbit-web
+systemctl is-active orbit-web
+```
+
+| Command / idea | Meaning |
+|---|---|
+| `orbit-web.service.d/override.conf` | A drop-in: same `[Section]` headers, only the lines you change. `sudo systemctl edit orbit-web` creates exactly this file in an editor (`sudo SYSTEMD_EDITOR=vim systemctl edit orbit-web`) |
+| `systemctl cat` | The unit **plus** every drop-in, in the order systemd applies them: what's really in force |
+| `restart` vs `reload` | `restart` stops and starts the process (connections drop); `reload` asks the running process to re-read its config (`ExecReload=`, e.g. nginx), with no downtime. Our Python server has no `ExecReload`, so `reload` is refused |
+| `reload-or-restart` | Reload if the service supports it, otherwise restart: safe in scripts |
+| `mask` / `unmask` | `mask` links a unit to `/dev/null` so **nothing** can start it, not even another service (e.g. a vendor's `apache2` on a server that must run nginx); `unmask` undoes it. `disable` only stops it starting at boot |
+
+✅ **Checkpoint:** `systemctl cat` shows the unit, then `# /etc/systemd/system/orbit-web.service.d/override.conf` with
+your two lines; `MemoryMax=104857600`, `RestartUSec=5s`, `DropInPaths=…/override.conf`; `reload` fails with `Job type
+reload is not applicable for unit orbit-web.service`; `reload-or-restart` works and the service is `active`.
+
+---
+
+### 🚀 Step 10 — The Reboot Test  ·  *stretch*
 
 > 🎫 **Ticket OB-2303 · from the platform lead:** "Prove it survives a reboot."
 
@@ -445,11 +477,11 @@ Symptom: <what status and the journal showed>
 Cause:   <what was wrong in the unit, and why systemd stopped retrying>
 Fix:     <the commands you ran, and how you proved it>
 EOF
-nano ~/codekerdos/labs/0203/incident.md
+vim ~/codekerdos/labs/0203/incident.md
 ```
 
 <details>
-<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> — ⚠️ run the fix commands above first; this file only records them</summary>
 
 ```bash
 cat > ~/codekerdos/labs/0203/incident.md <<'EOF'
@@ -522,20 +554,22 @@ c_running()  { [ "$(systemctl is-enabled orbit-web)" = enabled ] && [ "$(systemc
 c_selfheal() { J | grep -q 'status=9/KILL' && J | grep -qi 'restart counter is at'; }
 c_fixit()    { J | grep -q '203/EXEC' && ! grep -q 'pyhton3' "$U"; }
 c_incident() { incident "$DIR/incident.md"; }
+c_dropin()   { grep -q '^MemoryMax=100M' /etc/systemd/system/orbit-web.service.d/override.conf && [ "$(systemctl show orbit-web -p MemoryMax --value)" = 104857600 ] && ! grep -q '^MemoryMax' "$U"; }
 c_reboot()   { B=$(date -d "$(uptime -s)" +%s) && M=$(stat -c %Y /srv/orbit-web/index.html) && [ "$B" -gt "$M" ] && [ "$(systemctl is-active orbit-web)" = active ]; }
 
 NAME="$(git config --global user.name 2>/dev/null || true)"; NAME="${NAME:-$(id -un)}"
 line "Lab $LAB · verify.sh · $(date '+%Y-%m-%d %H:%M') · learner: $NAME · host: $(hostname) · $(uname -s)"
 line "──────────────────────────────────────────────────────────────────────"
-check 10 core    "top5.txt: the five busiest processes"             "Step 1: ps aux --sort=-%cpu | head -6 > top5.txt" c_top5
+check 5  core    "top5.txt: the five busiest processes"             "Step 1: ps aux --sort=-%cpu | head -6 > top5.txt" c_top5
 check 15 core    "worker.log: reacted to HUP and TERM"              "Step 3: kill -HUP, then kill" c_signals
 check 5  core    "cpu-hog.sh is not running"                        "Step 4: kill \$(pgrep -f cpu-hog.sh)" c_hog
 check 15 core    "orbit-web.service unit is correct"               "Steps 6 and Fix-it: compare with the unit in Step 6" c_unit
 check 15 core    "orbit-web enabled, active, page on :8203"         "Step 7: sudo systemctl enable --now orbit-web" c_running
 check 10 core    "Journal: KILL, then an automatic restart"         "Step 8: sudo kill -9 the main PID" c_selfheal
+check 10 core    "Drop-in: MemoryMax=100M in force, unit untouched" "Step 9: orbit-web.service.d/override.conf, daemon-reload" c_dropin
 check 15 core    "Fix-it: 203/EXEC seen, unit fixed"                "Fix-it: sed the typo away, daemon-reload, reset-failed, start" c_fixit
-check 15 core    "incident.md has Symptom, Cause and Fix"           "Fix-it: fill in all three lines" c_incident
-check 10 stretch "Rebooted after creating the unit; still active"   "Step 9: reboot (EC2) or wsl --shutdown (WSL)" c_reboot
+check 10 core    "incident.md has Symptom, Cause and Fix"           "Fix-it: fill in all three lines" c_incident
+check 10 stretch "Rebooted after creating the unit; still active"   "Step 10: reboot (EC2) or wsl --shutdown (WSL)" c_reboot
 line "──────────────────────────────────────────────────────────────────────"
 line "Core: $SCORE/$MAX   ·   Stretch: $SSCORE/$SMAX"
 if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
@@ -554,10 +588,11 @@ echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0203/verify.sh"
 
 | Check | Points |
 |---|---|
-| `top5.txt` saved; worker reacted to HUP and TERM; runaway process stopped | 30 |
+| `top5.txt` saved; worker reacted to HUP and TERM; runaway process stopped | 25 |
 | Unit file correct; service enabled and active; page answers on 8203 | 30 |
 | The journal shows the KILL and the automatic restart | 10 |
-| Fix-it: unit fixed after the `203/EXEC` failure; `incident.md` | 30 |
+| A drop-in override in force | 10 |
+| Fix-it: unit fixed after the `203/EXEC` failure; `incident.md` | 25 |
 | **Pass mark** | **70 of the 100 core points** (the stretch check is extra) |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -575,7 +610,7 @@ echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0203/verify.sh"
 | Symptom | Cause | Fix |
 |---|---|---|
 | `verify.sh: Permission denied`, or running it prints nothing | The **Click to view** block was saved with an editor instead of pasted into the terminal | Paste the whole block into the terminal, then run `~/codekerdos/labs/0203/verify.sh` |
-| WSL: `System has not been booted with systemd` / `✖ systemd is not running` | systemd is off in this WSL distro | `sudo nano /etc/wsl.conf`, add `[boot]` and `systemd=true` on two lines; PowerShell: `wsl --shutdown`; reopen Ubuntu |
+| WSL: `System has not been booted with systemd` / `✖ systemd is not running` | systemd is off in this WSL distro | `sudo vim /etc/wsl.conf`, add `[boot]` and `systemd=true` on two lines; PowerShell: `wsl --shutdown`; reopen Ubuntu |
 | `fg: no current job` | The job was started in another terminal, or already ended | `jobs` lists only **this** terminal's jobs; use `pgrep -af worker` |
 | `kill: (…) - No such process` | It already stopped | `pgrep -af <name>` to check |
 | `Job for orbit-web.service failed` on `enable --now` | Port 8203 in use, or a typo in the unit | `journalctl -u orbit-web -n 20 --no-pager`; `sudo ss -ltnp 'sport = :8203'` |
@@ -592,6 +627,7 @@ echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0203/verify.sh"
 ```bash
 sudo systemctl disable --now orbit-web
 sudo rm /etc/systemd/system/orbit-web.service
+sudo rm -rf /etc/systemd/system/orbit-web.service.d
 sudo systemctl daemon-reload
 sudo rm -rf /srv/orbit-web
 pkill -f "$HOME/codekerdos/labs/0203/" 2>/dev/null; true
@@ -610,13 +646,15 @@ pkill -f "$HOME/codekerdos/labs/0203/" 2>/dev/null; true
   `daemon-reload`.
 - `systemctl enable --now`, `status`, `restart`; `journalctl -u <svc> -n 50 -f` for its logs.
 - `status=203/EXEC` = the program couldn't be started (wrong path); the journal tells you why.
+- Change a unit with a **drop-in** (`systemctl edit`, `….service.d/override.conf`), check it with `systemctl cat`;
+  `reload` re-reads config without downtime when the service supports it, `mask` blocks a unit completely.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ## 🔮 What We Skipped
 
-- `nice`/`renice` (process priority), `/proc/<pid>/`, zombie processes
-- Timers (systemd's alternative to cron) and resource limits in units (`MemoryMax=`, `CPUQuota=`)
+- `/proc/<pid>/` and zombie processes (`nice`/`renice` and memory limits come in lab 0207)
+- Timers, systemd's alternative to cron (lab 0212, stretch)
 - macOS `launchd` and `launchctl`
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━

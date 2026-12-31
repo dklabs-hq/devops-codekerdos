@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Mini Project 6: Terraform&#x27;s envs/mp6 calls the network and web-server modules and creates a private, versioned bucket with the site files and a read-only IAM policy attached to the servers&#x27; role; Ansible&#x27;s mp6.yml runs the hardening, nginx and shop_content roles over SSH with pinned host keys; shop_content downloads the site from S3 with the instance role&#x27;s temporary credentials; a banner change goes Git, terraform apply (new S3 object), ansible rolling run, one server at a time">
+<title>Mini Project 6: Terraform&#x27;s envs/mp6 calls the network and web-server modules and creates a private, versioned bucket with the site files and a read-only IAM policy attached to the servers&#x27; role; Ansible&#x27;s mp6.yml runs the hardening, nginx and shop_content roles over SSH with pinned host keys; shop_content downloads the site from S3 with the instance role&#x27;s temporary credentials; a banner change goes Git, terraform apply (new S3 object), ansible rolling run, one server at a time</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="500" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0710 · Mini Project 6: Terraform builds it, Ansible configures it</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Modules and roles you wrote · a private bucket read with the servers&#x27; role · a change rolled out one server at a time</text>
+<rect x="20" y="95" width="280" height="250" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="32" y="119" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Terraform · envs/mp6</text>
+<text x="32" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">module network: 10.76.0.0/16,</text>
+<text x="32" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  2 public subnets (1a, 1b)</text>
+<text x="32" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">module web: web-a, web-b</text>
+<text x="32" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  IMDSv2 · encrypted · SSH /32</text>
+<text x="32" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">S3 ob-mp6-site-&lt;acct&gt;</text>
+<text x="32" y="230" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  private · versioned · SSE</text>
+<text x="32" y="248" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">aws_s3_object × fileset(site/)</text>
+<text x="32" y="266" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">read_site policy:</text>
+<text x="32" y="284" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  ListBucket → bucket ARN</text>
+<text x="32" y="302" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  GetObject → bucket/*</text>
+<rect x="340" y="95" width="280" height="250" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="352" y="119" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">Ansible · mp6.yml (hosts lab_mp6)</text>
+<text x="352" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">serial: rolling_batch</text>
+<text x="352" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">role hardening: SSH keys only,</text>
+<text x="352" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  security updates</text>
+<text x="352" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">role nginx: config, /healthz,</text>
+<text x="352" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  status page (Vault token)</text>
+<text x="352" y="230" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">role shop_content:</text>
+<text x="352" y="248" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  s3_object_info → s3_keys</text>
+<text x="352" y="266" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  s3_object get, overwrite</text>
+<text x="352" y="284" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  different</text>
+<text x="352" y="302" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">post_task: products.json answers</text>
+<rect x="660" y="90" width="280" height="260" rx="12" fill="none" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="670" y="108" font-size="12" font-weight="bold" fill="#ea580c" text-anchor="start">VPC 10.76.0.0/16</text>
+<rect x="675" y="115" width="250" height="95" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="687" y="139" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">ob-mp6-web-a (1a)</text>
+<text x="687" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">nginx · /var/www/html</text>
+<text x="687" y="178" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">instance role → IMDSv2</text>
+<rect x="675" y="230" width="250" height="95" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="687" y="254" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">ob-mp6-web-b (1b)</text>
+<text x="687" y="275" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">nginx · /var/www/html</text>
+<text x="687" y="293" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">instance role → IMDSv2</text>
+<rect x="660" y="375" width="280" height="90" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="672" y="399" font-size="14" font-weight="bold" fill="#b45309" text-anchor="start">S3 ob-mp6-site-&lt;acct&gt;</text>
+<text x="672" y="420" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">index.html · products.json</text>
+<text x="672" y="438" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">anonymous GET → 403</text>
+<line x1="300" y1="220" x2="338" y2="220" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<text x="319.0" y="212" font-size="11" font-weight="bold" fill="#1d63ed" text-anchor="middle">outputs</text>
+<line x1="620" y1="160" x2="673" y2="160" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<text x="646.5" y="152" font-size="11" font-weight="bold" fill="#15803d" text-anchor="middle">SSH</text>
+<line x1="620" y1="275" x2="673" y2="275" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<text x="646.5" y="267" font-size="11" font-weight="bold" fill="#15803d" text-anchor="middle">SSH</text>
+<line x1="800" y1="325" x2="800" y2="373" stroke="#b45309" stroke-width="2" marker-end="url(#arra)"/>
+<text x="690" y="367" font-size="11" font-weight="bold" fill="#b45309" text-anchor="middle">GetObject (temporary credentials)</text>
+<rect x="20" y="370" width="600" height="95" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="32" y="394" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">A banner change (Part D)</text>
+<text x="32" y="415" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">edit site/products.json → git commit → terraform apply (1 object updated)</text>
+<text x="32" y="433" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ ansible-playbook mp6.yml -e rolling_batch=1 --tags content</text>
+<text x="32" y="451" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ web-a updated, web-b still serving · then web-b · never DOWN</text>
+<text x="20" y="490" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">Part F: GetObject on the bucket ARN → AccessDenied · Part H: terraform destroy, the tag search prints 0</text>
+</svg>

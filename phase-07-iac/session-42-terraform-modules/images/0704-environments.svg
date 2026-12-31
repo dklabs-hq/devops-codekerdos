@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 450" width="960" height="450" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Environments: envs/dev and envs/prod contain the same main.tf calling the network and web-server modules; only terraform.tfvars (size, CIDR, termination protection) and backend.tf (state key envs/dev or envs/prod) differ; separately, the ws-demo stack uses workspaces default and feature-checkout, whose states live under env:/feature-checkout/ in the same bucket">
+<title>Environments: envs/dev and envs/prod contain the same main.tf calling the network and web-server modules; only terraform.tfvars (size, CIDR, termination protection) and backend.tf (state key envs/dev or envs/prod) differ; separately, the ws-demo stack uses workspaces default and feature-checkout, whose states live under env:/feature-checkout/ in the same bucket</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="450" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0704 · Same code, different values, separate state</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Folders for real environments · workspaces for throw-away copies of one</text>
+<rect x="330" y="90" width="300" height="95" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="342" y="114" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">modules/network · modules/web-server</text>
+<text x="342" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">written once, tested once</text>
+<text x="342" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">called by every environment</text>
+<rect x="20" y="215" width="290" height="170" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="32" y="239" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">envs/dev</text>
+<text x="32" y="260" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">main.tf (same as prod)</text>
+<text x="32" y="278" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">backend key envs/dev/terraform.tfstate</text>
+<text x="32" y="296" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">terraform.tfvars:</text>
+<text x="32" y="314" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  cidr 10.74.0.0/16</text>
+<text x="32" y="332" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  servers { web-a }</text>
+<text x="32" y="350" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  termination_protection false</text>
+<text x="32" y="368" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ applied (14 resources)</text>
+<rect x="340" y="215" width="290" height="170" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="352" y="239" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">envs/prod</text>
+<text x="352" y="260" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">main.tf (same as dev)</text>
+<text x="352" y="278" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">backend key envs/prod/terraform.tfstate</text>
+<text x="352" y="296" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">terraform.tfvars:</text>
+<text x="352" y="314" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  cidr 10.75.0.0/16 · private subnets</text>
+<text x="352" y="332" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  servers { web-a, web-b }</text>
+<text x="352" y="350" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  termination_protection true</text>
+<text x="352" y="368" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ planned only (20 to add)</text>
+<rect x="670" y="215" width="270" height="170" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="682" y="239" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">stacks/ws-demo (workspaces)</text>
+<text x="682" y="260" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">one folder, one backend key</text>
+<text x="682" y="278" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">terraform workspace new</text>
+<text x="682" y="296" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  feature-checkout</text>
+<text x="682" y="314" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">state: env:/feature-checkout/…</text>
+<text x="682" y="332" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">code reads terraform.workspace</text>
+<text x="682" y="350" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">fine for short-lived copies</text>
+<text x="682" y="368" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">not for dev vs prod</text>
+<line x1="400" y1="185" x2="165" y2="213" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="480" y1="185" x2="485" y2="213" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<text x="20" y="410" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">Fix-it: prod&#x27;s backend.tf copied from dev → prod reads dev&#x27;s state → its plan wants to destroy dev&#x27;s server</text>
+<text x="20" y="432" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Production: one AWS account per environment, one state bucket and role per account</text>
+</svg>

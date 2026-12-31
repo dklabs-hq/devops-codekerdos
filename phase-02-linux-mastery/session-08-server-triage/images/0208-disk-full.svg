@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Three ways a disk is full">
+<title>Three ways a disk is full</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="480" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0208 · Three ways a disk is full</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">df asks the filesystem · du adds up the names it can find · rm removes a name, not an open file</text>
+<rect x="20" y="90" width="300" height="190" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="32" y="114" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Out of space</text>
+<text x="32" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Clue: df -h at 100%</text>
+<text x="32" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Find: du -xh --max-depth=1</text>
+<text x="32" y="171" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">    | sort -h, then find -size</text>
+<text x="32" y="189" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Here: seven 33 MB releases</text>
+<text x="32" y="207" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Fix: keep the newest two,</text>
+<text x="32" y="225" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">never the one current points at</text>
+<rect x="330" y="90" width="300" height="190" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="342" y="114" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">Out of inodes</text>
+<text x="342" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Clue: No space left on device</text>
+<text x="342" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">    but df -h shows free space</text>
+<text x="342" y="171" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Find: df -i at 100%, count files</text>
+<text x="342" y="189" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">    per folder (cut | uniq -c)</text>
+<text x="342" y="207" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Here: 4,100 session files</text>
+<text x="342" y="225" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Fix: find … -delete, fix the bug</text>
+<rect x="640" y="90" width="300" height="190" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="652" y="114" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">Deleted but still open</text>
+<text x="652" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Clue: df full, du much smaller</text>
+<text x="652" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Find: lsof -nP +L1 (NLINK 0)</text>
+<text x="652" y="171" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">    ls -l /proc/PID/fd</text>
+<text x="652" y="189" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Here: debug.log, 150 MB, rm&#x27;d</text>
+<text x="652" y="207" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Fix: : &gt; /proc/PID/fd/3,</text>
+<text x="652" y="225" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">then restart the app</text>
+<rect x="20" y="300" width="610" height="122" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="32" y="324" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">Prevention: /etc/logrotate.d/orbit-app</text>
+<text x="32" y="345" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">daily · rotate 7 · maxsize 20M · compress · delaycompress</text>
+<text x="32" y="363" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">copytruncate (the app keeps its file open) · su owner owner</text>
+<text x="32" y="381" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">test: logrotate -d, then -f · runs daily from logrotate.timer</text>
+<rect x="640" y="300" width="300" height="122" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="652" y="324" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">The system&#x27;s own disk users</text>
+<text x="652" y="345" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">journalctl --disk-usage</text>
+<text x="652" y="363" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">/var/cache/apt: apt clean</text>
+<text x="652" y="381" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">/var/lib/docker: docker prune</text>
+<text x="652" y="399" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">/var/log: already rotated</text>
+<text x="20" y="452" font-size="12" font-weight="normal" fill="#64748b" text-anchor="start">Practise on a loop-mounted 300 MB ext4 image at /srv/orbit-data, never on your real disk</text>
+<text x="20" y="472" font-size="12" font-weight="normal" fill="#64748b" text-anchor="start">Monitor both: disk usage and inode usage, alert at 80–85%</text>
+</svg>

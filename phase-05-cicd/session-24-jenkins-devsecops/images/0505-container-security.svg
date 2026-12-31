@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Container security in the Jenkins pipeline: after the code gates, Trivy config checks the Dockerfile, docker build --pull builds ob-deals:N, Trivy image scans it for HIGH and CRITICAL fixable vulnerabilities and secrets and writes a CycloneDX SBOM, a smoke test runs the container read-only with all capabilities dropped and checks /health and that the user is 10001; any failure stops the pipeline">
+<title>Container security in the Jenkins pipeline: after the code gates, Trivy config checks the Dockerfile, docker build --pull builds ob-deals:N, Trivy image scans it for HIGH and CRITICAL fixable vulnerabilities and secrets and writes a CycloneDX SBOM, a smoke test runs the container read-only with all capabilities dropped and checks /health and that the user is 10001; any failure stops the pipeline</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="500" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0505 · Container gates: Dockerfile, image, runtime</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Build a hardened image, scan the recipe and the result, prove it runs locked down</text>
+<rect x="20" y="100" width="270" height="220" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="32" y="124" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">Dockerfile (hardened)</text>
+<text x="32" y="145" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">FROM python:3.14-slim(@sha256)</text>
+<text x="32" y="163" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ENV PYTHONDONTWRITEBYTECODE=1</text>
+<text x="32" y="181" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">useradd --uid 10001 app</text>
+<text x="32" y="199" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">pip install --no-cache-dir</text>
+<text x="32" y="217" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">COPY app/  (+ .dockerignore)</text>
+<text x="32" y="235" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">USER 10001:10001</text>
+<text x="32" y="253" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">HEALTHCHECK /health</text>
+<text x="32" y="271" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">CMD [&quot;python&quot;, &quot;-m&quot;, …]</text>
+<rect x="340" y="100" width="280" height="70" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="352" y="124" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">trivy config</text>
+<text x="352" y="145" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">DS-0002 root user</text>
+<text x="352" y="163" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">HIGH/CRITICAL → fail</text>
+<rect x="340" y="188" width="280" height="70" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="352" y="212" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">docker build --pull</text>
+<text x="352" y="233" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">newest base fixes</text>
+<text x="352" y="251" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ob-deals:N</text>
+<rect x="340" y="276" width="280" height="88" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="352" y="300" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">trivy image</text>
+<text x="352" y="321" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">--ignore-unfixed</text>
+<text x="352" y="339" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">HIGH/CRITICAL → fail</text>
+<text x="352" y="357" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">+ CycloneDX SBOM</text>
+<rect x="340" y="382" width="280" height="88" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="352" y="406" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">smoke test</text>
+<text x="352" y="427" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">--read-only</text>
+<text x="352" y="445" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">--cap-drop ALL</text>
+<text x="352" y="463" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">uid = 10001?</text>
+<line x1="290" y1="150" x2="338" y2="125" stroke="#ea580c" stroke-width="2" marker-end="url(#arro)"/>
+<rect x="670" y="100" width="270" height="150" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="682" y="124" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">Evidence</text>
+<text x="682" y="145" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">reports/sbom.cdx.json</text>
+<text x="682" y="163" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  ~100 components:</text>
+<text x="682" y="181" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  werkzeug, libc6, openssl…</text>
+<text x="682" y="199" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">kept with every build</text>
+<rect x="670" y="270" width="270" height="110" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="682" y="294" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">Fix-it: &quot;pip needs root&quot;</text>
+<text x="682" y="315" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">USER removed → DS-0002</text>
+<text x="682" y="333" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">build stops at config scan</text>
+<text x="682" y="351" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">install at BUILD time</text>
+</svg>

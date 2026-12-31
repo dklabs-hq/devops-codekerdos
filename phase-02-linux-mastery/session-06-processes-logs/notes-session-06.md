@@ -2,7 +2,7 @@
 
 | Phase | Session | Labs | Read time |
 |---|---|---|---|
-| 2 · Linux Mastery | 6 of 8 in Phases 1–2 | [0203](0203-processes-signals-services.md) · [0204](0204-logs-text-tools.md) · [cheat sheet](../session-05-filesystem-permissions/cheatsheet-linux.md) | 12 minutes |
+| 2 · Linux Mastery | 6 of 10 in Phases 1–2 | [0203](0203-processes-signals-services.md) · [0204](0204-logs-text-tools.md) · [cheat sheet](../session-05-filesystem-permissions/cheatsheet-linux.md) | 12 minutes |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -152,5 +152,5 @@ wrong.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-**Next session:** Session 7 — Networking basics (IPs, DNS, ports, `curl`, `netstat`), troubleshooting
-"the site is down", and your first real shell scripts.
+**Next session:** Session 7 — Packages and SSH: install software the production way (vendor repositories,
+signing keys, pinned versions, security updates), then log in to a server with keys only.

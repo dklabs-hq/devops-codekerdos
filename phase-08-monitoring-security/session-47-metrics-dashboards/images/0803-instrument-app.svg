@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Instrumenting the shop: ob-shop-api 4.0.0 exposes /metrics with a request counter by method, route and status, a latency histogram by route and a build-info gauge; chart 1.1.0 adds a ServiceMonitor labelled release=kps and a NetworkPolicy that lets only the monitoring namespace reach port 8080; the blackbox exporter probes the storefront and the API through the web service; customer traffic from the loadgen namespace flows through Traefik; the route label is a small fixed set, so the number of series stays bounded">
+<title>Instrumenting the shop: ob-shop-api 4.0.0 exposes /metrics with a request counter by method, route and status, a latency histogram by route and a build-info gauge; chart 1.1.0 adds a ServiceMonitor labelled release=kps and a NetworkPolicy that lets only the monitoring namespace reach port 8080; the blackbox exporter probes the storefront and the API through the web service; customer traffic from the loadgen namespace flows through Traefik; the route label is a small fixed set, so the number of series stays bounded</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="470" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0803 · The shop measures itself</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">RED metrics on /metrics with bounded labels · a ServiceMonitor through the NetworkPolicy · an outside-in probe</text>
+<rect x="20" y="95" width="200" height="104" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="119" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">loadgen</text>
+<text x="32" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">customers: ~4 req/s</text>
+<text x="32" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">through Traefik</text>
+<text x="32" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">(crawler in Fix-it)</text>
+<rect x="260" y="90" width="440" height="300" rx="12" fill="none" stroke="#15803d" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="270" y="108" font-size="12" font-weight="bold" fill="#15803d" text-anchor="start">namespace shop (default deny ingress)</text>
+<rect x="280" y="115" width="180" height="86" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="292" y="139" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">shop-web (nginx)</text>
+<text x="292" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">/ and /api/* → api</text>
+<rect x="490" y="115" width="190" height="176" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="502" y="139" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">shop-api 4.0.0</text>
+<text x="502" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">/metrics:</text>
+<text x="502" y="178" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">http_requests_total</text>
+<text x="502" y="196" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  {method,route,status}</text>
+<text x="502" y="214" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">…_duration_seconds</text>
+<text x="502" y="232" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">shop_build_info{version}</text>
+<text x="502" y="250" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">X-Request-ID → logs</text>
+<rect x="280" y="225" width="180" height="140" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="292" y="249" font-size="14" font-weight="bold" fill="#b45309" text-anchor="start">chart 1.1.0</text>
+<text x="292" y="270" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ServiceMonitor shop-api</text>
+<text x="292" y="288" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  release: kps · 15 s</text>
+<text x="292" y="306" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  sampleLimit: 1000</text>
+<text x="292" y="324" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">NetworkPolicy from</text>
+<text x="292" y="342" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  monitoring → :8080</text>
+<rect x="490" y="305" width="190" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="502" y="329" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">Bounded labels</text>
+<text x="502" y="350" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">route template or other</text>
+<line x1="220" y1="145" x2="278" y2="150" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="460" y1="150" x2="488" y2="150" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<rect x="740" y="90" width="200" height="300" rx="12" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="750" y="108" font-size="12" font-weight="bold" fill="#7c3aed" text-anchor="start">namespace monitoring</text>
+<rect x="755" y="115" width="170" height="104" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="767" y="139" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Prometheus</text>
+<text x="767" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">scrapes both api</text>
+<text x="767" y="178" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">pods every 15 s</text>
+<rect x="755" y="240" width="170" height="140" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="767" y="264" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">blackbox exporter</text>
+<text x="767" y="285" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Probe shop-storefront</text>
+<text x="767" y="303" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">GET shop-web /</text>
+<text x="767" y="321" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">and /api/products</text>
+<text x="767" y="339" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">(like a customer)</text>
+<text x="767" y="357" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">probe_success</text>
+<line x1="753" y1="165" x2="682" y2="190" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<text x="718" y="168" font-size="11" font-weight="bold" fill="#1d63ed" text-anchor="middle">scrape</text>
+<text x="20" y="420" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">Fix-it: full URLs as labels + a crawler → thousands of series → sample limit exceeded → up = 0 (Prometheus stays healthy)</text>
+<text x="20" y="445" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Every distinct label combination is a series: never IDs, URLs or emails as label values</text>
+</svg>

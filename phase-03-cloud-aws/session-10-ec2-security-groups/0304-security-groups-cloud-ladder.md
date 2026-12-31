@@ -8,7 +8,7 @@
 
 ## 🌍 Overview
 
-In lab 0206 you climbed a ladder for "the site is down": name, reach, port, process, HTTP, logs. On AWS the
+In lab 0210 you climbed a ladder for "the site is down": name, reach, port, process, HTTP, logs. On AWS the
 ladder gets new rungs: is the **instance** running, does it have a **public IP**, does the **security group**
 let the traffic in? Today you build a server with **no SSH at all** (port 22 closed, no key pair), manage it
 through **Systems Manager**, write a script that climbs the cloud ladder for you, and use it on three outages.
@@ -51,7 +51,7 @@ through **Systems Manager**, write a script that climbs the cloud ladder for you
 | Need | Check |
 |---|---|
 | [0303](0303-ec2-web-server.md) done | You launched an instance with user data and an instance profile |
-| [0206](../../phase-02-linux-mastery/session-07-networking-scripting/0206-site-down-troubleshooting.md) (Phase 2) | You remember the ladder and curl exit codes 6, 7, 28 |
+| [0210](../../phase-02-linux-mastery/session-09-networking-scripting/0210-site-down-troubleshooting.md) (Phase 2) | You remember the ladder and curl exit codes 6, 7, 28 |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 450" width="960" height="450" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Hardened Jenkins: users meera, asha and ravi sign in; the role strategy gives meera admin, asha read-only plus ob-developer on jobs matching ob-.*, ravi read-only; the controller has zero executors and launches agent-1 (user jenkins-agent, label linux, 2 executors) over SSH with a System-scoped key; builds and deploys run on the agent; sign-up is off, the inbound agent port is disabled, markup is escaped and CSRF protection is on">
+<title>Hardened Jenkins: users meera, asha and ravi sign in; the role strategy gives meera admin, asha read-only plus ob-developer on jobs matching ob-.*, ravi read-only; the controller has zero executors and launches agent-1 (user jenkins-agent, label linux, 2 executors) over SSH with a System-scoped key; builds and deploys run on the agent; sign-up is off, the inbound agent port is disabled, markup is escaped and CSRF protection is on</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="450" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0503 · Hardened Jenkins: roles, agents, settings</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">People get the least access that works · builds run on an agent that can&#x27;t read JENKINS_HOME</text>
+<rect x="20" y="100" width="260" height="200" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="32" y="124" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">Role-based Authorization</text>
+<text x="32" y="145" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">global admin: you, meera</text>
+<text x="32" y="163" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">global read-only: asha, ravi</text>
+<text x="32" y="181" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">item ob-developer (ob-.*): asha</text>
+<text x="32" y="199" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  Build · Cancel · Read · Workspace</text>
+<text x="32" y="217" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Overall/Administer = root!</text>
+<text x="32" y="235" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  (Script Console) admins only</text>
+<rect x="330" y="100" width="290" height="200" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="342" y="124" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Controller (user jenkins)</text>
+<text x="342" y="145" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">0 executors</text>
+<text x="342" y="163" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">JENKINS_HOME 700:</text>
+<text x="342" y="181" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  credentials.xml, master.key</text>
+<text x="342" y="199" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">credential agent-1-ssh (System)</text>
+<text x="342" y="217" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">sign-up off · plain-text markup</text>
+<text x="342" y="235" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">agent TCP port off · CSRF on</text>
+<rect x="670" y="100" width="270" height="200" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="682" y="124" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">agent-1 (user jenkins-agent)</text>
+<text x="682" y="145" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">label linux · 2 executors</text>
+<text x="682" y="163" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">workspace in /home/jenkins-agent</text>
+<text x="682" y="181" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">deploys with ONE sudo rule</text>
+<text x="682" y="199" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">can&#x27;t read JENKINS_HOME</text>
+<text x="682" y="217" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Jenkinsfile:</text>
+<text x="682" y="235" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  agent { label &#x27;linux&#x27; }</text>
+<text x="682" y="253" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">launched over SSH (known_hosts)</text>
+<line x1="620" y1="200" x2="668" y2="200" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<line x1="280" y1="200" x2="328" y2="200" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrp)"/>
+<text x="20" y="340" font-size="13" font-weight="normal" fill="#334155" text-anchor="start">Test every role as the user:</text>
+<text x="20" y="362" font-size="12" font-weight="normal" fill="#15803d" text-anchor="start">asha: job api 200 · config.xml 403 · /manage 403 · build 201</text>
+<text x="20" y="382" font-size="12" font-weight="normal" fill="#15803d" text-anchor="start">ravi: job api 200 · build 403 · /script 403</text>
+<text x="20" y="414" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">Fix-it: Administer in read-only = the auditor could run any code on the controller and decrypt every credential.</text>
+</svg>

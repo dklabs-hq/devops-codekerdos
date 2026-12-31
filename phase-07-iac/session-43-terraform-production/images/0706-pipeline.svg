@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 510" width="960" height="510" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="The pipeline: on a pull request the plan job gets a GitHub OIDC token whose sub is pull_request, assumes the read-only plan role and posts the plan as a comment; after merge, the apply job runs in the protected production environment, waits for a reviewer, assumes the apply role whose trust allows only environment:production, and applies the saved plan; a nightly schedule plans with -detailed-exitcode and opens an issue on drift; no AWS keys are stored in GitHub">
+<title>The pipeline: on a pull request the plan job gets a GitHub OIDC token whose sub is pull_request, assumes the read-only plan role and posts the plan as a comment; after merge, the apply job runs in the protected production environment, waits for a reviewer, assumes the apply role whose trust allows only environment:production, and applies the saved plan; a nightly schedule plans with -detailed-exitcode and opens an issue on drift; no AWS keys are stored in GitHub</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="510" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0706 · A pipeline with no AWS keys</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">GitHub proves who the job is · AWS hands out a role for one hour · humans approve the apply</text>
+<rect x="20" y="90" width="470" height="395" rx="12" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="30" y="108" font-size="12" font-weight="bold" fill="#334155" text-anchor="start">GitHub · &lt;you&gt;/ob-infra · .github/workflows/terraform.yml</text>
+<rect x="35" y="115" width="440" height="95" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="47" y="139" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Pull request</text>
+<text x="47" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">fmt · module tests · trivy (pinned, checksum-verified)</text>
+<text x="47" y="178" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">init · validate · plan -detailed-exitcode</text>
+<text x="47" y="196" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ plan posted as a PR comment</text>
+<rect x="35" y="225" width="440" height="115" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="47" y="249" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">Push to main → environment: production</text>
+<text x="47" y="270" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">required reviewer approves</text>
+<text x="47" y="288" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">plan -out=tfplan → apply tfplan</text>
+<text x="47" y="306" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">concurrency: one run at a time (plus the state lock)</text>
+<text x="47" y="324" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">no destroy job, on purpose</text>
+<rect x="35" y="355" width="440" height="100" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="47" y="379" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">Schedule 02:17 UTC · workflow_dispatch</text>
+<text x="47" y="400" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">plan -detailed-exitcode</text>
+<text x="47" y="418" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">exit 2 = drift → gh issue create</text>
+<text x="47" y="436" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">exit 0 = nothing to do</text>
+<rect x="530" y="90" width="410" height="395" rx="12" fill="none" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="540" y="108" font-size="12" font-weight="bold" fill="#ea580c" text-anchor="start">AWS</text>
+<rect x="545" y="115" width="380" height="90" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="557" y="139" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">OIDC provider</text>
+<text x="557" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">token.actions.githubusercontent.com</text>
+<text x="557" y="178" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">audience sts.amazonaws.com</text>
+<text x="557" y="196" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">AssumeRoleWithWebIdentity → 1 h credentials</text>
+<rect x="545" y="220" width="380" height="100" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="557" y="244" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">ob-infra-plan</text>
+<text x="557" y="265" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">trust sub: …:pull_request, …:ref:refs/heads/main</text>
+<text x="557" y="283" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ReadOnlyAccess + state read/write</text>
+<text x="557" y="301" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">(the lock file)</text>
+<rect x="545" y="335" width="380" height="135" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="557" y="359" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">ob-infra-apply</text>
+<text x="557" y="380" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">trust sub: …:environment:production</text>
+<text x="557" y="398" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">EC2 in ap-south-1 · IAM ob-dev-* only</text>
+<text x="557" y="416" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">PassRole to EC2 only · state read/write</text>
+<text x="557" y="434" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Fix-it: trust set to ref:refs/heads/main</text>
+<text x="557" y="452" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ AssumeRoleWithWebIdentity denied</text>
+<line x1="475" y1="160" x2="543" y2="255" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<text x="522" y="200" font-size="11" font-weight="bold" fill="#1d63ed" text-anchor="middle">OIDC</text>
+<line x1="475" y1="280" x2="543" y2="390" stroke="#dc2626" stroke-width="2" marker-end="url(#arrr)"/>
+<text x="497" y="322" font-size="11" font-weight="bold" fill="#dc2626" text-anchor="middle">OIDC</text>
+<line x1="475" y1="405" x2="543" y2="285" stroke="#ea580c" stroke-width="2" marker-end="url(#arro)"/>
+<text x="20" y="502" font-size="12" font-weight="normal" fill="#15803d" text-anchor="start">Secrets in GitHub: ADMIN_CIDR (your /32) · variables: the role ARNs, the SSH public key · AWS keys: none</text>
+</svg>

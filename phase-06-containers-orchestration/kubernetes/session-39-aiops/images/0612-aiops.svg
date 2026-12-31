@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="AIOps pipeline: JSON logs from the api pods and Kubernetes events are read by log-anomaly.py, which buckets requests per minute, computes error rate and p95 latency, compares each minute with earlier normal minutes using the median and MAD (robust z-score above 3.5) and flags new log messages; the report lists anomalies and the events just before the first one; a redacted copy goes to an AI assistant, whose summary a person checks against the data; a CronJob can run the same detector inside the cluster with a read-only ServiceAccount">
+<title>AIOps pipeline: JSON logs from the api pods and Kubernetes events are read by log-anomaly.py, which buckets requests per minute, computes error rate and p95 latency, compares each minute with earlier normal minutes using the median and MAD (robust z-score above 3.5) and flags new log messages; the report lists anomalies and the events just before the first one; a redacted copy goes to an AI assistant, whose summary a person checks against the data; a CronJob can run the same detector inside the cluster with a read-only ServiceAccount</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="470" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0612 · AIOps: from logs to a checked explanation</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Count, compare with normal, flag what&#x27;s new, connect with what changed · then let AI summarise, and prove it</text>
+<rect x="20" y="95" width="210" height="130" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="32" y="119" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Collect</text>
+<text x="32" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">kubectl logs -l app=api</text>
+<text x="32" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  --prefix --since=30m</text>
+<text x="32" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">kubectl get events</text>
+<text x="32" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  -o json</text>
+<rect x="270" y="95" width="330" height="130" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="282" y="119" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">log-anomaly.py</text>
+<text x="282" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">per minute: requests, 5xx,</text>
+<text x="282" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  error rate, p95 latency</text>
+<text x="282" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">baseline: median + MAD</text>
+<text x="282" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">robust z &gt; 3.5 → anomaly</text>
+<text x="282" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">+ log messages never seen before</text>
+<rect x="640" y="95" width="300" height="130" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="652" y="119" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">Report</text>
+<text x="652" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">anomalous minutes</text>
+<text x="652" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">new messages</text>
+<text x="652" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">events just before the first:</text>
+<text x="652" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  rollouts, restarts, config</text>
+<text x="652" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">exit 2 = anomalies found</text>
+<line x1="230" y1="160" x2="268" y2="160" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<line x1="600" y1="160" x2="638" y2="160" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrp)"/>
+<rect x="20" y="255" width="290" height="160" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="32" y="279" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">Redact before AI</text>
+<text x="32" y="300" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">--redact: IPs, e-mails,</text>
+<text x="32" y="318" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  tokens, pod hashes removed</text>
+<text x="32" y="336" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">aggregates only</text>
+<text x="32" y="354" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">never raw logs, kubeconfigs</text>
+<text x="32" y="372" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  or Secrets</text>
+<rect x="340" y="255" width="280" height="160" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="352" y="279" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">AI summary</text>
+<text x="352" y="300" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">what, when, how bad</text>
+<text x="352" y="318" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">likely cause + quoted lines</text>
+<text x="352" y="336" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">what&#x27;s unknown</text>
+<text x="352" y="354" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">(a draft, not a verdict)</text>
+<rect x="650" y="255" width="290" height="160" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="662" y="279" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">You check it</text>
+<text x="662" y="300" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ai-check.md: each claim</text>
+<text x="662" y="318" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  proven: shown by the report</text>
+<text x="662" y="336" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  unproven: not shown</text>
+<text x="662" y="354" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">act only on what&#x27;s proven</text>
+<line x1="310" y1="335" x2="338" y2="335" stroke="#dc2626" stroke-width="2" marker-end="url(#arrr)"/>
+<line x1="620" y1="335" x2="648" y2="335" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<text x="20" y="450" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">Fix-it: the AI blamed the PostgreSQL pool; the data showed a chaos ConfigMap change (FAULT_PERCENT=40) just before.</text>
+</svg>

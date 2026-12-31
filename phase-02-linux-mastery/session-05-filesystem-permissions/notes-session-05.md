@@ -2,7 +2,7 @@
 
 | Phase | Session | Labs | Read time |
 |---|---|---|---|
-| 2 · Linux Mastery | 5 of 8 in Phases 1–2 | [0201](0201-linux-filesystem.md) · [0202](0202-users-groups-permissions.md) · [cheat sheet](cheatsheet-linux.md) | 12 minutes |
+| 2 · Linux Mastery | 5 of 10 in Phases 1–2 | [0201](0201-linux-filesystem.md) · [0202](0202-users-groups-permissions.md) · [cheat sheet](cheatsheet-linux.md) | 12 minutes |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

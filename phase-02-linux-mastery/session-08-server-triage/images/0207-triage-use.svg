@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Server triage with the USE method">
+<title>Server triage with the USE method</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="480" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0207 · Server triage with the USE method</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Measure first · name the resource, the evidence and the process · then the smallest fix</text>
+<rect x="20" y="90" width="920" height="66" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="114" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">The first 60 seconds</text>
+<text x="32" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">uptime · nproc · vmstat 1 5 · free -h · ps --sort=-pcpu · pidstat -u / -d · iostat -xz 1 3</text>
+<line x1="170" y1="158" x2="170" y2="182" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="480" y1="158" x2="480" y2="182" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="790" y1="158" x2="790" y2="182" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="20" y="184" width="300" height="140" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="32" y="208" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">CPU</text>
+<text x="32" y="229" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Utilization: us + sy, pidstat -u</text>
+<text x="32" y="247" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Saturation: load &gt; nproc, r &gt; cores</text>
+<text x="32" y="265" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Evidence: id 0, report-job at top</text>
+<text x="32" y="283" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">of ps, checkout bench slower</text>
+<rect x="330" y="184" width="300" height="140" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="342" y="208" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">Memory</text>
+<text x="342" y="229" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Utilization: used vs available</text>
+<text x="342" y="247" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Saturation: si / so (swapping)</text>
+<text x="342" y="265" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Errors: the OOM killer</text>
+<text x="342" y="283" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Evidence: RSS keeps growing</text>
+<rect x="640" y="184" width="300" height="140" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="652" y="208" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">Disk</text>
+<text x="652" y="229" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Utilization: %util in iostat -x</text>
+<text x="652" y="247" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Saturation: wa, b, aqu-sz</text>
+<text x="652" y="265" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Errors: I/O errors in journalctl -k</text>
+<text x="652" y="283" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Evidence: pidstat -d names the writer</text>
+<rect x="20" y="340" width="300" height="86" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="32" y="364" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">renice -n 19</text>
+<text x="32" y="385" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">the batch job gives way</text>
+<text x="32" y="403" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">no restart · CPUQuota caps it</text>
+<rect x="330" y="340" width="300" height="86" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="342" y="364" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">MemoryMax=200M (cgroup)</text>
+<text x="342" y="385" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">only the leaker is OOM-killed:</text>
+<text x="342" y="403" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Result=oom-kill, not a dead server</text>
+<rect x="640" y="340" width="300" height="86" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="652" y="364" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">ionice -c 3</text>
+<text x="652" y="385" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">the bulk writer only uses</text>
+<text x="652" y="403" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">the disk when it&#x27;s idle</text>
+<line x1="170" y1="326" x2="170" y2="338" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<line x1="480" y1="326" x2="480" y2="338" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrp)"/>
+<line x1="790" y1="326" x2="790" y2="338" stroke="#ea580c" stroke-width="2" marker-end="url(#arro)"/>
+<text x="20" y="452" font-size="12" font-weight="normal" fill="#64748b" text-anchor="start">Restart loop? systemctl show -p Result -p NRestarts, journalctl -u, then fix the cause with a drop-in</text>
+<text x="20" y="472" font-size="12" font-weight="normal" fill="#64748b" text-anchor="start">Write it down: triage.md · resource, numbers, process, quick fix, real fix</text>
+</svg>

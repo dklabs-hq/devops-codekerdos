@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Alerting path: Prometheus evaluates the shop&#x27;s PrometheusRule every 30 seconds; a condition that holds for its for-duration becomes a firing alert sent to Alertmanager; the routing tree drops Watchdog, sends team=shop alerts to the slack-shop receiver for the #shop-oncall channel and other critical or warning alerts to #platform-alerts; grouping, inhibition and silences cut noise; the Slack webhook URLs come from a Kubernetes Secret mounted into Alertmanager, never from Git; promtool and amtool tests run in CI">
+<title>Alerting path: Prometheus evaluates the shop&#x27;s PrometheusRule every 30 seconds; a condition that holds for its for-duration becomes a firing alert sent to Alertmanager; the routing tree drops Watchdog, sends team=shop alerts to the slack-shop receiver for the #shop-oncall channel and other critical or warning alerts to #platform-alerts; grouping, inhibition and silences cut noise; the Slack webhook URLs come from a Kubernetes Secret mounted into Alertmanager, never from Git; promtool and amtool tests run in CI</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="470" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0805 · Alerts that matter, routed to Slack</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Symptom and burn-rate rules, tested · routing, tested · webhooks from a Secret · fewer, better pages</text>
+<rect x="20" y="95" width="250" height="194" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="32" y="119" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">PrometheusRule shop-alerts</text>
+<text x="32" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ShopApiDown</text>
+<text x="32" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ShopErrorBudgetBurnFast</text>
+<text x="32" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ShopErrorBudgetBurnSlow</text>
+<text x="32" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ShopLatencyHigh</text>
+<text x="32" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ShopStorefrontProbeFailing</text>
+<text x="32" y="230" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">severity · team · runbook_url</text>
+<text x="32" y="248" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">promtool test rules: pass</text>
+<rect x="310" y="95" width="300" height="230" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="322" y="119" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">Alertmanager routing tree</text>
+<text x="322" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Watchdog → null</text>
+<text x="322" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">team = &quot;shop&quot; → slack-shop</text>
+<text x="322" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  critical: wait 10 s, repeat 1 h</text>
+<text x="322" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">severity =~ critical|warning</text>
+<text x="322" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  → slack-platform</text>
+<text x="322" y="230" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">everything else → null</text>
+<text x="322" y="248" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">inhibit: ShopApiDown mutes</text>
+<text x="322" y="266" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  the shop&#x27;s other alerts</text>
+<text x="322" y="284" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">amtool routes test: pass (CI)</text>
+<line x1="270" y1="190" x2="308" y2="190" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrp)"/>
+<text x="289.0" y="180" font-size="11" font-weight="bold" fill="#7c3aed" text-anchor="middle">firing</text>
+<rect x="650" y="95" width="290" height="104" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="662" y="119" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">#shop-oncall</text>
+<text x="662" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">FIRING ShopErrorBudgetBurnFast</text>
+<text x="662" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">summary · description · runbook</text>
+<rect x="650" y="215" width="290" height="104" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="662" y="239" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">#platform-alerts</text>
+<text x="662" y="260" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">[platform] KubePod…</text>
+<text x="662" y="278" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">everything without team</text>
+<line x1="610" y1="150" x2="648" y2="150" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<line x1="610" y1="260" x2="648" y2="260" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<rect x="310" y="345" width="300" height="86" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="322" y="369" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">Secret slack-webhook</text>
+<text x="322" y="390" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">keys shop, platform · api_url_file</text>
+<text x="322" y="408" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">never in values or Git</text>
+<line x1="460" y1="345" x2="460" y2="327" stroke="#dc2626" stroke-width="2" marker-end="url(#arrr)"/>
+<rect x="20" y="310" width="250" height="120" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="334" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">Silences</text>
+<text x="32" y="355" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">planned work, known issues</text>
+<text x="32" y="373" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">amtool silence add …</text>
+<text x="32" y="391" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  --comment OB-8052</text>
+<text x="32" y="409" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">then expire</text>
+<text x="650" y="350" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">Fix-it: team = &quot;Shop&quot; (case!)</text>
+<text x="650" y="370" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">→ shop alerts fall through</text>
+<text x="650" y="390" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">to #platform-alerts</text>
+<text x="20" y="458" font-size="12" font-weight="normal" fill="#7c3aed" text-anchor="start">Burn rate over two windows: a 2-minute blip pages nobody; 100 % errors page in about 7 minutes</text>
+</svg>

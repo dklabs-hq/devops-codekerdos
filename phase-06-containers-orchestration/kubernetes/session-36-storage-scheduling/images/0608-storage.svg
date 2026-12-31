@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Storage: a PersistentVolumeClaim asks for 2 GiB of the StorageClass kops-csi-1-21; when a pod needs it, the EBS CSI driver creates an encrypted gp3 volume in the pod&#x27;s zone, binds a PersistentVolume and attaches it to the node; the PostgreSQL StatefulSet db gives pod db-0 a stable name, a headless Service and its own claim data-db-0 from volumeClaimTemplates; deleting the pod keeps the claim and data; the claim can grow online">
+<title>Storage: a PersistentVolumeClaim asks for 2 GiB of the StorageClass kops-csi-1-21; when a pod needs it, the EBS CSI driver creates an encrypted gp3 volume in the pod&#x27;s zone, binds a PersistentVolume and attaches it to the node; the PostgreSQL StatefulSet db gives pod db-0 a stable name, a headless Service and its own claim data-db-0 from volumeClaimTemplates; deleting the pod keeps the claim and data; the claim can grow online</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="460" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0608 · Storage: PVC → PV → EBS, and a StatefulSet</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Pods are disposable · their data doesn&#x27;t have to be</text>
+<rect x="20" y="95" width="250" height="150" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="32" y="119" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">PVC data-db-0</text>
+<text x="32" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">2Gi → 3Gi (patch, online)</text>
+<text x="32" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ReadWriteOnce</text>
+<text x="32" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">storageClassName:</text>
+<text x="32" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  kops-csi-1-21</text>
+<text x="32" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Pending until a pod needs it</text>
+<rect x="320" y="95" width="260" height="150" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="332" y="119" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">StorageClass kops-csi-1-21</text>
+<text x="332" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ebs.csi.aws.com · gp3</text>
+<text x="332" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">encrypted: true</text>
+<text x="332" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">WaitForFirstConsumer</text>
+<text x="332" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">allowVolumeExpansion: true</text>
+<text x="332" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">reclaimPolicy: Delete</text>
+<rect x="630" y="95" width="310" height="150" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="642" y="119" font-size="14" font-weight="bold" fill="#b45309" text-anchor="start">PV pvc-… → EBS vol-…</text>
+<text x="642" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">created by the CSI driver</text>
+<text x="642" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">same zone as the pod&#x27;s node</text>
+<text x="642" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">attached to ONE node at a time</text>
+<text x="642" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">kubectl get pv … volumeHandle</text>
+<line x1="270" y1="170" x2="318" y2="170" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<line x1="580" y1="170" x2="628" y2="170" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrp)"/>
+<rect x="20" y="275" width="450" height="150" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="32" y="299" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">StatefulSet db (PostgreSQL 18)</text>
+<text x="32" y="320" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">pod db-0: stable name, db-0.db (headless Service)</text>
+<text x="32" y="338" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">volumeClaimTemplates → data-db-0</text>
+<text x="32" y="356" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">mount at /var/lib/postgresql</text>
+<text x="32" y="374" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  (PG 18 keeps data in …/18/docker)</text>
+<text x="32" y="392" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">delete db-0 → db-0 again, same volume, same data</text>
+<rect x="510" y="275" width="430" height="150" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="522" y="299" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">Deployment vs StatefulSet</text>
+<text x="522" y="320" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Deployment: random names, shared claim</text>
+<text x="522" y="338" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">StatefulSet: ordered, stable, one claim each</text>
+<text x="522" y="356" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">scale to 0 → claims and data kept</text>
+<text x="522" y="374" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">a volume is not a backup: pg_dump (stretch)</text>
+<text x="20" y="450" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">Fix-it: mounted at /var/lib/postgresql/data → PostgreSQL 18 refuses to start (&#x27;unused mount/volume&#x27;).</text>
+</svg>

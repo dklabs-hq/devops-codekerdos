@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="kube-prometheus-stack in the monitoring namespace: the Prometheus Operator turns ServiceMonitors and PrometheusRules labelled release=kps into Prometheus configuration; Prometheus scrapes node-exporter, kube-state-metrics, the kubelet and cAdvisor, the API server, CoreDNS and Traefik every 30 seconds and keeps 3 days on an encrypted 8 GiB volume; rules send alerts to Alertmanager; Grafana reads Prometheus; you reach the three UIs only through kubectl port-forward">
+<title>kube-prometheus-stack in the monitoring namespace: the Prometheus Operator turns ServiceMonitors and PrometheusRules labelled release=kps into Prometheus configuration; Prometheus scrapes node-exporter, kube-state-metrics, the kubelet and cAdvisor, the API server, CoreDNS and Traefik every 30 seconds and keeps 3 days on an encrypted 8 GiB volume; rules send alerts to Alertmanager; Grafana reads Prometheus; you reach the three UIs only through kubectl port-forward</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="470" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0802 · kube-prometheus-stack from a values file</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">The operator turns labelled custom resources into Prometheus config · UIs only through port-forward</text>
+<rect x="20" y="90" width="700" height="330" rx="12" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="30" y="108" font-size="12" font-weight="bold" fill="#7c3aed" text-anchor="start">namespace monitoring (Pod Security: privileged for node-exporter)</text>
+<rect x="40" y="115" width="230" height="104" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="52" y="139" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">Prometheus Operator</text>
+<text x="52" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">watches CRDs with</text>
+<text x="52" y="178" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">release: kps</text>
+<text x="52" y="196" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ writes Prometheus config</text>
+<rect x="300" y="115" width="200" height="140" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="312" y="139" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Prometheus</text>
+<text x="312" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">scrape + rules every 30 s</text>
+<text x="312" y="178" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">retention 3 d / 6 GB</text>
+<text x="312" y="196" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">8 GiB encrypted PVC</text>
+<text x="312" y="214" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">127.0.0.1:9090 (pf)</text>
+<rect x="530" y="115" width="170" height="104" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="542" y="139" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">Alertmanager</text>
+<text x="542" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Watchdog always on</text>
+<text x="542" y="178" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Slack in 0805</text>
+<text x="542" y="196" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">:9093 (pf)</text>
+<rect x="530" y="240" width="170" height="104" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="542" y="264" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">Grafana</text>
+<text x="542" y="285" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">admin from Secret</text>
+<text x="542" y="303" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">grafana-admin</text>
+<text x="542" y="321" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">:3000 (pf)</text>
+<rect x="40" y="240" width="230" height="160" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="52" y="264" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">Targets</text>
+<text x="52" y="285" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">node-exporter ×3</text>
+<text x="52" y="303" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">kube-state-metrics</text>
+<text x="52" y="321" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">kubelet / cAdvisor</text>
+<text x="52" y="339" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">apiserver · CoreDNS</text>
+<text x="52" y="357" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Traefik (Fix-it: label!)</text>
+<text x="52" y="375" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">off: scheduler, etcd, proxy</text>
+<rect x="300" y="280" width="200" height="120" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="312" y="304" font-size="14" font-weight="bold" fill="#b45309" text-anchor="start">Selected by label</text>
+<text x="312" y="325" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ServiceMonitor</text>
+<text x="312" y="343" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">PrometheusRule · Probe</text>
+<text x="312" y="361" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">release: kps</text>
+<text x="312" y="379" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">missing → ignored</text>
+<line x1="270" y1="300" x2="298" y2="210" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<text x="300" y="270" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">scrape</text>
+<line x1="270" y1="165" x2="298" y2="165" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrp)"/>
+<line x1="500" y1="165" x2="528" y2="165" stroke="#ea580c" stroke-width="2" marker-end="url(#arro)"/>
+<line x1="530" y1="290" x2="502" y2="200" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<text x="545" y="232" font-size="11" font-weight="bold" fill="#15803d" text-anchor="middle">query</text>
+<rect x="750" y="115" width="190" height="120" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="762" y="139" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">Never</text>
+<text x="762" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">type: LoadBalancer</text>
+<text x="762" y="178" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">password in values</text>
+<text x="762" y="196" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">always-red targets</text>
+<rect x="750" y="255" width="190" height="120" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="762" y="279" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Your laptop</text>
+<text x="762" y="300" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">obs-ui.sh start</text>
+<text x="762" y="318" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">promq.sh &#x27;&lt;PromQL&gt;&#x27;</text>
+<text x="762" y="336" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">localhost only</text>
+<line x1="748" y1="315" x2="702" y2="315" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<text x="725" y="305" font-size="11" font-weight="bold" fill="#1d63ed" text-anchor="middle">pf</text>
+<text x="20" y="455" font-size="12" font-weight="normal" fill="#7c3aed" text-anchor="start">PromQL: selectors · rate() for counters · sum by · topk · histogram_quantile · predict_linear</text>
+</svg>

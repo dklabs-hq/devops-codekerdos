@@ -2,7 +2,7 @@
 
 | Phase | Session | Duration | Cost | Tools |
 |---|---|---|---|---|
-| 2 · Linux Mastery | 5 · Filesystem & Permissions | ⭐ Core 60 min · 🚀 Stretch 10 min | 🟢 Free | Bash and `sudo` on Ubuntu 24.04 (WSL2 or EC2) |
+| 2 · Linux Mastery | 5 · Filesystem & Permissions | ⭐ Core 65 min · 🚀 Stretch 10 min | 🟢 Free | Bash and `sudo` on Ubuntu 24.04 (WSL2 or EC2) |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -274,7 +274,7 @@ getent group orbit
 | `-G orbit` | Add them to the `orbit` group as well as their own |
 
 > 💡 These users have **no password**, so nobody can log in as them; you'll act as them with `sudo -u
-> <user> <command>`. On real servers, people log in with SSH keys (Phase 3), never shared passwords.
+> <user> <command>`. On real servers, people log in with SSH keys (lab 0206), never shared passwords.
 
 ✅ **Checkpoint:** `id ob-dev` lists `orbit` in its groups; `id ob-guest` doesn't; `getent group orbit`
 prints `orbit:x:<gid>:ob-deploy,ob-dev`.
@@ -329,7 +329,55 @@ user) can read it; developers can't.
 
 ---
 
-### 🚀 Step 10 — Audit Like the Security Team  ·  *stretch*
+### ⭐ Step 10 — `sudo` for Exactly One Job, and Accounts That End
+
+`ob-deploy` must restart the `cron` service after a release, nothing more. Giving it the `sudo` group would make it
+root for everything. A **sudoers drop-in** allows one exact command:
+
+```bash
+cd ~/codekerdos/labs/0202
+printf '%s\n' '# Lab 0202: ob-deploy may restart cron as root, and nothing else' 'ob-deploy ALL=(root) NOPASSWD: /usr/bin/systemctl restart cron' > ob-deploy.sudoers
+sudo visudo -cf ob-deploy.sudoers
+sudo install -m 0440 -o root -g root ob-deploy.sudoers /etc/sudoers.d/ob-deploy
+sudo -l -U ob-deploy | tee sudo-rules.txt
+sudo -u ob-deploy sudo -n /usr/bin/systemctl restart cron && echo "restart cron: allowed ✅"
+sudo -u ob-deploy sudo -n /usr/bin/systemctl stop cron || echo "stop cron: blocked ✅"
+sudo -u ob-deploy sudo -n cat /etc/shadow || echo "read /etc/shadow: blocked ✅"
+```
+
+| Part | Why |
+|---|---|
+| `visudo -c` **before** installing | A syntax error in a sudoers file can break `sudo` for everyone, including you. Check first, then copy |
+| `/etc/sudoers.d/`, mode `0440`, owned by root | Drop-ins are read by `/etc/sudoers`; `sudo` ignores files others could change |
+| `ALL=(root) NOPASSWD: <full command>` | On any host, as root, without a password, **only** this exact command line |
+| `sudo -n` | Never prompt: fail at once if not allowed (what scripts and CI should use) |
+
+People leave and contractors have end dates. Lock accounts down instead of hoping someone remembers:
+
+```bash
+sudo chage -E 2027-03-31 ob-dev
+sudo usermod -s /usr/sbin/nologin ob-guest
+sudo chage -l ob-dev | tee accounts.txt
+getent passwd ob-guest | tee -a accounts.txt
+sudo -u ob-guest -i
+sudo passwd -S ob-dev
+```
+
+| Command | Effect |
+|---|---|
+| `chage -E 2027-03-31` | The account stops working after that date, whatever else happens |
+| `usermod -s /usr/sbin/nologin` | No interactive shell: logins print `This account is currently not available.` (it can still own files and run services) |
+| `passwd -S` | `L` = locked (no usable password); `P` = has a password. `usermod -L` locks one, `usermod -U` unlocks |
+
+✅ **Checkpoint:** `visudo` prints `ob-deploy.sudoers: parsed OK`; `sudo -l -U ob-deploy` ends with
+`(root) NOPASSWD: /usr/bin/systemctl restart cron`; restart is allowed (on WSL without systemd you'll see `System has not
+been booted with systemd`: sudo allowed it, systemctl couldn't do it), while `stop` and `cat /etc/shadow` print `sudo: a
+password is required` and `blocked ✅`; `Account expires : Mar 31, 2027`; `ob-guest`'s line ends in `/usr/sbin/nologin`
+and `sudo -u ob-guest -i` says `This account is currently not available.`; `ob-dev L …`.
+
+---
+
+### 🚀 Step 11 — Audit Like the Security Team  ·  *stretch*
 
 > 🎫 **Ticket OB-2202 · from security:** "Prove there are no world-writable files left in the app."
 
@@ -396,11 +444,11 @@ Symptom: <the error, and what ls -ld showed>
 Cause:   <why ob-deploy could not write, and why 777 is wrong>
 Fix:     <the commands you ran, and how you proved it>
 EOF
-nano ~/codekerdos/labs/0202/incident.md
+vim ~/codekerdos/labs/0202/incident.md
 ```
 
 <details>
-<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> — ⚠️ run the fix commands above first; this file only records them</summary>
 
 ```bash
 cat > ~/codekerdos/labs/0202/incident.md <<'EOF'
@@ -473,19 +521,22 @@ c_shared()   { [ "$(owner /srv/orbit)" = ob-deploy:orbit ] && [ "$(mode /srv/orb
 c_secret()   { [ "$(mode /srv/orbit/secrets.conf)" = 600 ] && [ "$(stat -c %U /srv/orbit/secrets.conf)" = ob-deploy ]; }
 c_release()  { [ "$(owner /srv/orbit/releases/1.0.3)" = ob-deploy:orbit ] && [ "$(stat -c %U /srv/orbit/releases/1.0.3/index.html)" = ob-deploy ] && [ "$(mode /srv/orbit/releases/1.0.3)" != 777 ]; }
 c_incident() { incident "$DIR/incident.md"; }
+c_sudo()     { S="$DIR/sudo-rules.txt"; grep -q '(root) NOPASSWD: /usr/bin/systemctl restart cron' "$S" && ! grep -qE '\(ALL( : ALL)?\) (NOPASSWD: )?ALL$' "$S" \
+               && grep -q 'Account expires[[:space:]]*: Mar 31, 2027' "$DIR/accounts.txt" && [ "$(getent passwd ob-guest | cut -d: -f7)" = /usr/sbin/nologin ]; }
 c_audit()    { grep -q 'app/index.html' "$DIR/audit.txt" && grep -q 'Re-checked' "$DIR/audit.txt" && [ -z "$(find "$A" -perm -o+w)" ]; }
 
 NAME="$(git config --global user.name 2>/dev/null || true)"; NAME="${NAME:-$(id -un)}"
 line "Lab $LAB · verify.sh · $(date '+%Y-%m-%d %H:%M') · learner: $NAME · host: $(hostname) · $(uname -s)"
 line "──────────────────────────────────────────────────────────────────────"
-check 20 core    "Part A: deploy.sh 755 · index.html 644 · secrets 600 · logs 750" "Steps 2–3: chmod" c_files
+check 15 core    "Part A: deploy.sh 755 · index.html 644 · secrets 600 · logs 750" "Steps 2–3: chmod" c_files
 check 5  core    "private.txt is 600; vault/ is 700"                "Steps 4–5" c_umask
 check 15 core    "Group orbit: ob-deploy and ob-dev in, ob-guest out" "Step 7: groupadd, useradd -G orbit" c_users
 check 20 core    "/srv/orbit: ob-deploy:orbit 2775; ob-dev's file"   "Step 8: chown -R ob-deploy:orbit; chmod 2775; test with sudo -u" c_shared
 check 10 core    "/srv/orbit/secrets.conf: 600, owned by ob-deploy" "Step 9: sudo install -m 600 -o ob-deploy -g orbit …" c_secret
+check 10 core    "sudo for one command; ob-dev expires; ob-guest nologin" "Step 10: sudo-rules.txt and accounts.txt" c_sudo
 check 15 core    "Release 1.0.3 owned by ob-deploy, who wrote in it" "Fix-it: chown, chmod 2775 (not 777), then sudo -u ob-deploy touch" c_release
-check 15 core    "incident.md has Symptom, Cause and Fix"           "Fix-it: fill in all three lines" c_incident
-check 10 stretch "audit.txt: found, fixed and re-checked"           "Step 10" c_audit
+check 10 core    "incident.md has Symptom, Cause and Fix"           "Fix-it: fill in all three lines" c_incident
+check 10 stretch "audit.txt: found, fixed and re-checked"           "Step 11" c_audit
 line "──────────────────────────────────────────────────────────────────────"
 line "Core: $SCORE/$MAX   ·   Stretch: $SSCORE/$SMAX"
 if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "Result: NOT YET — fix the ❌ items and run again"; fi
@@ -504,11 +555,12 @@ echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0202/verify.sh"
 
 | Check | Points |
 |---|---|
-| Part A: `deploy.sh` 755, `index.html` 644, `secrets.conf` 600, `logs/` 750; `private.txt` 600 | 25 |
+| Part A: `deploy.sh` 755, `index.html` 644, `secrets.conf` 600, `logs/` 750; `private.txt` 600 | 20 |
 | Part B: group and users, with the right memberships | 15 |
 | `/srv/orbit` shared folder (ob-deploy:orbit, 2775) and `ob-dev`'s file | 20 |
 | Secret on the server: 600, owned by ob-deploy | 10 |
-| Fix-it: `ob-deploy` owns release 1.0.3 and wrote into it; `incident.md` | 30 |
+| `sudo` limited to one command; account expiry and `nologin` | 10 |
+| Fix-it: `ob-deploy` owns release 1.0.3 and wrote into it; `incident.md` | 25 |
 | **Pass mark** | **70 of the 100 core points** (the stretch check is extra) |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -536,9 +588,10 @@ echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0202/verify.sh"
 
 ## 🧹 Cleanup
 
-**After** running `verify.sh`, remove the test users, group and folder:
+**After** running `verify.sh`, remove the sudo rule (first!), then the test users, group and folder:
 
 ```bash
+sudo rm -f /etc/sudoers.d/ob-deploy
 sudo userdel -r ob-deploy; sudo userdel -r ob-dev; sudo userdel -r ob-guest
 sudo groupdel orbit
 sudo rm -rf /srv/orbit
@@ -560,15 +613,17 @@ sudo rm -rf /srv/orbit
 - Users and groups live in `/etc/passwd` and `/etc/group`; check with `id` and `getent`. `sudo -u
   <user>` tests access as someone else.
 - **setgid** on a shared folder keeps new files in the team's group.
+- `sudo` rules go in `/etc/sudoers.d/` (0440), checked with `visudo -c` first, and name exact commands.
+- Accounts end: `chage -E` for an expiry date, `nologin` for accounts that must never get a shell.
 - **Least privilege:** each person and program gets exactly the access it needs, nothing more.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ## 🔮 What We Skipped
 
-- `sudoers` rules that let a user run only specific commands as root (`visudo`)
+- Central identity (LDAP/SSSD, AWS IAM Identity Center) instead of local users on each server
 - Access Control Lists (`setfacl`) for finer permissions, and the sticky bit (`/tmp` is `1777`)
-- SSH keys and logging in as another user: Phase 3 with EC2
+- Password policies (`pam_pwquality`, `faillock`): servers in this course use keys only (lab 0206)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

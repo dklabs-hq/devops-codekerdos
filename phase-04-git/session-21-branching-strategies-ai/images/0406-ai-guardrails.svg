@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="AI in the Git workflow: a staged diff passes through ai-diff.sh, which refuses secrets, into an AI tool; the AI drafts a commit message, a review or YAML; a human verifies each claim with commands, a commit-msg hook enforces Conventional Commits, a validator checks YAML, and GitHub Actions runs the workflow before anything is merged">
+<title>AI in the Git workflow: a staged diff passes through ai-diff.sh, which refuses secrets, into an AI tool; the AI drafts a commit message, a review or YAML; a human verifies each claim with commands, a commit-msg hook enforces Conventional Commits, a validator checks YAML, and GitHub Actions runs the workflow before anything is merged</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="430" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0406 · AI in the Git workflow, with guardrails</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Guard what goes in · verify what comes out · let tools enforce the rules</text>
+<rect x="20" y="110" width="150" height="120" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="134" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">Diff</text>
+<text x="32" y="155" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">git diff --staged</text>
+<text x="32" y="173" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">gh pr diff 7</text>
+<rect x="200" y="110" width="170" height="120" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="212" y="134" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">ai-diff.sh</text>
+<text x="212" y="155" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">refuses AKIA…, ghp_…,</text>
+<text x="212" y="173" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">obpk_live_…, private</text>
+<text x="212" y="191" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">keys, password=&quot;…&quot;</text>
+<text x="212" y="209" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ remove + rotate</text>
+<rect x="400" y="110" width="160" height="120" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="412" y="134" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">AI tool</text>
+<text x="412" y="155" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Copilot Free (VS Code)</text>
+<text x="412" y="173" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">or an approved</text>
+<text x="412" y="191" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">chat AI</text>
+<rect x="590" y="90" width="350" height="165" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="602" y="114" font-size="14" font-weight="bold" fill="#b45309" text-anchor="start">Drafts (often wrong in specific ways)</text>
+<text x="602" y="135" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">commit message: &quot;feat … add tests&quot; (no tests!)</text>
+<text x="602" y="153" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">review: 2 real bugs + 1 hallucination</text>
+<text x="602" y="171" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">YAML: python-version 3.10 → read as 3.1,</text>
+<text x="602" y="189" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">      actions/checkout@v2 (outdated)</text>
+<text x="602" y="207" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">issue form: type: textbox (doesn&#x27;t exist)</text>
+<line x1="170" y1="170" x2="198" y2="170" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="370" y1="170" x2="398" y2="170" stroke="#dc2626" stroke-width="2" marker-end="url(#arrr)"/>
+<text x="384" y="150" font-size="11" font-weight="bold" fill="#dc2626" text-anchor="middle">clean only</text>
+<line x1="560" y1="170" x2="588" y2="170" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrp)"/>
+<rect x="20" y="285" width="290" height="120" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="32" y="309" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">Human verifies</text>
+<text x="32" y="330" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">git diff --staged --stat</text>
+<text x="32" y="348" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">a one-line Python check per claim</text>
+<text x="32" y="366" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">adds the business question</text>
+<rect x="335" y="285" width="290" height="120" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="347" y="309" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Tools enforce</text>
+<text x="347" y="330" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">commit-msg hook: type(scope): …</text>
+<text x="347" y="348" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">yaml-check.py: meaning, not syntax</text>
+<text x="347" y="366" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">GitHub Actions: test must pass</text>
+<rect x="650" y="285" width="290" height="120" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="662" y="309" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">Merged</text>
+<text x="662" y="330" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">refactor(cart): … (#10)</text>
+<text x="662" y="348" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">feat(cart): bulk discount (#11)</text>
+<text x="662" y="366" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ci: run test.sh … (#12)</text>
+<line x1="765" y1="255" x2="165" y2="283" stroke="#b45309" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arra)"/>
+<line x1="310" y1="345" x2="333" y2="345" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<line x1="625" y1="345" x2="648" y2="345" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+</svg>

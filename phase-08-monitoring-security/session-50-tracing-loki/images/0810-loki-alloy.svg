@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Logs with Loki: on each worker node a Grafana Alloy pod discovers the pods running on that node, tails their log files under /var/log/pods read-only, keeps only four bounded labels (namespace, pod, container, app), parses the shop API&#x27;s JSON to add a level label and to attach trace_id and request_id as structured metadata rather than labels, and pushes the streams to a single Loki pod in the monitoring namespace with a 5 GiB disk and 3 days of retention; Grafana queries Loki with LogQL; a trace_id in a log line links to the trace in Tempo, and a span in Tempo links back to the log lines with the same trace ID">
+<title>Logs with Loki: on each worker node a Grafana Alloy pod discovers the pods running on that node, tails their log files under /var/log/pods read-only, keeps only four bounded labels (namespace, pod, container, app), parses the shop API&#x27;s JSON to add a level label and to attach trace_id and request_id as structured metadata rather than labels, and pushes the streams to a single Loki pod in the monitoring namespace with a 5 GiB disk and 3 days of retention; Grafana queries Loki with LogQL; a trace_id in a log line links to the trace in Tempo, and a span in Tempo links back to the log lines with the same trace ID</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="470" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0810 · Logs in Loki, linked to traces</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Alloy tails each node&#x27;s container logs · few labels, per-request values as metadata · LogQL · Grafana links both ways</text>
+<rect x="20" y="90" width="420" height="200" rx="12" fill="none" stroke="#1d63ed" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="30" y="108" font-size="12" font-weight="bold" fill="#1d63ed" text-anchor="start">each worker node</text>
+<rect x="40" y="115" width="180" height="104" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="52" y="139" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">/var/log/pods</text>
+<text x="52" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">&lt;ns&gt;_&lt;pod&gt;_&lt;uid&gt;/</text>
+<text x="52" y="178" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  &lt;container&gt;/0.log</text>
+<text x="52" y="196" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">(read-only hostPath)</text>
+<rect x="240" y="115" width="180" height="158" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="252" y="139" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Alloy (DaemonSet)</text>
+<text x="252" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">this node&#x27;s pods only</text>
+<text x="252" y="178" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">labels: namespace, pod,</text>
+<text x="252" y="196" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  container, app, level</text>
+<text x="252" y="214" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">metadata: trace_id,</text>
+<text x="252" y="232" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  request_id</text>
+<line x1="220" y1="165" x2="238" y2="165" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="480" y="115" width="200" height="122" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="492" y="139" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">Loki (1 pod)</text>
+<text x="492" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">monolithic, filesystem</text>
+<text x="492" y="178" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">TSDB index, chunks</text>
+<text x="492" y="196" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">3 days · 5 GiB</text>
+<text x="492" y="214" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">≤ 1000 streams</text>
+<line x1="420" y1="175" x2="478" y2="175" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<text x="440" y="200" font-size="11" font-weight="bold" fill="#1d63ed" text-anchor="middle">push</text>
+<rect x="720" y="95" width="220" height="104" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="732" y="119" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">Grafana: Loki</text>
+<text x="732" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">LogQL · line → trace_id</text>
+<text x="732" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  → Open the trace</text>
+<rect x="720" y="215" width="220" height="104" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="732" y="239" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">Grafana: Tempo</text>
+<text x="732" y="260" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">span → Logs for</text>
+<text x="732" y="278" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  this span</text>
+<line x1="680" y1="150" x2="718" y2="150" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<line x1="830" y1="199" x2="830" y2="213" stroke="#ea580c" stroke-width="2" marker-end="url(#arro)"/>
+<rect x="20" y="310" width="300" height="110" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="32" y="334" font-size="14" font-weight="bold" fill="#b45309" text-anchor="start">LogQL</text>
+<text x="32" y="355" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">{namespace=&quot;shop&quot;, container=&quot;api&quot;}</text>
+<text x="32" y="373" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  | json | status &gt;= 500</text>
+<text x="32" y="391" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">count_over_time(… [5m])</text>
+<rect x="340" y="310" width="280" height="110" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="352" y="334" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">vs Elasticsearch</text>
+<text x="352" y="355" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">index on every field vs labels</text>
+<text x="352" y="373" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">disk and memory: several x</text>
+<text x="352" y="391" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ad-hoc search vs ops logs</text>
+<rect x="640" y="335" width="300" height="85" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="652" y="359" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">Fix-it</text>
+<text x="652" y="380" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">request_id as a label → stream</text>
+<text x="652" y="398" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">limit → new pods&#x27; logs refused</text>
+<text x="20" y="452" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Labels are few and bounded · unique values go to structured metadata · alert on loki_discarded_samples_total</text>
+</svg>

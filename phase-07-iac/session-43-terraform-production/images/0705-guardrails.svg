@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Guard rails: from left to right, fmt and validate, terraform test with a mock provider, trivy config with accepted risks recorded next to the code, variable validation and pre/postconditions at plan time, and check blocks that test the running service after apply; the first four need no AWS account and run on every pull request">
+<title>Guard rails: from left to right, fmt and validate, terraform test with a mock provider, trivy config with accepted risks recorded next to the code, variable validation and pre/postconditions at plan time, and check blocks that test the running service after apply; the first four need no AWS account and run on every pull request</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="400" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0705 · Guard rails, from cheapest to latest</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Four run on every pull request without AWS · two run against the real thing</text>
+<rect x="20" y="110" width="140" height="150" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="134" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">fmt · validate</text>
+<text x="32" y="155" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">style, syntax</text>
+<text x="32" y="173" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">types, references</text>
+<text x="32" y="191" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">seconds</text>
+<rect x="175" y="110" width="140" height="150" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="187" y="134" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">terraform test</text>
+<text x="187" y="155" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">mock_provider</text>
+<text x="187" y="173" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">asserts: CIDRs,</text>
+<text x="187" y="191" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">IMDSv2, encryption</text>
+<text x="187" y="209" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">expect_failures</text>
+<rect x="330" y="110" width="140" height="150" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="342" y="134" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">trivy config</text>
+<text x="342" y="155" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">open SSH, public</text>
+<text x="342" y="173" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">buckets, no IMDSv2</text>
+<text x="342" y="191" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">#trivy:ignore:&lt;ID&gt;</text>
+<text x="342" y="209" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">+ reason (reviewed)</text>
+<rect x="485" y="110" width="140" height="150" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="497" y="134" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">validation</text>
+<text x="497" y="155" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">bad input values</text>
+<text x="497" y="173" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">before anything</text>
+<text x="497" y="191" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">else: plan stops</text>
+<rect x="640" y="110" width="140" height="150" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="652" y="134" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">pre/postconditions</text>
+<text x="652" y="155" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">wrong assumptions</text>
+<text x="652" y="173" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">x86_64? public IP?</text>
+<text x="652" y="191" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">plan or apply stops</text>
+<rect x="795" y="110" width="140" height="150" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="807" y="134" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">check blocks</text>
+<text x="807" y="155" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">after every plan</text>
+<text x="807" y="173" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">and apply: does it</text>
+<text x="807" y="191" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">answer? warning only</text>
+<line x1="160" y1="185" x2="173" y2="185" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="315" y1="185" x2="328" y2="185" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="470" y1="185" x2="483" y2="185" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="625" y1="185" x2="638" y2="185" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="780" y1="185" x2="793" y2="185" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="12" y="80" width="625" height="195" rx="12" fill="none" stroke="#1d63ed" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="22" y="98" font-size="12" font-weight="bold" fill="#1d63ed" text-anchor="start">no AWS needed · every pull request</text>
+<rect x="632" y="80" width="310" height="195" rx="12" fill="none" stroke="#15803d" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="642" y="98" font-size="12" font-weight="bold" fill="#15803d" text-anchor="start">AWS: plan and apply time</text>
+<text x="20" y="310" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">Fix-it: cidrsubnet(var.cidr, 8, i) → 4: fmt passes, validate passes, test FAILS</text>
+<text x="20" y="330" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">(would have replaced every subnet and server in dev)</text>
+<text x="20" y="380" font-size="12" font-weight="normal" fill="#b45309" text-anchor="start">Accepting a risk is a decision, not a silence: the ignore and its reason live above the resource, in the same review</text>
+</svg>

@@ -319,20 +319,35 @@ Press **Ctrl+C**, and stop the traffic:
 kill %1
 ```
 
-Now the system's own logs:
+Now the system's own logs. Write two lines into the journal yourself (scripts do this with `logger`), then find them
+again with the filters you'll use in every incident:
 
 ```bash
-journalctl -n 10 --no-pager
+logger -t orbit-deploy "release 2.6.1 started"
+logger -t orbit-deploy -p user.err "release 2.6.1 failed: health check timed out"
+journalctl -t orbit-deploy --since "10 min ago" --no-pager
+journalctl -t orbit-deploy -p err --no-pager
+journalctl -b -p warning -n 10 --no-pager
+journalctl --list-boots --no-pager | tail -3
 ls /var/log
 ```
 
-> 🍎 **Mac:** no `journalctl`; try `log show --last 2m | tail -5` and `ls /var/log`.
+| Option | Meaning |
+|---|---|
+| `logger -t <tag> -p <facility.level> "msg"` | Send a line to the system log, tagged, with a priority (`info`, `warning`, `err`, `crit` …) |
+| `-t <tag>` / `-u <unit>` | Only lines with this tag (identifier) / from this systemd unit |
+| `-p err` | This priority **and worse** (`err`, `crit`, `alert`, `emerg`) |
+| `-b` / `-b -1` | Since this boot / during the previous boot: "what happened before it crashed?" |
+| `--since "10 min ago"` · `--since 09:00 --until 09:30` | A time window |
+
+> 🍎 **Mac:** no `journalctl`; `logger` works and `log show --last 2m --predicate 'process == "logger"'` finds the lines.
 
 **🔍 What `tail -f` does:** keeps the file open and prints new lines as they're written: the classic way
 to watch a service during a deploy. `--line-buffered` makes `grep` print each match at once instead of
 waiting to fill a buffer.
 
-✅ **Checkpoint:** new lines appear every half second; the filtered view shows only `500` lines.
+✅ **Checkpoint:** new lines appear every half second; the filtered view shows only `500` lines; the journal shows both
+`orbit-deploy` lines, `-p err` only the `failed` one, and `-b -p warning` lists this boot's warnings and errors.
 
 ---
 
@@ -389,11 +404,11 @@ Symptom: <the two different numbers>
 Cause:   <why grep counted too many>
 Fix:     <the right command, and the right number>
 EOF
-nano ~/codekerdos/labs/0204/incident.md
+vim ~/codekerdos/labs/0204/incident.md
 ```
 
 <details>
-<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> — ⚠️ run the fix commands above first; this file only records them</summary>
 
 ```bash
 cat > ~/codekerdos/labs/0204/incident.md <<'EOF'
@@ -541,7 +556,8 @@ pkill -f "$HOME/codekerdos/labs/0204/live-traffic.sh" 2>/dev/null; rm -f ~/codek
 - **`sort | uniq -c | sort -rn | head`** answers "what's most common?" for anything.
 - `>` overwrite, `>>` append, `2>` errors, `2>&1` both, `tee` screen and file, `$(…)` command output
   inside a command.
-- `tail -f` follows a live log; `journalctl` and `/var/log` hold the system's logs.
+- `tail -f` follows a live log; `journalctl` and `/var/log` hold the system's logs. Narrow the journal with `-u`/`-t`,
+  `-p err`, `-b` and `--since`; scripts write to it with `logger -t`.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -549,7 +565,7 @@ pkill -f "$HOME/codekerdos/labs/0204/live-traffic.sh" 2>/dev/null; rm -f ~/codek
 
 - `sed` for editing streams (you met it in lab 0105), and more of `awk` (sums, averages, `printf`)
 - Regular expressions in depth
-- Log rotation with `logrotate`
+- Log rotation with `logrotate`: lab 0208
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

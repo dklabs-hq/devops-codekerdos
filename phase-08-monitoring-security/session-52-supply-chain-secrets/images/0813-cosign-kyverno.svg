@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Signed images only: pushing the tag v4.1.2 runs image.yml in GitHub Actions with permission to request an OIDC token; after the Trivy gate and the push, cosign gets a short-lived certificate from Fulcio for the workflow&#x27;s identity, signs the image digest and attests the SBOM, storing both next to the image in GHCR and recording them in the Rekor transparency log; when Helm or kubectl creates a pod in the shop namespace, the API server asks Kyverno&#x27;s admission webhook, whose ImageValidatingPolicy checks that the ob-shop-api image was signed by exactly that workflow for a version tag; signed images are admitted, anything else is denied with the policy&#x27;s message">
+<title>Signed images only: pushing the tag v4.1.2 runs image.yml in GitHub Actions with permission to request an OIDC token; after the Trivy gate and the push, cosign gets a short-lived certificate from Fulcio for the workflow&#x27;s identity, signs the image digest and attests the SBOM, storing both next to the image in GHCR and recording them in the Rekor transparency log; when Helm or kubectl creates a pod in the shop namespace, the API server asks Kyverno&#x27;s admission webhook, whose ImageValidatingPolicy checks that the ob-shop-api image was signed by exactly that workflow for a version tag; signed images are admitted, anything else is denied with the policy&#x27;s message</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="470" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0813 · Signed images only</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">CI signs the digest keylessly · Rekor records it · Kyverno admits only our workflow&#x27;s tags · fail closed</text>
+<rect x="20" y="95" width="260" height="176" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="32" y="119" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">image.yml (tag v4.1.2)</text>
+<text x="32" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">permissions: id-token: write</text>
+<text x="32" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">build → Trivy gate</text>
+<text x="32" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">push → digest sha256:…</text>
+<text x="32" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">cosign sign (keyless)</text>
+<text x="32" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">cosign attest (SBOM)</text>
+<rect x="320" y="95" width="280" height="104" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="332" y="119" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">Sigstore</text>
+<text x="332" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Fulcio: 10-minute certificate</text>
+<text x="332" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Rekor: transparency log</text>
+<rect x="320" y="215" width="280" height="104" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="332" y="239" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">GHCR</text>
+<text x="332" y="260" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">image + signature +</text>
+<text x="332" y="278" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">SBOM attestation (referrers)</text>
+<line x1="280" y1="140" x2="318" y2="140" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<text x="262" y="128" font-size="11" font-weight="bold" fill="#1d63ed" text-anchor="middle">OIDC token</text>
+<line x1="280" y1="250" x2="318" y2="250" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<rect x="640" y="95" width="300" height="190" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="652" y="119" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">Kyverno admission</text>
+<text x="652" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ImageValidatingPolicy, ns shop</text>
+<text x="652" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ghcr.io/&lt;you&gt;/ob-shop-api*</text>
+<text x="652" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">issuer: GitHub Actions</text>
+<text x="652" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">subject: …/image.yml@</text>
+<text x="652" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  refs/tags/vX.Y.Z</text>
+<text x="652" y="230" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Audit → reports → Deny</text>
+<text x="652" y="248" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">failurePolicy: Fail</text>
+<line x1="600" y1="250" x2="638" y2="230" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<text x="598" y="226" font-size="11" font-weight="bold" fill="#15803d" text-anchor="middle">verify</text>
+<rect x="20" y="300" width="280" height="120" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="324" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">cosign verify (laptop)</text>
+<text x="32" y="345" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">--certificate-identity-regexp</text>
+<text x="32" y="363" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">--certificate-oidc-issuer</text>
+<text x="32" y="381" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">both pinned, always</text>
+<rect x="320" y="335" width="280" height="90" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="332" y="359" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">kubectl / Helm</text>
+<text x="332" y="380" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">create pod / Deployment</text>
+<text x="332" y="398" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ API server → webhook</text>
+<text x="332" y="416" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">dry run: --dry-run=server</text>
+<line x1="600" y1="360" x2="638" y2="270" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="640" y="300" width="145" height="120" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="652" y="324" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">Admitted</text>
+<text x="652" y="345" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">4.1.2: signed</text>
+<text x="652" y="363" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">by the tag build</text>
+<rect x="795" y="300" width="145" height="120" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="807" y="324" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">Denied</text>
+<text x="807" y="345" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">4.1.1: unsigned</text>
+<text x="807" y="363" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">main build:</text>
+<text x="807" y="381" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">wrong identity</text>
+<text x="20" y="452" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Verify identity AND issuer · sign digests · a denial is the control working: release properly, never widen to .*</text>
+</svg>

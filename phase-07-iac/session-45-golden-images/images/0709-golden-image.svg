@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Golden image with Packer: packer build launches a temporary instance from Canonical&#x27;s Ubuntu 24.04 AMI with SSH allowed only from your IP, patches it, runs the hardening and nginx Ansible roles on the instance itself, removes the build tools and the machine identity, then stops it and registers an encrypted, tagged AMI that expires in 90 days; Terraform finds the newest image tagged Golden=true and launches a server from it, whose boot script only writes the per-server page, so it answers within seconds">
+<title>Golden image with Packer: packer build launches a temporary instance from Canonical&#x27;s Ubuntu 24.04 AMI with SSH allowed only from your IP, patches it, runs the hardening and nginx Ansible roles on the instance itself, removes the build tools and the machine identity, then stops it and registers an encrypted, tagged AMI that expires in 90 days; Terraform finds the newest image tagged Golden=true and launches a server from it, whose boot script only writes the per-server page, so it answers within seconds</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="480" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0709 · Golden images: bake once, launch in seconds</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Packer turns your Ansible roles into a tested, encrypted, versioned AMI · Terraform launches it</text>
+<rect x="20" y="92" width="290" height="128" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="116" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">Canonical Ubuntu 24.04</text>
+<text x="32" y="137" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">source_ami_filter</text>
+<text x="32" y="155" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">owners = 099720109477</text>
+<text x="32" y="173" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">most_recent = true</text>
+<text x="32" y="191" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">(never trust a name alone)</text>
+<rect x="340" y="88" width="600" height="250" rx="12" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="350" y="106" font-size="12" font-weight="bold" fill="#7c3aed" text-anchor="start">packer build · temporary build instance (deleted afterwards)</text>
+<rect x="356" y="112" width="280" height="98" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="368" y="136" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">Locked down like a server</text>
+<text x="368" y="157" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">SSH from your IP only</text>
+<text x="368" y="175" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">IMDSv2 · encrypted gp3 volume</text>
+<text x="368" y="193" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">temporary key pair</text>
+<rect x="650" y="112" width="276" height="98" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="662" y="136" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">1 · shell</text>
+<text x="662" y="157" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">cloud-init status --wait</text>
+<text x="662" y="175" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">apt upgrade</text>
+<text x="662" y="193" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">throwaway Ansible in /tmp</text>
+<rect x="356" y="224" width="280" height="102" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="368" y="248" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">2 · ansible-local</text>
+<text x="368" y="269" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">roles: hardening + nginx</text>
+<text x="368" y="287" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">no secrets, nothing per server</text>
+<text x="368" y="305" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">/etc/orbit/image-release</text>
+<rect x="650" y="224" width="276" height="102" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="662" y="248" font-size="14" font-weight="bold" fill="#b45309" text-anchor="start">3 · generalise</text>
+<text x="662" y="269" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">remove build tools, apt clean</text>
+<text x="662" y="287" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">cloud-init clean --machine-id</text>
+<text x="662" y="305" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ new identity per launch</text>
+<line x1="312" y1="156" x2="354" y2="156" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="20" y="360" width="440" height="92" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="32" y="384" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">AMI ob-web-1.0.0-&lt;time&gt;</text>
+<text x="32" y="405" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">encrypted snapshot · IMDSv2 by default · expires in 90 days</text>
+<text x="32" y="423" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">tags: Role=web · Golden=true · ImageVersion · GitCommit</text>
+<rect x="500" y="360" width="440" height="92" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="512" y="384" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Terraform · stacks/golden</text>
+<text x="512" y="405" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">data aws_ami: owners self, tags, most_recent</text>
+<text x="512" y="423" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">module web ami_id → boot.sh writes the page only</text>
+<line x1="640" y1="340" x2="300" y2="358" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrp)"/>
+<line x1="462" y1="406" x2="498" y2="406" stroke="#ea580c" stroke-width="2" marker-end="url(#arro)"/>
+<text x="20" y="472" font-size="12" font-weight="normal" fill="#b45309" text-anchor="start">Healthy seconds after boot: nothing is installed at launch · a secret in an image is in every copy, forever</text>
+</svg>

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Molecule testing an Ansible role: molecule test destroys any old container, checks the syntax, creates an Ubuntu 24.04 container with Docker, prepares it with Python and sudo, converges by applying the nginx role, applies it again and fails if any task reports changed, runs verify.yml to check the configuration, the health check, the banner and the security headers, then destroys the container; the same test runs in GitHub Actions on every pull request that touches the roles, next to ansible-lint">
+<title>Molecule testing an Ansible role: molecule test destroys any old container, checks the syntax, creates an Ubuntu 24.04 container with Docker, prepares it with Python and sudo, converges by applying the nginx role, applies it again and fails if any task reports changed, runs verify.yml to check the configuration, the health check, the banner and the security headers, then destroys the container; the same test runs in GitHub Actions on every pull request that touches the roles, next to ansible-lint</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="480" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0712 · Testing roles with Molecule</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">A throwaway Ubuntu 24.04 container · apply twice · check · in CI on every pull request</text>
+<rect x="20" y="100" width="104" height="50" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="124" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">destroy</text>
+<line x1="124" y1="125" x2="135" y2="125" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="135" y="100" width="104" height="50" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="147" y="124" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">syntax</text>
+<line x1="239" y1="125" x2="250" y2="125" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="250" y="100" width="104" height="50" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="262" y="124" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">create</text>
+<line x1="354" y1="125" x2="365" y2="125" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="365" y="100" width="104" height="50" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="377" y="124" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">prepare</text>
+<line x1="469" y1="125" x2="480" y2="125" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="480" y="100" width="104" height="50" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="492" y="124" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">converge</text>
+<line x1="584" y1="125" x2="595" y2="125" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="595" y="100" width="104" height="50" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="607" y="124" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">idempotence</text>
+<line x1="699" y1="125" x2="710" y2="125" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="710" y="100" width="104" height="50" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="722" y="124" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">verify</text>
+<line x1="814" y1="125" x2="825" y2="125" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="825" y="100" width="104" height="50" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="837" y="124" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">destroy</text>
+<rect x="20" y="180" width="290" height="150" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="32" y="204" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">molecule.yml</text>
+<text x="32" y="225" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">driver: docker</text>
+<text x="32" y="243" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">image: ubuntu:24.04</text>
+<text x="32" y="261" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">host_vars: test banner,</text>
+<text x="32" y="279" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  fake token</text>
+<text x="32" y="297" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ANSIBLE_ROLES_PATH: ..</text>
+<rect x="330" y="180" width="290" height="150" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="342" y="204" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">idempotence</text>
+<text x="342" y="225" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">second converge</text>
+<text x="342" y="243" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">any changed task → fail</text>
+<text x="342" y="261" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">command: nginx -s reload</text>
+<text x="342" y="279" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  → always changed</text>
+<text x="342" y="297" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">fix: handlers</text>
+<rect x="640" y="180" width="300" height="150" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="652" y="204" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">verify.yml</text>
+<text x="652" y="225" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">nginx -t</text>
+<text x="652" y="243" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">/healthz answers ok</text>
+<text x="652" y="261" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">the banner from host_vars</text>
+<text x="652" y="279" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Server: nginx (no version)</text>
+<text x="652" y="297" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">security headers (test first)</text>
+<rect x="20" y="352" width="920" height="90" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="32" y="376" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">CI · .github/workflows/ansible.yml (every PR touching ansible/)</text>
+<text x="32" y="397" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">matrix: nginx, hardening · pinned ansible, ansible-lint, molecule, molecule-plugins[docker]</text>
+<text x="32" y="415" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Docker on the runner · no secrets, no AWS · lint → molecule test → (then the image pipeline)</text>
+<text x="20" y="466" font-size="12" font-weight="normal" fill="#7c3aed" text-anchor="start">Dev loop: molecule converge → verify → login → destroy · molecule test before every push</text>
+</svg>

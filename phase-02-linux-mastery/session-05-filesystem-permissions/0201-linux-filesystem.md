@@ -54,7 +54,7 @@ disk, setting, log and program hangs somewhere in it.
 
 | Need | Check |
 |---|---|
-| Phase 1 done | You can paste a Click to view block and edit with `nano` |
+| Phase 1 done | You can paste a Click to view block and edit with `vim` |
 | A terminal | Ubuntu 24.04 in WSL2, your EC2 Ubuntu 24.04 instance, or macOS Terminal |
 
 > 🍎 **Mac:** this whole lab works on your Mac. The top of the tree looks different (`/Users` instead
@@ -397,11 +397,11 @@ Symptom: <what you saw>
 Cause:   <what the deletion did to the current link>
 Fix:     <the commands you ran, and how you proved it>
 EOF
-nano ~/codekerdos/labs/0201/incident.md
+vim ~/codekerdos/labs/0201/incident.md
 ```
 
 <details>
-<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> (paste the whole block into your terminal)</summary>
+<summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> — ⚠️ run the fix commands above first; this file only records them</summary>
 
 ```bash
 cat > ~/codekerdos/labs/0201/incident.md <<'EOF'

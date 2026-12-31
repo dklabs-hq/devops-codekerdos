@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="AWS security services around the cluster: GuardDuty reads CloudTrail, VPC flow logs and DNS queries without agents and raises threat findings, such as a pod resolving a known command-and-control test domain; Security Hub CSPM collects GuardDuty findings and evaluates AWS Foundational Security Best Practices controls from an AWS Config recorder limited to three resource types; an EventBridge rule matches GuardDuty findings with numeric severity 7 or higher and sends them to an SNS topic that emails you; everything is disabled at the end of the lab to stay inside the free trials">
+<title>AWS security services around the cluster: GuardDuty reads CloudTrail, VPC flow logs and DNS queries without agents and raises threat findings, such as a pod resolving a known command-and-control test domain; Security Hub CSPM collects GuardDuty findings and evaluates AWS Foundational Security Best Practices controls from an AWS Config recorder limited to three resource types; an EventBridge rule matches GuardDuty findings with numeric severity 7 or higher and sends them to an SNS topic that emails you; everything is disabled at the end of the lab to stay inside the free trials</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="470" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0812 · AWS security services, inside the free trials</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">GuardDuty for threats · Security Hub CSPM for posture · EventBridge + SNS for what matters · all off at the end</text>
+<rect x="20" y="95" width="260" height="140" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="119" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">Sources (no agents)</text>
+<text x="32" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">CloudTrail management</text>
+<text x="32" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">VPC flow logs</text>
+<text x="32" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">DNS queries</text>
+<text x="32" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">(a pod resolves a C2 test domain)</text>
+<rect x="320" y="95" width="260" height="158" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="332" y="119" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">GuardDuty</text>
+<text x="332" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">foundational detection only</text>
+<text x="332" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">6 optional protections off</text>
+<text x="332" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">samples + a real finding:</text>
+<text x="332" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Backdoor:EC2/C&amp;CActivity</text>
+<text x="332" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  .B!DNS · severity 8</text>
+<line x1="280" y1="165" x2="318" y2="165" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="620" y="95" width="320" height="140" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="632" y="119" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">EventBridge rule ob-guardduty-high</text>
+<text x="632" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">source aws.guardduty</text>
+<text x="632" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">severity: numeric &gt;= 7</text>
+<text x="632" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">test-event-pattern: true</text>
+<rect x="620" y="260" width="320" height="104" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="632" y="284" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">SNS ob-security-alerts</text>
+<text x="632" y="305" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">policy: only this rule may publish</text>
+<text x="632" y="323" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ your email (confirmed)</text>
+<line x1="580" y1="165" x2="618" y2="165" stroke="#dc2626" stroke-width="2" marker-end="url(#arrr)"/>
+<line x1="780" y1="235" x2="780" y2="258" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrp)"/>
+<rect x="320" y="280" width="260" height="140" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="332" y="304" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Security Hub CSPM</text>
+<text x="332" y="325" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">FSBP standard only</text>
+<text x="332" y="343" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">GuardDuty findings too</text>
+<text x="332" y="361" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">controls: EC2.2, EC2.18,</text>
+<text x="332" y="379" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">S3.5, EC2.7 …</text>
+<rect x="20" y="280" width="260" height="140" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="32" y="304" font-size="14" font-weight="bold" fill="#b45309" text-anchor="start">AWS Config</text>
+<text x="32" y="325" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">recorder: 3 types only</text>
+<text x="32" y="343" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">SecurityGroup · Volume</text>
+<text x="32" y="361" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">S3::Bucket</text>
+<text x="32" y="379" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">bucket ob-config-…</text>
+<line x1="280" y1="350" x2="318" y2="350" stroke="#b45309" stroke-width="2" marker-end="url(#arra)"/>
+<line x1="450" y1="255" x2="450" y2="278" stroke="#dc2626" stroke-width="2" marker-end="url(#arrr)"/>
+<text x="620" y="395" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">Fix-it: severity [&quot;HIGH&quot;] never matches:</text>
+<text x="620" y="415" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">the event&#x27;s severity is a number</text>
+<text x="20" y="452" font-size="12" font-weight="normal" fill="#15803d" text-anchor="start">Triage: fix · accept with a date · expected (archive filter) · escalate  ·  cleanup disables GuardDuty, Security Hub, Config</text>
+</svg>

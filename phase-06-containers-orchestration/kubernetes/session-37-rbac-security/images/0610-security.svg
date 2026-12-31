@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Kubernetes security layers: a request from asha (client certificate, group ob-developers) or the deploy-bot ServiceAccount (10-minute token) is authenticated by the API server, then authorized by RBAC Roles and RoleBindings that only allow, then checked by Pod Security Admission, which in a restricted namespace rejects pods that run as root or keep capabilities; running pods are hardened by their securityContext, and NetworkPolicies decide which pods may connect to which">
+<title>Kubernetes security layers: a request from asha (client certificate, group ob-developers) or the deploy-bot ServiceAccount (10-minute token) is authenticated by the API server, then authorized by RBAC Roles and RoleBindings that only allow, then checked by Pod Security Admission, which in a restricted namespace rejects pods that run as root or keep capabilities; running pods are hardened by their securityContext, and NetworkPolicies decide which pods may connect to which</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="470" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0610 · Who can do what, and which pods may talk</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Authentication → authorization (RBAC) → admission (Pod Security) → runtime (securityContext, NetworkPolicy)</text>
+<rect x="20" y="95" width="200" height="150" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="32" y="119" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Who</text>
+<text x="32" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">asha: certificate</text>
+<text x="32" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  CN=asha</text>
+<text x="32" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  O=ob-developers (24 h)</text>
+<text x="32" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">deploy-bot: SA token</text>
+<text x="32" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  10 minutes</text>
+<rect x="260" y="95" width="160" height="150" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="272" y="119" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">1 · AuthN</text>
+<text x="272" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">certificate?</text>
+<text x="272" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">token?</text>
+<text x="272" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ user + groups</text>
+<rect x="460" y="95" width="220" height="150" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="472" y="119" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">2 · RBAC (allow-only)</text>
+<text x="472" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Role developer:</text>
+<text x="472" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  apps/deployments: all</text>
+<text x="472" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  pods, pods/log, svc: read</text>
+<text x="472" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  secrets: nothing</text>
+<text x="472" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">RoleBinding → group</text>
+<rect x="720" y="95" width="220" height="150" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="732" y="119" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">3 · Pod Security</text>
+<text x="732" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">namespace label</text>
+<text x="732" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  enforce=restricted</text>
+<text x="732" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">rejects: root, privilege</text>
+<text x="732" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  escalation, capabilities,</text>
+<text x="732" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  no seccomp profile</text>
+<line x1="220" y1="170" x2="258" y2="170" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<line x1="420" y1="170" x2="458" y2="170" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="680" y1="170" x2="718" y2="170" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrp)"/>
+<rect x="20" y="275" width="450" height="150" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="32" y="299" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">4 · securityContext (hardened api)</text>
+<text x="32" y="320" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">runAsNonRoot · runAsUser 10001</text>
+<text x="32" y="338" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">allowPrivilegeEscalation: false</text>
+<text x="32" y="356" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">capabilities: drop ALL · seccomp RuntimeDefault</text>
+<text x="32" y="374" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">readOnlyRootFilesystem: true</text>
+<text x="32" y="392" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">automountServiceAccountToken: false</text>
+<rect x="510" y="275" width="430" height="150" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="522" y="299" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">5 · NetworkPolicies (Cilium enforces)</text>
+<text x="522" y="320" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">default-deny: podSelector {} · Ingress</text>
+<text x="522" y="338" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">allow web → api on 8080</text>
+<text x="522" y="356" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">everything else dropped</text>
+<text x="522" y="374" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">test: a pod without labels can&#x27;t connect</text>
+<text x="20" y="455" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">Fix-it: release-bot&#x27;s Role said apiGroups [&quot;&quot;] for deployments → forbidden. Deployments live in the apps group.</text>
+</svg>

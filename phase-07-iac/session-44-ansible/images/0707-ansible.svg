@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Ansible basics: on your laptop, ansible.cfg points at the aws_ec2 inventory, which asks the EC2 API for running instances tagged Project=orbit-bazaar and ManagedBy=terraform and builds groups role_web and lab_0707 from their tags; pin-hostkeys.sh reads each server&#x27;s SSH host keys from its EC2 console output into a known_hosts file; the playbook connects over SSH from your /32, installs nginx, renders a template and notifies handlers that test the configuration and reload nginx; the first run reports changes, the second reports changed=0">
+<title>Ansible basics: on your laptop, ansible.cfg points at the aws_ec2 inventory, which asks the EC2 API for running instances tagged Project=orbit-bazaar and ManagedBy=terraform and builds groups role_web and lab_0707 from their tags; pin-hostkeys.sh reads each server&#x27;s SSH host keys from its EC2 console output into a known_hosts file; the playbook connects over SSH from your /32, installs nginx, renders a template and notifies handlers that test the configuration and reload nginx; the first run reports changes, the second reports changed=0</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="470" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0707 · Ansible: describe the state, push it over SSH</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Terraform&#x27;s tags become Ansible&#x27;s groups · host keys pinned from the console · a second run changes nothing</text>
+<rect x="20" y="95" width="280" height="235" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="32" y="119" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Control node: your laptop</text>
+<text x="32" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Ansible 15.1.0 (pipx) + boto3</text>
+<text x="32" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ansible.cfg:</text>
+<text x="32" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  inventory = inventory/aws_ec2.yml</text>
+<text x="32" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  remote_user = ubuntu</text>
+<text x="32" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  private_key_file = ~/.ssh/ob-iac</text>
+<text x="32" y="230" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  host_key_checking = True</text>
+<text x="32" y="248" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">site.yml: hosts role_web</text>
+<text x="32" y="266" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  apt · template · copy · service</text>
+<text x="32" y="284" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  notify → handlers</text>
+<rect x="340" y="95" width="250" height="120" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="352" y="119" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">EC2 API</text>
+<text x="352" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">describe-instances</text>
+<text x="352" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">filters: Project, ManagedBy</text>
+<text x="352" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">keyed_groups: tags.Role,</text>
+<text x="352" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  tags.Lab → role_web, lab_0707</text>
+<rect x="340" y="235" width="250" height="95" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="352" y="259" font-size="14" font-weight="bold" fill="#b45309" text-anchor="start">EC2 console output</text>
+<text x="352" y="280" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">host keys printed at first boot</text>
+<text x="352" y="298" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">pin-hostkeys.sh →</text>
+<text x="352" y="316" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ob-iac_known_hosts</text>
+<rect x="630" y="90" width="310" height="290" rx="12" fill="none" stroke="#15803d" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="640" y="108" font-size="12" font-weight="bold" fill="#15803d" text-anchor="start">Servers (Terraform: stacks/ansible-0707)</text>
+<rect x="645" y="115" width="280" height="120" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="657" y="139" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">ob-0707-web-a · ob-0707-web-b</text>
+<text x="657" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">SSH from your /32 only</text>
+<text x="657" y="178" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">python3 runs the modules</text>
+<text x="657" y="196" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">nginx · /etc/nginx/sites-…</text>
+<text x="657" y="214" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">index.html from index.html.j2</text>
+<rect x="645" y="250" width="280" height="115" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="657" y="274" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">Handlers (on change only)</text>
+<text x="657" y="295" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">nginx -t (changed_when: false)</text>
+<text x="657" y="313" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">reload nginx</text>
+<text x="657" y="331" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">once, at the end of the play</text>
+<line x1="300" y1="150" x2="338" y2="150" stroke="#ea580c" stroke-width="2" marker-end="url(#arro)"/>
+<text x="319.0" y="142" font-size="11" font-weight="bold" fill="#ea580c" text-anchor="middle">inventory</text>
+<line x1="300" y1="280" x2="338" y2="280" stroke="#b45309" stroke-width="2" marker-end="url(#arra)"/>
+<text x="319.0" y="272" font-size="11" font-weight="bold" fill="#b45309" text-anchor="middle">keys</text>
+<line x1="590" y1="175" x2="643" y2="175" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<text x="616.5" y="167" font-size="11" font-weight="bold" fill="#1d63ed" text-anchor="middle">SSH</text>
+<rect x="20" y="360" width="570" height="80" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="384" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">Idempotence</text>
+<text x="32" y="405" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">run 1: changed=5 or so  →  run 2: changed=0  ·  --check --diff previews a change first</text>
+<text x="32" y="423" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Fix-it: shell: echo … &gt;&gt; nginx.conf appends on every run → duplicate directive → copy/template</text>
+<text x="630" y="410" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">Never host_key_checking = False:</text>
+<text x="630" y="428" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">a new key means a new server or an attack</text>
+</svg>

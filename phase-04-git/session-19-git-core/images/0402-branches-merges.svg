@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Branches and merges: a fast-forward merge slides main to the tip of feature/wishlist; a three-way merge creates a merge commit with two parents for feature/coupon; a conflict happens when the festive banner branch and Ravi&#x27;s free-delivery branch change the same line, and you write the final line before committing the merge">
+<title>Branches and merges: a fast-forward merge slides main to the tip of feature/wishlist; a three-way merge creates a merge commit with two parents for feature/coupon; a conflict happens when the festive banner branch and Ravi&#x27;s free-delivery branch change the same line, and you write the final line before committing the merge</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="460" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0402 · Branches and merges</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Fast-forward when main didn&#x27;t move · three-way when both moved · a conflict when both changed the same line</text>
+<rect x="20" y="90" width="290" height="330" rx="12" fill="none" stroke="#15803d" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="30" y="108" font-size="12" font-weight="bold" fill="#15803d" text-anchor="start">Fast-forward</text>
+<line x1="50" y1="200" x2="180" y2="200" stroke="#334155" stroke-width="3"/>
+<circle cx="60" cy="200" r="9" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+<text x="60" y="185" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">OB-4002</text>
+<circle cx="170" cy="200" r="9" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="170" y="224" font-size="11" font-weight="bold" fill="#15803d" text-anchor="middle">OB-4021</text>
+<text x="40" y="260" font-size="12" font-weight="normal" fill="#64748b" text-anchor="start">main had no new commits:</text>
+<text x="40" y="278" font-size="12" font-weight="normal" fill="#64748b" text-anchor="start">git merge slides the label</text>
+<text x="40" y="296" font-size="12" font-weight="normal" fill="#15803d" text-anchor="start">main → OB-4021, no merge commit</text>
+<line x1="70" y1="150" x2="160" y2="180" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<text x="115" y="150" font-size="11" font-weight="bold" fill="#15803d" text-anchor="middle">main moves</text>
+<rect x="330" y="90" width="290" height="330" rx="12" fill="none" stroke="#1d63ed" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="340" y="108" font-size="12" font-weight="bold" fill="#1d63ed" text-anchor="start">Three-way merge</text>
+<line x1="360" y1="230" x2="590" y2="230" stroke="#334155" stroke-width="3"/>
+<circle cx="370" cy="230" r="9" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+<text x="370" y="215" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">base</text>
+<circle cx="470" cy="230" r="9" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+<text x="470" y="215" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">wishlist</text>
+<line x1="370" y1="230" x2="470" y2="160" stroke="#1d63ed" stroke-width="3"/>
+<circle cx="470" cy="160" r="9" fill="#dbeafe" stroke="#1d63ed" stroke-width="2"/>
+<text x="470" y="145" font-size="11" font-weight="bold" fill="#1d63ed" text-anchor="middle">OB-4022 coupon</text>
+<line x1="470" y1="160" x2="580" y2="230" stroke="#1d63ed" stroke-width="3"/>
+<circle cx="580" cy="230" r="9" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+<text x="580" y="254" font-size="11" font-weight="bold" fill="#7c3aed" text-anchor="middle">merge</text>
+<text x="350" y="300" font-size="12" font-weight="normal" fill="#64748b" text-anchor="start">both sides moved: Git compares both tips</text>
+<text x="350" y="318" font-size="12" font-weight="normal" fill="#64748b" text-anchor="start">with the merge base and writes a</text>
+<text x="350" y="336" font-size="12" font-weight="normal" fill="#1d63ed" text-anchor="start">merge commit with two parents</text>
+<rect x="640" y="90" width="300" height="330" rx="12" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="650" y="108" font-size="12" font-weight="bold" fill="#dc2626" text-anchor="start">Conflict: same line, both sides</text>
+<rect x="655" y="120" width="270" height="120" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="667" y="144" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">site/index.html</text>
+<text x="667" y="165" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD  (yours: Festive … ₹799)</text>
+<text x="667" y="183" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">||||||| base  (… ₹799)</text>
+<text x="667" y="201" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">=======       (Ravi: … ₹699)</text>
+<text x="667" y="219" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/free-delivery-699</text>
+<rect x="655" y="270" width="270" height="80" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="667" y="294" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">You write the final line</text>
+<text x="667" y="315" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Festive sale: … over ₹699</text>
+<text x="667" y="333" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">delete every marker, test, add, commit</text>
+<line x1="790" y1="240" x2="790" y2="268" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<text x="655" y="380" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">git merge --abort = back to before the merge</text>
+<text x="655" y="398" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">git diff --cached --check blocks leftover markers</text>
+</svg>

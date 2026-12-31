@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="The ob-deals pipeline: a push to main on GitHub is noticed by Poll SCM; Jenkins runs Setup (venv and pytest), Test (JUnit report), Package (tar.gz artifact), Deploy (unpack into a release folder, switch the current link, restart the ob-deals systemd service through one allowed sudo command, check /health) and Notify (secret masked as ****); post always publishes the test report">
+<title>The ob-deals pipeline: a push to main on GitHub is noticed by Poll SCM; Jenkins runs Setup (venv and pytest), Test (JUnit report), Package (tar.gz artifact), Deploy (unpack into a release folder, switch the current link, restart the ob-deals systemd service through one allowed sudo command, check /health) and Notify (secret masked as ****); post always publishes the test report</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="430" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0502 · The ob-deals pipeline, as code</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Poll SCM sees a push to main → stages run on the build node → post publishes the test report</text>
+<rect x="20" y="100" width="150" height="90" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="32" y="124" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">GitHub main</text>
+<text x="32" y="145" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Jenkinsfile</text>
+<text x="32" y="163" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">app/ tests/</text>
+<line x1="170" y1="145" x2="218" y2="145" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<text x="20" y="215" font-size="12" font-weight="normal" fill="#15803d" text-anchor="start">Poll SCM: H/2 * * * *</text>
+<rect x="220" y="100" width="135" height="110" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="232" y="124" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Setup</text>
+<text x="232" y="145" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">python3 -m venv</text>
+<text x="232" y="163" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">pip install -r</text>
+<text x="232" y="181" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">requirements-dev</text>
+<line x1="355" y1="155" x2="363" y2="155" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="365" y="100" width="135" height="110" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="377" y="124" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Test</text>
+<text x="377" y="145" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">pytest</text>
+<text x="377" y="163" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">--junitxml</text>
+<text x="377" y="181" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">fails → STOP</text>
+<line x1="500" y1="155" x2="508" y2="155" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="510" y="100" width="135" height="110" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="522" y="124" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Package</text>
+<text x="522" y="145" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">tar.gz</text>
+<text x="522" y="163" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">archiveArtifacts</text>
+<text x="522" y="181" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">fingerprint</text>
+<line x1="645" y1="155" x2="653" y2="155" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="655" y="100" width="135" height="110" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="667" y="124" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">Deploy</text>
+<text x="667" y="145" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">releases/&lt;N&gt;</text>
+<text x="667" y="163" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ln -sfn current</text>
+<text x="667" y="181" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">sudo systemctl…</text>
+<line x1="790" y1="155" x2="798" y2="155" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="800" y="100" width="135" height="110" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="812" y="124" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Notify</text>
+<text x="812" y="145" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">withCredentials</text>
+<text x="812" y="163" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">$HOOK → ****</text>
+<rect x="220" y="250" width="340" height="120" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="232" y="274" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">post { always / success / failure }</text>
+<text x="232" y="295" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">junit reports/*.xml  (pass, fail, trend)</text>
+<text x="232" y="313" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">success → &quot;Build N is live&quot;</text>
+<text x="232" y="331" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">failure → &quot;live version not changed&quot;</text>
+<rect x="600" y="250" width="335" height="120" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="612" y="274" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">On ob-jenkins: the deploy target</text>
+<text x="612" y="295" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">user ob-deals runs ob-deals.service</text>
+<text x="612" y="313" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">/opt/ob-deals/current → releases/N</text>
+<text x="612" y="331" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">sudoers: ONE command, systemctl restart</text>
+<text x="612" y="349" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">curl /health → {&quot;version&quot;: &quot;build-N&quot;}</text>
+<line x1="720" y1="210" x2="720" y2="248" stroke="#ea580c" stroke-width="2" marker-end="url(#arro)"/>
+<text x="20" y="400" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">Any step that exits non-zero stops the pipeline. &#x27;|| true&#x27; turns that off (the Fix-it).</text>
+</svg>

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 490" width="960" height="490" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Terraform&#x27;s workflow: the .tf files in Git (pinned versions, variables with validation, resources, data sources, outputs) are read by terraform plan, which compares them with the state and with what exists in AWS and prints a plan with + create, ~ update, -/+ replace and - destroy; terraform apply makes the changes in AWS (a private, versioned, encrypted S3 bucket with an object, and an IAM role with a read-only policy) and records them in the state; the lock file pins the provider&#x27;s exact version and checksums">
+<title>Terraform&#x27;s workflow: the .tf files in Git (pinned versions, variables with validation, resources, data sources, outputs) are read by terraform plan, which compares them with the state and with what exists in AWS and prints a plan with + create, ~ update, -/+ replace and - destroy; terraform apply makes the changes in AWS (a private, versioned, encrypted S3 bucket with an object, and an IAM role with a read-only policy) and records them in the state; the lock file pins the provider&#x27;s exact version and checksums</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="490" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0701 · Code → plan → apply</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Terraform compares your code with its state and with AWS, shows a plan, and changes only what differs</text>
+<rect x="20" y="95" width="260" height="230" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="32" y="119" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Code in Git (labs/0701)</text>
+<text x="32" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">versions.tf: Terraform ~&gt; 1.17.0,</text>
+<text x="32" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  AWS provider ~&gt; 6.75.0</text>
+<text x="32" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">.terraform.lock.hcl (commit it)</text>
+<text x="32" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">variables.tf: owner, environment</text>
+<text x="32" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  + validation blocks</text>
+<text x="32" y="230" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">main.tf: data · locals · resources</text>
+<text x="32" y="248" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">iam.tf: role + policy</text>
+<text x="32" y="266" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">outputs.tf: bucket, role ARN</text>
+<text x="32" y="284" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">default_tags on every resource</text>
+<rect x="340" y="95" width="260" height="230" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="352" y="119" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">terraform plan</text>
+<text x="352" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">reads code + state + reality</text>
+<text x="352" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">builds the dependency graph</text>
+<text x="352" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">+    create</text>
+<text x="352" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">~    update in place</text>
+<text x="352" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">-/+  replace (forces replacement)</text>
+<text x="352" y="230" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">-    destroy</text>
+<text x="352" y="248" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Plan: 7 to add, 0 to change,</text>
+<text x="352" y="266" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">      0 to destroy</text>
+<text x="352" y="284" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ terraform apply tfplan</text>
+<rect x="660" y="95" width="280" height="230" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="672" y="119" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">AWS · ap-south-1</text>
+<text x="672" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">S3 ob-dev-assets-&lt;acct&gt;-0701</text>
+<text x="672" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  versioning · AES256</text>
+<text x="672" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  public access block (4 × on)</text>
+<text x="672" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  object banners/welcome.txt</text>
+<text x="672" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">IAM role ob-dev-assets-reader-0701</text>
+<text x="672" y="230" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  policy read-assets:</text>
+<text x="672" y="248" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  GetObject on this bucket only</text>
+<text x="672" y="266" font-size="12" font-weight="normal" fill="#334155" text-anchor="start"></text>
+<text x="672" y="284" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">tags: Owner · Project · ManagedBy</text>
+<line x1="280" y1="210" x2="338" y2="210" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<text x="309.0" y="204.0" font-size="11" font-weight="bold" fill="#1d63ed" text-anchor="middle">init · plan</text>
+<line x1="600" y1="210" x2="658" y2="210" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrp)"/>
+<text x="629.0" y="204.0" font-size="11" font-weight="bold" fill="#7c3aed" text-anchor="middle">apply</text>
+<rect x="340" y="350" width="260" height="100" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="352" y="374" font-size="14" font-weight="bold" fill="#b45309" text-anchor="start">terraform.tfstate</text>
+<text x="352" y="395" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">address → real ID</text>
+<text x="352" y="413" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">aws_s3_bucket.assets → ob-dev-…</text>
+<text x="352" y="431" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">(lab 0702 moves it to S3)</text>
+<line x1="800" y1="325" x2="602" y2="380" stroke="#b45309" stroke-width="2" marker-end="url(#arra)"/>
+<text x="720" y="345" font-size="11" font-weight="bold" fill="#b45309" text-anchor="middle">records</text>
+<line x1="470" y1="350" x2="470" y2="327" stroke="#b45309" stroke-width="2" marker-end="url(#arra)"/>
+<rect x="20" y="350" width="260" height="100" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="32" y="374" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">Safe refactoring</text>
+<text x="32" y="395" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">rename in code → plan says -/+</text>
+<text x="32" y="413" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">moved { from = … to = … }</text>
+<text x="32" y="431" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ state entry moves, bucket stays</text>
+<text x="660" y="395" font-size="12" font-weight="normal" fill="#15803d" text-anchor="start">Credentials: tf-env.sh → temporary SSO credentials</text>
+<text x="660" y="415" font-size="12" font-weight="normal" fill="#15803d" text-anchor="start">(aws configure export-credentials), never access keys</text>
+<text x="20" y="478" font-size="12" font-weight="normal" fill="#7c3aed" text-anchor="start">terraform init → fmt → validate → plan → apply → destroy  ·  every step reads the same code and the same state</text>
+</svg>

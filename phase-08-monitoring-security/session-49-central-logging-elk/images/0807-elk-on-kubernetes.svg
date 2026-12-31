@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Central logging with ECK: the ECK operator in elastic-system creates Elasticsearch, Kibana and Filebeat from three custom resources in the logging namespace; Filebeat runs on every worker node, reads the container log files, adds Kubernetes metadata and ships them over TLS to a one-node Elasticsearch with a 10 GiB volume; documents land in the filebeat-9.6.0 data stream, rolled over and deleted after 3 days by an ILM policy; Kibana reads Elasticsearch; both are reached only through kubectl port-forward with the elastic user&#x27;s password from a Secret">
+<title>Central logging with ECK: the ECK operator in elastic-system creates Elasticsearch, Kibana and Filebeat from three custom resources in the logging namespace; Filebeat runs on every worker node, reads the container log files, adds Kubernetes metadata and ships them over TLS to a one-node Elasticsearch with a 10 GiB volume; documents land in the filebeat-9.6.0 data stream, rolled over and deleted after 3 days by an ILM policy; Kibana reads Elasticsearch; both are reached only through kubectl port-forward with the elastic user&#x27;s password from a Secret</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="470" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0807 · Central logging with ECK</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">An operator runs Elasticsearch, Kibana and Filebeat from three manifests · TLS and users included · 3-day retention</text>
+<rect x="20" y="95" width="210" height="104" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="32" y="119" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">elastic-system</text>
+<text x="32" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ECK operator 3.6.0</text>
+<text x="32" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">(Helm)</text>
+<rect x="260" y="90" width="680" height="300" rx="12" fill="none" stroke="#1d63ed" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="270" y="108" font-size="12" font-weight="bold" fill="#1d63ed" text-anchor="start">namespace logging (Pod Security: privileged, for Filebeat only)</text>
+<rect x="280" y="115" width="200" height="158" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="292" y="139" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">Filebeat (DaemonSet)</text>
+<text x="292" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">one per worker</text>
+<text x="292" y="178" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">/var/log/containers</text>
+<text x="292" y="196" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">+ k8s metadata</text>
+<text x="292" y="214" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">drop ns logging</text>
+<text x="292" y="232" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">root + hostPath (ro)</text>
+<rect x="510" y="115" width="220" height="176" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="522" y="139" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Elasticsearch logs</text>
+<text x="522" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">9.6.0 · 1 node · heap 1g</text>
+<text x="522" y="178" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">10 GiB encrypted PVC</text>
+<text x="522" y="196" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">data stream</text>
+<text x="522" y="214" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  filebeat-9.6.0</text>
+<text x="522" y="232" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ILM: roll over 1 d,</text>
+<text x="522" y="250" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  delete after 3 d</text>
+<rect x="760" y="115" width="160" height="122" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="772" y="139" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">Kibana logs</text>
+<text x="772" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">9.6.0</text>
+<text x="772" y="178" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">https://localhost</text>
+<text x="772" y="196" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  :5601 (pf)</text>
+<line x1="480" y1="190" x2="508" y2="190" stroke="#ea580c" stroke-width="2" marker-end="url(#arro)"/>
+<text x="494.0" y="180" font-size="11" font-weight="bold" fill="#ea580c" text-anchor="middle">TLS</text>
+<line x1="730" y1="170" x2="758" y2="170" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<rect x="280" y="295" width="450" height="80" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="292" y="319" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">ECK made: certificates, Services, Secrets</text>
+<text x="292" y="340" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">logs-es-elastic-user (password) · logs-es-http-certs-public (CA)</text>
+<rect x="760" y="255" width="160" height="122" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="772" y="279" font-size="14" font-weight="bold" fill="#b45309" text-anchor="start">es.sh</text>
+<text x="772" y="300" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">port-forward</text>
+<text x="772" y="318" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">--cacert ECK CA</text>
+<text x="772" y="336" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">password via stdin</text>
+<line x1="230" y1="145" x2="278" y2="145" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrp)"/>
+<text x="254.0" y="135" font-size="11" font-weight="bold" fill="#7c3aed" text-anchor="middle">creates</text>
+<text x="20" y="420" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">Fix-it: watermarks at 1 % → a 5 %-full disk passes the flood stage → read_only_allow_delete → writes refused (health still green)</text>
+<text x="20" y="445" font-size="12" font-weight="normal" fill="#b45309" text-anchor="start">Every log line is stored, indexed and kept: retention, noise and sampling are cost decisions</text>
+</svg>

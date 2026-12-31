@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Distributed tracing for the shop: a customer request enters Traefik, which starts a trace, records its spans and passes the trace ID on in the W3C traceparent header; nginx is not instrumented and simply forwards the header; the API version 4.1.0 continues the same trace with a server span for the request and a client span for each PostgreSQL query, writes the trace ID into its JSON log line and returns it in X-Trace-ID; Traefik and the API both send spans over OTLP HTTP to a single Grafana Tempo pod in the monitoring namespace with a 5 GiB disk and 24 hours of retention; Grafana queries Tempo on port 3200 with TraceQL">
+<title>Distributed tracing for the shop: a customer request enters Traefik, which starts a trace, records its spans and passes the trace ID on in the W3C traceparent header; nginx is not instrumented and simply forwards the header; the API version 4.1.0 continues the same trace with a server span for the request and a client span for each PostgreSQL query, writes the trace ID into its JSON log line and returns it in X-Trace-ID; Traefik and the API both send spans over OTLP HTTP to a single Grafana Tempo pod in the monitoring namespace with a 5 GiB disk and 24 hours of retention; Grafana queries Tempo on port 3200 with TraceQL</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="470" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0809 · One request, end to end: OpenTelemetry and Tempo</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Traefik starts the trace · traceparent carries it · the API adds its spans · Tempo stores them · TraceQL finds them</text>
+<rect x="20" y="95" width="200" height="122" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="119" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">Customer / curl</text>
+<text x="32" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">GET /api/products</text>
+<text x="32" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">optional traceparent</text>
+<text x="32" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">00-&lt;trace&gt;-&lt;span&gt;-01</text>
+<rect x="250" y="95" width="200" height="122" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="262" y="119" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Traefik</text>
+<text x="262" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">sampleRate 1.0 (head)</text>
+<text x="262" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">entry point + router</text>
+<text x="262" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  + service spans</text>
+<rect x="480" y="95" width="200" height="122" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="492" y="119" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">nginx (web)</text>
+<text x="492" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">not instrumented</text>
+<text x="492" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">forwards traceparent</text>
+<text x="492" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">= a gap in the trace</text>
+<rect x="710" y="95" width="230" height="158" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="722" y="119" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">API 4.1.0 (OTel SDK)</text>
+<text x="722" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">SERVER span</text>
+<text x="722" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  GET /api/products</text>
+<text x="722" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">CLIENT span</text>
+<text x="722" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  SELECT products</text>
+<text x="722" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">log: trace_id, span_id</text>
+<line x1="220" y1="155" x2="248" y2="155" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="450" y1="155" x2="478" y2="155" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<text x="436" y="88" font-size="11" font-weight="bold" fill="#1d63ed" text-anchor="middle">traceparent</text>
+<line x1="680" y1="155" x2="708" y2="155" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="250" y="290" width="450" height="130" rx="12" fill="none" stroke="#15803d" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="260" y="308" font-size="12" font-weight="bold" fill="#15803d" text-anchor="start">namespace monitoring</text>
+<rect x="270" y="315" width="190" height="90" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="282" y="339" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">Grafana</text>
+<text x="282" y="360" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Explore → Tempo</text>
+<text x="282" y="378" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">TraceQL · waterfall</text>
+<rect x="480" y="315" width="200" height="90" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="492" y="339" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">Tempo (1 pod)</text>
+<text x="492" y="360" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">OTLP :4318 / :4317</text>
+<text x="492" y="378" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">24 h · 5 GiB disk</text>
+<line x1="400" y1="217" x2="540" y2="313" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<text x="478" y="258" font-size="11" font-weight="bold" fill="#1d63ed" text-anchor="middle">spans</text>
+<line x1="800" y1="253" x2="682" y2="330" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrp)"/>
+<text x="708" y="280" font-size="11" font-weight="bold" fill="#7c3aed" text-anchor="middle">spans (OTLP/HTTP)</text>
+<line x1="460" y1="360" x2="478" y2="360" stroke="#ea580c" stroke-width="2" marker-end="url(#arro)"/>
+<rect x="720" y="290" width="220" height="130" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="732" y="314" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">Fix-it</text>
+<text x="732" y="335" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">SELECT spans: 2.0 s,</text>
+<text x="732" y="353" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  status ERROR</text>
+<text x="732" y="371" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">statement timeout →</text>
+<text x="732" y="389" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  a lock (pg_blocking_pids)</text>
+<rect x="20" y="290" width="210" height="130" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="32" y="314" font-size="14" font-weight="bold" fill="#b45309" text-anchor="start">TraceQL</text>
+<text x="32" y="335" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">{span.http.route=…}</text>
+<text x="32" y="353" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">{status=error}</text>
+<text x="32" y="371" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">{kind=client &amp;&amp;</text>
+<text x="32" y="389" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  duration &gt; 20ms}</text>
+<text x="20" y="452" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Name spans by route · record errors on spans · put the trace ID in every log line · sample at the edge</text>
+</svg>

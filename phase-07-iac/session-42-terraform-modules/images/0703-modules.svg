@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Modules: the root stacks/web-0703 calls the network module with a /16 CIDR and two Availability Zones and gets back the VPC ID and the public subnet IDs; it passes them to the web-server module, which creates a security group (SSH from your /32, HTTP from anywhere), an IAM role with an instance profile, and one server per key of the servers map, web-a in ap-south-1a and web-b in ap-south-1b, each with IMDSv2 required, an encrypted gp3 disk and the current Ubuntu AMI from SSM">
+<title>Modules: the root stacks/web-0703 calls the network module with a /16 CIDR and two Availability Zones and gets back the VPC ID and the public subnet IDs; it passes them to the web-server module, which creates a security group (SSH from your /32, HTTP from anywhere), an IAM role with an instance profile, and one server per key of the servers map, web-a in ap-south-1a and web-b in ap-south-1b, each with IMDSv2 required, an encrypted gp3 disk and the current Ubuntu AMI from SSM</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="480" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0703 · Two modules, one stack: a VPC and two servers in two AZs</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Modules take inputs and return outputs · the root wires them together · for_each keys keep addresses stable</text>
+<rect x="20" y="95" width="230" height="175" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="32" y="119" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Root: stacks/web-0703</text>
+<text x="32" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">key pair (TF_VAR_ssh_public_key)</text>
+<text x="32" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">module &quot;network&quot; {</text>
+<text x="32" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  cidr = 10.73.0.0/16</text>
+<text x="32" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  az_count = 2 }</text>
+<text x="32" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">module &quot;web&quot; {</text>
+<text x="32" y="230" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  servers = { web-a = 0,</text>
+<text x="32" y="248" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">              web-b = 1 } }</text>
+<rect x="290" y="90" width="650" height="175" rx="12" fill="none" stroke="#15803d" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="300" y="108" font-size="12" font-weight="bold" fill="#15803d" text-anchor="start">module network (modules/network)</text>
+<rect x="305" y="115" width="300" height="135" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="317" y="139" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">VPC 10.73.0.0/16 · IGW</text>
+<text x="317" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">public 10.73.0.0/24 (1a), 10.73.1.0/24 (1b)</text>
+<text x="317" y="178" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">private 10.73.10.0/24, 10.73.11.0/24</text>
+<text x="317" y="196" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  cidrsubnet(cidr, 8, i) / (i + 10)</text>
+<text x="317" y="214" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">route tables · default SG: no rules</text>
+<text x="317" y="232" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">AZs from data.aws_availability_zones</text>
+<rect x="625" y="115" width="300" height="135" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="637" y="139" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">Outputs</text>
+<text x="637" y="160" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">vpc_id</text>
+<text x="637" y="178" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">azs</text>
+<text x="637" y="196" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">public_subnet_ids</text>
+<text x="637" y="214" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">private_subnet_ids</text>
+<text x="637" y="232" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">public_subnet_cidrs</text>
+<line x1="250" y1="170" x2="303" y2="170" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<text x="276.5" y="162" font-size="11" font-weight="bold" fill="#1d63ed" text-anchor="middle">inputs</text>
+<rect x="290" y="285" width="650" height="175" rx="12" fill="none" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="300" y="303" font-size="12" font-weight="bold" fill="#ea580c" text-anchor="start">module web (modules/web-server)</text>
+<rect x="305" y="310" width="200" height="135" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="317" y="334" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">Security group</text>
+<text x="317" y="355" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">SSH 22 from admin_cidr</text>
+<text x="317" y="373" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  (validation: never 0.0.0.0/0)</text>
+<text x="317" y="391" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">dynamic &quot;ingress&quot;: 80</text>
+<text x="317" y="409" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">create_before_destroy</text>
+<rect x="520" y="310" width="190" height="135" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="532" y="334" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">IAM</text>
+<text x="532" y="355" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">role + SSM core policy</text>
+<text x="532" y="373" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">optional extra policy</text>
+<text x="532" y="391" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">instance profile</text>
+<text x="532" y="409" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">(no keys on servers)</text>
+<rect x="725" y="310" width="200" height="135" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="737" y="334" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">aws_instance.this</text>
+<text x="737" y="355" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">[&quot;web-a&quot;] → ap-south-1a</text>
+<text x="737" y="373" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">[&quot;web-b&quot;] → ap-south-1b</text>
+<text x="737" y="391" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">IMDSv2 · encrypted gp3</text>
+<text x="737" y="409" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">AMI from SSM parameter</text>
+<text x="737" y="427" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">ignore_changes = [ami]</text>
+<line x1="775" y1="250" x2="775" y2="283" stroke="#15803d" stroke-width="2" marker-end="url(#arrg)"/>
+<text x="680" y="280" font-size="11" font-weight="bold" fill="#15803d" text-anchor="middle">vpc_id · public_subnet_ids</text>
+<text x="20" y="300" font-size="12" font-weight="normal" fill="#15803d" text-anchor="start">for_each: address = key</text>
+<text x="20" y="318" font-size="12" font-weight="normal" fill="#15803d" text-anchor="start">remove web-a → only web-a goes</text>
+<text x="20" y="346" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">count: address = position</text>
+<text x="20" y="364" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">remove item 0 → the others</text>
+<text x="20" y="382" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">shift and are replaced</text>
+<text x="20" y="410" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">fix: for_each + moved blocks</text>
+<text x="20" y="474" font-size="12" font-weight="normal" fill="#7c3aed" text-anchor="start">Pin a module version: source = &quot;git::https://github.com/&lt;you&gt;/ob-infra.git//modules/network?ref=network-v1.0.0&quot;</text>
+</svg>

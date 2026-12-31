@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Deployment strategies: rolling update replaces pods a few at a time with maxSurge and maxUnavailable; recreate stops all old pods before starting new ones, causing downtime; blue/green runs both versions and switches the Service selector at once; canary sends a small share of traffic to the new version, here by replica ratio, before promoting it; kubectl rollout undo returns to the previous ReplicaSet">
+<title>Deployment strategies: rolling update replaces pods a few at a time with maxSurge and maxUnavailable; recreate stops all old pods before starting new ones, causing downtime; blue/green runs both versions and switches the Service selector at once; canary sends a small share of traffic to the new version, here by replica ratio, before promoting it; kubectl rollout undo returns to the previous ReplicaSet</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="460" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0605 · Deployment strategies</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Same goal, a new version live · different trade-offs between speed, cost and risk</text>
+<rect x="20" y="95" width="450" height="160" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="32" y="119" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">RollingUpdate (default)</text>
+<text x="32" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">maxSurge: 1 · maxUnavailable: 0</text>
+<text x="32" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">v1 v1 v1 → v1 v1 v1 v2 → v1 v1 v2 v2 → … v2 v2 v2</text>
+<text x="32" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">no downtime · both versions live for a while</text>
+<text x="32" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">v3 crash loop → rollout stalls, old pods keep serving</text>
+<text x="32" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">kubectl rollout undo · or fix forward</text>
+<rect x="490" y="95" width="450" height="160" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="502" y="119" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">Recreate</text>
+<text x="502" y="140" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">all v1 stopped → then v2 started</text>
+<text x="502" y="158" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">a gap with no pods: downtime</text>
+<text x="502" y="176" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">for apps that can&#x27;t run two versions</text>
+<text x="502" y="194" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  (schema changes, single-writer locks)</text>
+<text x="502" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start"></text>
+<rect x="20" y="275" width="450" height="150" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="32" y="299" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">Blue/green</text>
+<text x="32" y="320" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">api-blue (v1) and api-green (v2), both full size</text>
+<text x="32" y="338" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Service selector version: blue → green</text>
+<text x="32" y="356" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">instant switch · instant switch back</text>
+<text x="32" y="374" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">costs double while both run</text>
+<rect x="490" y="275" width="450" height="150" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="502" y="299" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">Canary</text>
+<text x="502" y="320" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">api-stable ×4 (v1) + api-canary ×1 (v2)</text>
+<text x="502" y="338" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">one Service selects both → ~20 % to v2</text>
+<text x="502" y="356" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">watch errors, then promote or delete</text>
+<text x="502" y="374" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">precise percentages: Gateway API weights (0606)</text>
+<text x="20" y="450" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">Fix-it: requests of 256Gi memory → every new pod Pending; maxUnavailable: 0 kept the old version serving.</text>
+</svg>

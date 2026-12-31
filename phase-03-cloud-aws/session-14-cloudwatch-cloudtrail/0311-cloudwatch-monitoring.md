@@ -53,7 +53,7 @@ Bazaar stops finding out about outages from customers.
 | Need | Check |
 |---|---|
 | [0307](../session-12-vpc/0307-vpc-from-scratch.md) / [0308](../session-12-vpc/0308-two-tier-network.md) network | `ob-vpc` and `ob-web-sg` exist (Step 0 checks) |
-| [0209](../../phase-02-linux-mastery/session-08-automation-mini-project/0209-mini-project-1-system-monitor.md) (Phase 2) | You remember what `sysmon.sh` measured and why |
+| [0213](../../phase-02-linux-mastery/session-10-automation-mini-project/0213-mini-project-1-system-monitor.md) (Phase 2) | You remember what `sysmon.sh` measured and why |
 | Your email inbox open | You'll confirm an SNS subscription |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
