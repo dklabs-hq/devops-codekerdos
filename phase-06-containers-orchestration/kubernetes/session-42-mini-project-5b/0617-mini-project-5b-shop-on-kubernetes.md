@@ -1,8 +1,8 @@
-# 0613 — Mini Project 5B: The Multi-Tier Shop on Kubernetes
+# 0617 — Mini Project 5B: The Multi-Tier Shop on Kubernetes
 
 | Phase | Session | Duration | Cost | Tools |
 |---|---|---|---|---|
-| 6 · Containers & Orchestration | 40 · Mini Project 5B & Assignment | 🏗️ **Built live in class, solo** ~120 min · 🚀 Stretch 20 min | 🟡 Credits: the cluster (as all track) + a 2 GiB EBS volume. **This lab ends the track: Part H deletes the cluster** | kops cluster, Helm, Traefik + Gateway API, StatefulSet + EBS, HPA, PDBs, NetworkPolicies, Pod Security, everything from 0601–0612 |
+| 6 · Containers & Orchestration | 42 · Mini Project 5B & Assignment | 🏗️ **Built live in class, solo** ~120 min · 🚀 Stretch 20 min | 🟡 Credits: the cluster (as all track) + a 2 GiB EBS volume. **This lab ends the track: Part H deletes the cluster** | kops cluster, Helm, Traefik + Gateway API, StatefulSet + EBS, HPA, PDBs, NetworkPolicies, Pod Security, everything from 0601–0616 |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -23,7 +23,7 @@ today it becomes one production-style release of the Orbit Bazaar shop.
 
 > 🏗️ **How this project works:** everyone builds **their own** release on **their own** cluster, live in class, step by step with the
 > trainer. Absent? Follow the same steps at home: it's graded the same way. The **assignment** (design manifests for an app and deploy
-> it on Killercoda) is separate: see Session 40's assignment.
+> it on Killercoda) is separate: see Session 42's assignment.
 
 ### What you deliver
 
@@ -41,11 +41,11 @@ today it becomes one production-style release of the Orbit Bazaar shop.
 
 ### Your scenario
 
-> 🎫 **Ticket OB-6131 · from Meera:** "Launch day. The shop goes live on Kubernetes: storefront, API and database, as **one** Helm
+> 🎫 **Ticket OB-6171 · from Meera:** "Launch day. The shop goes live on Kubernetes: storefront, API and database, as **one** Helm
 > release we can upgrade and roll back. Locked down, self-healing, scaling by itself. And I want the database's password to exist in
 > exactly one place: the cluster."
 
-![Mini Project 5B: in namespace shop (Pod Security restricted) the Helm release shop of chart ob-shop 1.0.0 runs shop-web (nginx, 2 pods, PDB), shop-api (3.0.0, HPA 2 to 5, PDB, spread over nodes) and shop-db (PostgreSQL 18 StatefulSet with an encrypted EBS volume, password from the db-credentials Secret); NetworkPolicies allow only traefik to web, web to api and api to db; Traefik in its own namespace serves the HTTPRoute behind an NLB open to your IP](images/0613-mini-project-5b.svg)
+![Mini Project 5B: in namespace shop (Pod Security restricted) the Helm release shop of chart ob-shop 1.0.0 runs shop-web (nginx, 2 pods, PDB), shop-api (3.0.0, HPA 2 to 5, PDB, spread over nodes) and shop-db (PostgreSQL 18 StatefulSet with an encrypted EBS volume, password from the db-credentials Secret); NetworkPolicies allow only traefik to web, web to api and api to db; Traefik in its own namespace serves the HTTPRoute behind an NLB open to your IP](images/0617-mini-project-5b.svg)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -77,13 +77,13 @@ today it becomes one production-style release of the Orbit Bazaar shop.
 <summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (paste the whole block into your terminal, not into an editor)</summary>
 
 ```bash
-mkdir -p ~/codekerdos/labs/0613
-cat > ~/codekerdos/labs/0613/start-lab.sh.tmp <<'START_SH'
+mkdir -p ~/codekerdos/labs/0617
+cat > ~/codekerdos/labs/0617/start-lab.sh.tmp <<'START_SH'
 #!/usr/bin/env bash
-# Lab 0613 — Start here. Checks the cluster, Helm, Traefik and GitHub, updates ob-shop-k8s and checks the chart from lab 0607.
+# Lab 0617 — Start here. Checks the cluster, Helm, Traefik and GitHub, updates ob-shop-k8s and checks the chart from lab 0607.
 # Writes env.sh. Safe to run again.
 set -euo pipefail
-W="$HOME/codekerdos/labs/0613"; mkdir -p "$W" && cd "$W"
+W="$HOME/codekerdos/labs/0617"; mkdir -p "$W" && cd "$W"
 ok() { printf '  ✔ %s\n' "$*"; }
 command -v gh >/dev/null 2>&1 || { echo "  ✖ GitHub CLI (gh) not found → lab 0403, Step 1 installs it"; exit 1; }
 GHUSER=$(gh api user --jq .login 2>/dev/null || true)
@@ -99,7 +99,7 @@ OWNER=$(echo "$GHUSER" | tr '[:upper:]' '[:lower:]'); IMG="ghcr.io/$OWNER/ob-sho
 R="$LABS/ob-shop-k8s"
 if [ -d "$R/.git" ]; then git -C "$R" switch -q main && git -C "$R" pull -q --ff-only && ok "ob-shop-k8s updated"
 else gh repo clone "$GHUSER/ob-shop-k8s" "$R" -- -q && ok "cloned $GHUSER/ob-shop-k8s"; fi
-command -v helm >/dev/null 2>&1 && helm version --short | grep -q '^v4\.' || { echo "  ✖ Helm 4 not found → lab 0606, Step 1"; exit 1; }
+command -v helm >/dev/null 2>&1 && helm version --short | grep -c '^v4\.' >/dev/null || { echo "  ✖ Helm 4 not found → lab 0606, Step 1"; exit 1; }
 helm status traefik -n traefik >/dev/null 2>&1 || { echo "  ✖ Traefik isn't installed → lab 0606, Step 2"; exit 1; }
 [ -f "$R/charts/ob-shop/Chart.yaml" ] || { echo "  ✖ charts/ob-shop not in ob-shop-k8s → lab 0607 (and git push)"; exit 1; }
 ok "Helm, Traefik and charts/ob-shop ($(grep '^version:' "$R/charts/ob-shop/Chart.yaml"))"
@@ -113,16 +113,16 @@ shop() { curl -s --max-time 5 "http://$LB$1"; echo; }
 dbsql() { kubectl exec -n shop shop-db-0 -c postgres -- psql -U shop -d shop "$@"; }
 EOF
 ok "env.sh (NS=shop, shop and dbsql helpers)"
-echo "READY — run: source ~/codekerdos/labs/0613/env.sh"
+echo "READY — run: source ~/codekerdos/labs/0617/env.sh"
 START_SH
-mv ~/codekerdos/labs/0613/start-lab.sh.tmp ~/codekerdos/labs/0613/start-lab.sh && chmod +x ~/codekerdos/labs/0613/start-lab.sh && ~/codekerdos/labs/0613/start-lab.sh
+mv ~/codekerdos/labs/0617/start-lab.sh.tmp ~/codekerdos/labs/0617/start-lab.sh && chmod +x ~/codekerdos/labs/0617/start-lab.sh && ~/codekerdos/labs/0617/start-lab.sh
 ```
 
 </details>
 
 ✅ **Checkpoint:** `Helm, Traefik and charts/ob-shop (version: 0.2.0)`, then `READY`.
 
-> 🔁 **New terminal?** `source ~/codekerdos/labs/0613/env.sh`. `shop /path` calls the shop through Traefik; `dbsql` runs SQL in the
+> 🔁 **New terminal?** `source ~/codekerdos/labs/0617/env.sh`. `shop /path` calls the shop through Traefik; `dbsql` runs SQL in the
 > database pod.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -130,7 +130,7 @@ mv ~/codekerdos/labs/0613/start-lab.sh.tmp ~/codekerdos/labs/0613/start-lab.sh &
 ## Part A — A Locked-Down Namespace and the Secret  ·  ~10 min  (R1, R2)
 
 ```bash
-source ~/codekerdos/labs/0613/env.sh
+source ~/codekerdos/labs/0617/env.sh
 kubectl create namespace shop --dry-run=client -o yaml | kubectl apply -f -
 kubectl label namespace shop pod-security.kubernetes.io/enforce=restricted pod-security.kubernetes.io/enforce-version=latest \
   pod-security.kubernetes.io/warn=restricted app.kubernetes.io/part-of=orbit-bazaar --overwrite
@@ -153,7 +153,7 @@ and security settings that pass the `restricted` standard. `configmap.yaml` stay
 **`Chart.yaml` and `values.yaml`.** New knobs: `api.autoscaling`, `db`, `networkPolicies`; the route matches every host name:
 
 ```bash
-source ~/codekerdos/labs/0613/env.sh
+source ~/codekerdos/labs/0617/env.sh
 cat > charts/ob-shop/Chart.yaml <<'EOF'
 apiVersion: v2
 name: ob-shop
@@ -220,7 +220,7 @@ EOF
 **Helpers**, now with the two security snippets every pod and container uses:
 
 ```bash
-source ~/codekerdos/labs/0613/env.sh
+source ~/codekerdos/labs/0617/env.sh
 cat > charts/ob-shop/templates/_helpers.tpl <<'EOF'
 {{/* Common labels for every object of this release */}}
 {{- define "ob-shop.labels" -}}
@@ -257,7 +257,7 @@ EOF
 **The API**: database settings from the Secret, security contexts, spread over nodes, no `replicas` when the HPA is on:
 
 ```bash
-source ~/codekerdos/labs/0613/env.sh
+source ~/codekerdos/labs/0617/env.sh
 cat > charts/ob-shop/templates/api.yaml <<'EOF'
 apiVersion: apps/v1
 kind: Deployment
@@ -355,7 +355,7 @@ EOF
 **The web tier**: nginx as user 101 with a read-only root filesystem needs a writable `/tmp` (an `emptyDir`):
 
 ```bash
-source ~/codekerdos/labs/0613/env.sh
+source ~/codekerdos/labs/0617/env.sh
 cat > charts/ob-shop/templates/web.yaml <<'EOF'
 apiVersion: v1
 kind: ConfigMap
@@ -458,7 +458,7 @@ EOF
 and `emptyDir`s for the socket and temporary files:
 
 ```bash
-source ~/codekerdos/labs/0613/env.sh
+source ~/codekerdos/labs/0617/env.sh
 cat > charts/ob-shop/templates/db.yaml <<'EOF'
 {{- if .Values.db.enabled }}
 apiVersion: v1
@@ -547,7 +547,7 @@ EOF
 **Autoscaling and disruption budgets**, **network policies**, the **route** and the **notes**:
 
 ```bash
-source ~/codekerdos/labs/0613/env.sh
+source ~/codekerdos/labs/0617/env.sh
 cat > charts/ob-shop/templates/autoscaling.yaml <<'EOF'
 {{- if .Values.api.autoscaling.enabled }}
 apiVersion: autoscaling/v2
@@ -735,13 +735,13 @@ helm template shop charts/ob-shop -n shop -f charts/values-shop.yaml | kubectl a
 ## Part C — Launch  ·  ~15 min  (R4, R5)
 
 ```bash
-source ~/codekerdos/labs/0613/env.sh
+source ~/codekerdos/labs/0617/env.sh
 helm upgrade --install shop charts/ob-shop -n shop -f charts/values-shop.yaml --rollback-on-failure --timeout 5m
 helm list -n shop
 kubectl get pods,pvc,hpa,pdb,networkpolicy,httproute -n shop
 shop /api/info
 shop /api/products
-git add charts && git commit -m "OB-6131: ob-shop chart 1.0.0: db, HPA, PDBs, network policies, restricted security" && git push
+git add charts && git commit -m "OB-6171: ob-shop chart 1.0.0: db, HPA, PDBs, network policies, restricted security" && git push
 ```
 
 Open `http://<LB>/` (`echo $LB`) in your browser: the storefront, with the version, the pod that served it and the products, **from
@@ -755,7 +755,7 @@ PostgreSQL**.
 ## Part D — Data That Stays  ·  ~10 min  (R6)
 
 ```bash
-source ~/codekerdos/labs/0613/env.sh
+source ~/codekerdos/labs/0617/env.sh
 dbsql -c "INSERT INTO products (name, price) VALUES ('Launch-day lantern', 599);"
 shop /api/products
 kubectl delete pod shop-db-0 -n shop
@@ -773,7 +773,7 @@ dbsql -c 'SELECT count(*) FROM products;'
 **Scale.** A short rush of heavy requests through the front door:
 
 ```bash
-source ~/codekerdos/labs/0613/env.sh
+source ~/codekerdos/labs/0617/env.sh
 kubectl create deployment rush -n traefik --image=busybox:1.37 --replicas=3 -- \
   sh -c "seq 1500 | xargs -I{} wget -qO- -T 5 'http://traefik.traefik.svc.cluster.local/api/burn?ms=150'"
 kubectl get hpa shop-api -n shop --watch
@@ -782,7 +782,7 @@ kubectl get hpa shop-api -n shop --watch
 Watch until `REPLICAS` grows above `2` (2–3 minutes), Ctrl+C, then stop the rush:
 
 ```bash
-source ~/codekerdos/labs/0613/env.sh
+source ~/codekerdos/labs/0617/env.sh
 kubectl delete deployment rush -n traefik
 kubectl describe hpa shop-api -n shop | sed -n '/^Events:/,$p'
 ```
@@ -793,14 +793,14 @@ kubectl describe hpa shop-api -n shop | sed -n '/^Events:/,$p'
 **Survive.** Drain a worker while measuring from your laptop:
 
 ```bash
-source ~/codekerdos/labs/0613/env.sh
+source ~/codekerdos/labs/0617/env.sh
 N=$(kubectl get pods -n shop -l app.kubernetes.io/component=api -o jsonpath='{.items[0].spec.nodeName}')
-seq 90 | xargs -I{} sh -c 'curl -s -o /dev/null -w "%{http_code}\n" --max-time 2 "http://$LB/api/info"; sleep 1' > ~/codekerdos/labs/0613/drain-probe.log &
+seq 90 | xargs -I{} sh -c 'curl -s -o /dev/null -w "%{http_code}\n" --max-time 2 "http://$LB/api/info"; sleep 1' > ~/codekerdos/labs/0617/drain-probe.log &
 kubectl drain "$N" --ignore-daemonsets --delete-emptydir-data --timeout=300s
 kubectl get pods -n shop -o wide
 kubectl uncordon "$N"
 wait
-sort ~/codekerdos/labs/0613/drain-probe.log | uniq -c
+sort ~/codekerdos/labs/0617/drain-probe.log | uniq -c
 ```
 
 ✅ **Checkpoint:** the HPA events say `New size: 3` (or more) `… above target`; the drain finishes (`drained`) with the PDBs letting one
@@ -811,13 +811,13 @@ the API was briefly not ready while it did: that's the price of a single databas
 
 ## Part F — Fix-it: "Launch Day, the Product List Is Empty"  ·  ~20 min  (R8)
 
-> 🎫 **Incident OB-6132 · from Ravi:** "I tidied up the network policy names and labels before launch. Now the storefront loads, but
+> 🎫 **Incident OB-6172 · from Ravi:** "I tidied up the network policy names and labels before launch. Now the storefront loads, but
 > the products don't, and `/api/products` gives 503. All pods are Running. Nothing else changed!"
 
 Create the problem (Ravi's "tidy-up" in the chart, then an upgrade):
 
 ```bash
-source ~/codekerdos/labs/0613/env.sh
+source ~/codekerdos/labs/0617/env.sh
 python3 - <<'PY'
 import pathlib
 p = pathlib.Path("charts/ob-shop/templates/networkpolicies.yaml"); t = p.read_text()
@@ -834,7 +834,7 @@ kubectl get pods -n shop
 Investigate:
 
 ```bash
-source ~/codekerdos/labs/0613/env.sh
+source ~/codekerdos/labs/0617/env.sh
 shop /api/info
 kubectl get pods -n shop -l app.kubernetes.io/component=api
 kubectl logs -n shop -l app.kubernetes.io/component=api --tail=3 --prefix
@@ -863,7 +863,7 @@ diff /tmp/before.yaml /tmp/after.yaml
    wrong):
 
 ```bash
-source ~/codekerdos/labs/0613/env.sh
+source ~/codekerdos/labs/0617/env.sh
 python3 - <<'PY'
 import pathlib
 p = pathlib.Path("charts/ob-shop/templates/networkpolicies.yaml"); t = p.read_text()
@@ -876,7 +876,7 @@ helm upgrade shop charts/ob-shop -n shop -f charts/values-shop.yaml --rollback-o
 sleep 15
 shop /api/products
 kubectl get pods -n shop -l app.kubernetes.io/component=api
-git add charts && git commit -m "OB-6132: db accepts connections from the api again" && git push
+git add charts && git commit -m "OB-6172: db accepts connections from the api again" && git push
 ```
 
    The products (with the lantern) are back, the api pods are `1/1`, and `git diff --stat` showed one changed line before the commit.
@@ -886,24 +886,24 @@ git add charts && git commit -m "OB-6132: db accepts connections from the api ag
 Record it:
 
 ```bash
-cat > ~/codekerdos/labs/0613/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0617/incident.md <<'EOF'
 Symptom: <what customers and the pods showed>
 Cause:   <what changed, and why it broke the shop>
 Fix:     <the change, and the proof>
 EOF
-vim ~/codekerdos/labs/0613/incident.md
+vim ~/codekerdos/labs/0617/incident.md
 ```
 
 <details>
 <summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> — ⚠️ fix it first; this file only records it</summary>
 
 ```bash
-cat > ~/codekerdos/labs/0613/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0617/incident.md <<'EOF'
 Symptom: the storefront loaded but /api/products returned 503 "database unavailable"; the api pods went 0/1 (readiness checks the database) and logged "database error"; all pods Running
 Cause:   Ravi's chart change made the shop-db-from-api NetworkPolicy allow port 5432 only from pods labelled component=web; with default-deny, the api pods could no longer reach the database (helm get manifest diff showed the one changed label)
 Fix:     restored app.kubernetes.io/component: api in templates/networkpolicies.yaml and ran helm upgrade; /api/products lists the products again and the api pods are 1/1; committed and pushed
 EOF
-grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0613/incident.md
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0617/incident.md
 ```
 
 The last command must print `3`.
@@ -939,7 +939,7 @@ vim ~/codekerdos/labs/ob-shop-k8s/mp5b-report.md
 Then commit it:
 
 ```bash
-cd ~/codekerdos/labs/ob-shop-k8s && git add mp5b-report.md && git commit -m "OB-6131: Mini Project 5B report" && git push
+cd ~/codekerdos/labs/ob-shop-k8s && git add mp5b-report.md && git commit -m "OB-6171: Mini Project 5B report" && git push
 ```
 
 ✅ **Checkpoint:** every `<…>` replaced with your own words (the trainer reads it; `verify.sh` checks it has no placeholders left).
@@ -952,7 +952,7 @@ The syllabus's Killercoda Helm scenario, with **your** chart: no AWS, no cost. K
 maybe no default storage, so turn those parts off with values:
 
 ```bash
-source ~/codekerdos/labs/0613/env.sh
+source ~/codekerdos/labs/0617/env.sh
 cat > charts/values-killercoda.yaml <<'EOF'
 # ob-shop on a Killercoda playground: memory mode (no database), no route, no network policies
 db:
@@ -966,7 +966,7 @@ api:
     enabled: false
   replicas: 2
 EOF
-git add charts/values-killercoda.yaml && git commit -m "OB-6133: values for Killercoda" && git push
+git add charts/values-killercoda.yaml && git commit -m "OB-6173: values for Killercoda" && git push
 echo "In Killercoda run:  git clone https://github.com/$GHUSER/ob-shop-k8s && cd ob-shop-k8s"
 ```
 
@@ -998,7 +998,7 @@ helm list
 - **Three zones**, three control-plane nodes, nodes in several zones, and topology spread by zone.
 - **TLS** on the Gateway (cert-manager), a real DNS name, and a WAF in front.
 - **GitOps** (Argo CD / Flux) deploys the chart from Git; secrets come from AWS Secrets Manager through the External Secrets Operator.
-- Observability (Phase 8): metrics, logs and traces in one place, alerts on SLOs; the AIOps detector from lab 0612 feeds on that data.
+- Observability (Phase 8): metrics, logs and traces in one place, alerts on SLOs; the AIOps detector from lab 0616 feeds on that data.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -1010,15 +1010,15 @@ helm list
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (paste the whole block into your terminal, not into an editor)</summary>
 
 ```bash
-mkdir -p ~/codekerdos/labs/0613
-cat > ~/codekerdos/labs/0613/verify.sh.tmp <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0617
+cat > ~/codekerdos/labs/0617/verify.sh.tmp <<'VERIFY_SH'
 #!/usr/bin/env bash
-# Lab 0613 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/codekerdos/labs/0613/verify-result.txt for submission.
+# Lab 0617 — checks your work. Prints ✅/❌ per check and a score,
+# and saves ~/codekerdos/labs/0617/verify-result.txt for submission.
 # Read-only: it reads your Kubernetes cluster (kubectl), your AWS account and GitHub; it never commits, pushes or changes anything.
 # Works on Ubuntu (WSL2) and macOS.
 set -u
-LAB=0613; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
+LAB=0617; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT="$OUT$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -1072,7 +1072,7 @@ c_data()    { web /api/products | grep -q 'Launch-day lantern' \
               && k get events -n shop --field-selector involvedObject.name=shop-db-0,reason=Killing -o name | grep -q .; }
 c_hpa()     { k get events -n shop --field-selector involvedObject.kind=HorizontalPodAutoscaler,reason=SuccessfulRescale -o jsonpath='{range .items[*]}{.message}{"\n"}{end}' | grep -q 'above target' \
               || [ -n "$(k get hpa shop-api -n shop -o jsonpath='{.status.lastScaleTime}')" ]; }
-c_drain()   { F="$LABS/0613/drain-probe.log"; [ "$(grep -c '^200$' "$F" 2>/dev/null)" -ge 80 ] && [ -z "$(k get nodes -o jsonpath='{range .items[*]}{.spec.unschedulable}{"\n"}{end}' | grep true)" ] \
+c_drain()   { F="$LABS/0617/drain-probe.log"; [ "$(grep -c '^200$' "$F" 2>/dev/null)" -ge 80 ] && [ -z "$(k get nodes -o jsonpath='{range .items[*]}{.spec.unschedulable}{"\n"}{end}' | grep true)" ] \
               && ! k get deployment rush -n traefik -o name 2>/dev/null | grep -q .; }
 c_fix()     { [ "$(k get networkpolicy shop-db-from-api -n shop -o jsonpath='{.spec.ingress[0].from[0].podSelector.matchLabels.app\.kubernetes\.io/component}')" = api ] \
               && raw charts/ob-shop/templates/networkpolicies.yaml | python3 -c 'import sys; t=sys.stdin.read().split("-db-from-api",1)[1]; sys.exit(0 if "component: api" in t and "component: web" not in t else 1)' \
@@ -1104,14 +1104,14 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-mv ~/codekerdos/labs/0613/verify.sh.tmp ~/codekerdos/labs/0613/verify.sh && chmod +x ~/codekerdos/labs/0613/verify.sh
-echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0613/verify.sh"
+mv ~/codekerdos/labs/0617/verify.sh.tmp ~/codekerdos/labs/0617/verify.sh && chmod +x ~/codekerdos/labs/0617/verify.sh
+echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0617/verify.sh"
 ```
 
 </details>
 
 ```bash
-~/codekerdos/labs/0613/verify.sh
+~/codekerdos/labs/0617/verify.sh
 ```
 
 | Check | Points |
@@ -1127,8 +1127,8 @@ echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0613/verify.sh"
 
 ## 📸 Submit
 
-1. `~/codekerdos/labs/0613/verify-result.txt`
-2. `incident.md` from `~/codekerdos/labs/0613`
+1. `~/codekerdos/labs/0617/verify-result.txt`
+2. `incident.md` from `~/codekerdos/labs/0617`
 3. The link to your `ob-shop-k8s` repository (chart 1.0.0, `values-shop.yaml`, `mp5b-report.md`)
 4. A screenshot of the storefront in your browser (and, 🚀, of the Killercoda terminal)
 
@@ -1150,13 +1150,13 @@ echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0613/verify.sh"
 
 ## Part H — Delete the Cluster (End of the Kubernetes Track)  ·  ~15 min
 
-> ⚠️ Do this only when **all** of these are done: `verify.sh` for **every** lab 0601–0613 submitted, your Mini Project home rebuild
+> ⚠️ Do this only when **all** of these are done: `verify.sh` for **every** lab 0601–0617 submitted, your Mini Project home rebuild
 > finished, and the trainer has confirmed. The **assignment runs on Killercoda**: it doesn't need this cluster.
 
 Remove the workloads first (so their load balancers and volumes are deleted cleanly), then the cluster:
 
 ```bash
-source ~/codekerdos/labs/0613/env.sh
+source ~/codekerdos/labs/0617/env.sh
 helm uninstall shop -n shop && kubectl delete namespace shop
 helm uninstall traefik -n traefik && kubectl delete namespace traefik
 sleep 60

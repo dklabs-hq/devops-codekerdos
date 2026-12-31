@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Argo CD GitOps loop: you push manifests, a Helm chart and its values to GitHub; inside the cluster Argo CD&#x27;s repo-server renders them and the application-controller compares the result with the live objects in namespace ob-0612; a sync applies the difference; with auto-sync, prune and self-heal, changes in Git are applied by themselves, objects removed from Git are deleted, and manual changes such as kubectl scale are reverted; sync waves order the resources and PreSync and PostSync hook Jobs run before and after">
+<title>Argo CD GitOps loop: you push manifests, a Helm chart and its values to GitHub; inside the cluster Argo CD&#x27;s repo-server renders them and the application-controller compares the result with the live objects in namespace ob-0612; a sync applies the difference; with auto-sync, prune and self-heal, changes in Git are applied by themselves, objects removed from Git are deleted, and manual changes such as kubectl scale are reverted; sync waves order the resources and PreSync and PostSync hook Jobs run before and after</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d63ed"/></marker>
+<marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="470" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0612 · GitOps with Argo CD: Git is the only way in</text>
+<text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Argo CD renders what&#x27;s in Git, compares it with the cluster, and keeps them equal</text>
+<rect x="20" y="100" width="230" height="130" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
+<text x="32" y="124" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">You</text>
+<text x="32" y="145" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">edit values / manifests</text>
+<text x="32" y="163" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">git commit · git push</text>
+<text x="32" y="181" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">(no kubectl apply,</text>
+<text x="32" y="199" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  no helm upgrade)</text>
+<rect x="290" y="100" width="250" height="130" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="302" y="124" font-size="14" font-weight="bold" fill="#334155" text-anchor="start">GitHub: ob-shop-k8s</text>
+<text x="302" y="145" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">charts/ob-shop</text>
+<text x="302" y="163" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">gitops/envs/dev/values.yaml</text>
+<text x="302" y="181" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">k8s/0612/waves/</text>
+<text x="302" y="199" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">platform/argocd-values.yaml</text>
+<line x1="250" y1="165" x2="288" y2="165" stroke="#1d63ed" stroke-width="2" marker-end="url(#arrb)"/>
+<text x="269.0" y="157" font-size="11" font-weight="bold" fill="#1d63ed" text-anchor="middle">push</text>
+<rect x="580" y="85" width="360" height="165" rx="12" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="590" y="103" font-size="12" font-weight="bold" fill="#7c3aed" text-anchor="start">ns argocd (Helm chart 10.21.2)</text>
+<rect x="600" y="112" width="150" height="120" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="612" y="136" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">repo-server</text>
+<text x="612" y="157" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">git clone</text>
+<text x="612" y="175" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">helm template</text>
+<text x="612" y="193" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">  + your values</text>
+<rect x="770" y="112" width="150" height="120" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="782" y="136" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">app-controller</text>
+<text x="782" y="157" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">compare: Git vs live</text>
+<text x="782" y="175" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">sync · prune</text>
+<text x="782" y="193" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">self-heal</text>
+<line x1="540" y1="165" x2="598" y2="165" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<text x="560" y="157" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">poll</text>
+<line x1="750" y1="172" x2="768" y2="172" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrp)"/>
+<rect x="330" y="280" width="610" height="150" rx="12" fill="none" stroke="#15803d" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="340" y="298" font-size="12" font-weight="bold" fill="#15803d" text-anchor="start">ns ob-0612</text>
+<rect x="350" y="305" width="270" height="110" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="362" y="329" font-size="14" font-weight="bold" fill="#15803d" text-anchor="start">Application shop-0612</text>
+<text x="362" y="350" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">shop-api · shop-web · ConfigMaps</text>
+<text x="362" y="368" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">automated: prune + selfHeal</text>
+<text x="362" y="386" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Synced · Healthy</text>
+<rect x="650" y="305" width="270" height="110" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="662" y="329" font-size="14" font-weight="bold" fill="#ea580c" text-anchor="start">Application waves-0612</text>
+<text x="662" y="350" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">PreSync Job db-migrate</text>
+<text x="662" y="368" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">wave -1 → 0 → 1 (orders)</text>
+<text x="662" y="386" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">PostSync Job smoke-test</text>
+<line x1="845" y1="232" x2="785" y2="303" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrp)"/>
+<text x="820" y="275" font-size="11" font-weight="bold" fill="#7c3aed" text-anchor="middle">apply</text>
+<rect x="20" y="280" width="280" height="135" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="32" y="304" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="start">Drift</text>
+<text x="32" y="325" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">kubectl scale … --replicas 4</text>
+<text x="32" y="343" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">kubectl delete configmap …</text>
+<text x="32" y="361" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">→ reverted in seconds</text>
+<text x="32" y="379" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">(Partial sync operation)</text>
+<line x1="300" y1="350" x2="348" y2="350" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrr)"/>
+<text x="20" y="455" font-size="12" font-weight="normal" fill="#dc2626" text-anchor="start">Fix-it: a PreSync Job mounted a ConfigMap created only in the Sync phase → hook never finishes → sync stuck.</text>
+</svg>

@@ -2,7 +2,7 @@
 
 | Phase | Covers | Effort | Cost | Tools |
 |---|---|---|---|---|
-| 6 · Containers & Orchestration (Kubernetes) | Sessions 29–40 · Labs 0601–0613 | 4–5 hours at home (design) + one 1-hour Killercoda session (deploy and check) | 🟢 Free: GitHub and a Killercoda playground (no AWS) | YAML, Markdown, Mermaid, kubectl, a free [Killercoda](https://killercoda.com/playgrounds/scenario/kubernetes) account |
+| 6 · Containers & Orchestration (Kubernetes) | Sessions 29–42 · Labs 0601–0617 | 4–5 hours at home (design) + one 1-hour Killercoda session (deploy and check) | 🟢 Free: GitHub and a Killercoda playground (no AWS) | YAML, Markdown, Mermaid, kubectl, a free [Killercoda](https://killercoda.com/playgrounds/scenario/kubernetes) account |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -179,7 +179,7 @@ Write your manifests in `manifests/`, one or more objects per file, **numbered**
 - **No Secret manifest**, and no token, anywhere in the repository (K3).
 - Use your image name in **lowercase** (`ghcr.io/<your-github-user-lowercase>/ob-shop-api:3.0.0`, public since lab 0601).
 
-> 💡 You've written every one of these objects in labs 0602–0613. Reuse them; the job is to put them together **from requirements**,
+> 💡 You've written every one of these objects in labs 0602–0617. Reuse them; the job is to put them together **from requirements**,
 > correctly, and to explain why.
 
 ### Part 2 · Document it: `DESIGN.md` (at home)
@@ -375,7 +375,7 @@ my own kops cluster, and I design portable manifests that run on any cluster."
 | `deals-api` pods `CreateContainerConfigError` | `deals-secret` doesn't exist yet | Create it (Part 3, step 2); the pods start by themselves |
 | `deals-api` pods `CrashLoopBackOff`, log `PAYMENT_URL is required` | `PAYMENT_URL` missing or misspelled in `deals-config` | K2 |
 | `ImagePullBackOff` | Uppercase letters in the image name, or the package isn't public | Lowercase owner; GHCR package visibility **Public** (lab 0601) |
-| `deals-web` `CrashLoopBackOff` with `Read-only file system` | No writable `/tmp` | An `emptyDir` volume mounted at `/tmp` (lab 0613's `web.yaml`) |
+| `deals-web` `CrashLoopBackOff` with `Read-only file system` | No writable `/tmp` | An `emptyDir` volume mounted at `/tmp` (lab 0617's `web.yaml`) |
 | The page loads but products don't | The api policy doesn't allow the web pods, or nginx points at the wrong Service | `kubectl get networkpolicy -n deals -o yaml`; `deals-web`'s `default.conf` must say `deals-api:8080` |
 | HPA shows `<unknown>` | The playground has no metrics-server | Fine: the HPA object is what's checked |
 | `check.sh`: GitHub lines ❌ | The repository is private, the user name is wrong, or the push didn't happen | `curl -s https://raw.githubusercontent.com/<you>/kirana-deals-k8s/main/DESIGN.md \| head` |

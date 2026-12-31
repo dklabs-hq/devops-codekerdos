@@ -1,4 +1,4 @@
-# Quiz — Session 40: Mini Project 5B and the Phase 6 Assignment
+# Quiz — Session 42: Mini Project 5B and the Phase 6 Assignment
 
 | Questions | Time | Pass mark | Format |
 |---|---|---|---|

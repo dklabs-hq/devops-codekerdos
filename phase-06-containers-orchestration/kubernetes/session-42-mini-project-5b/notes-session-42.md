@@ -1,8 +1,8 @@
-# Session Notes — Session 40: Mini Project 5B and the Phase 6 Assignment
+# Session Notes — Session 42: Mini Project 5B and the Phase 6 Assignment
 
 | Phase | Session | Labs | Read time |
 |---|---|---|---|
-| 6 · Containers & Orchestration (Kubernetes) | 40 of 40 (12 of 12 in the Kubernetes track) | [0613 · Mini Project 5B](0613-mini-project-5b-shop-on-kubernetes.md) · [Assignment](assignment-phase-6-k8s-manifests.md) | 12 minutes |
+| 6 · Containers & Orchestration (Kubernetes) | 42 of 42 (14 of 14 in the Kubernetes track) | [0617 · Mini Project 5B](0617-mini-project-5b-shop-on-kubernetes.md) · [Assignment](assignment-phase-6-k8s-manifests.md) | 12 minutes |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -45,7 +45,7 @@ surviving drains with PDBs; then you **delete the cluster**.
 | **Diff the revisions** | `helm get manifest --revision N` | "Nothing changed" is rarely true |
 | **Clean up** | `kops delete cluster`, empty and delete the state store | Credits are money |
 
-![Mini Project 5B](images/0613-mini-project-5b.svg)
+![Mini Project 5B](images/0617-mini-project-5b.svg)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 

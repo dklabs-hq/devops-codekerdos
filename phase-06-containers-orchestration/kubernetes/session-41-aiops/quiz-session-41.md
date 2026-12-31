@@ -1,4 +1,4 @@
-# Quiz — Session 39: AI Insight: AIOps and Log Anomalies
+# Quiz — Session 41: AI Insight: AIOps and Log Anomalies
 
 | Questions | Time | Pass mark | Format |
 |---|---|---|---|

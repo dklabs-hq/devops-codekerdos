@@ -1,8 +1,8 @@
-# 0612 — AI Insight: AIOps, Anomaly Detection in Kubernetes Logs
+# 0616 — AI Insight: AIOps, Anomaly Detection in Kubernetes Logs
 
 | Phase | Session | Duration | Cost | Tools |
 |---|---|---|---|---|
-| 6 · Containers & Orchestration | 39 · AI Insight: AIOps basics | ⭐ Core 75 min (some of it waiting for data) · 🚀 Stretch 15 min | 🟢 No extra cost: runs on your cluster; any AI chat tool (optional) | `kubectl logs / events`, Python, robust statistics, an AI assistant with guardrails, CronJobs |
+| 6 · Containers & Orchestration | 41 · AI Insight: AIOps basics | ⭐ Core 75 min (some of it waiting for data) · 🚀 Stretch 15 min | 🟢 No extra cost: runs on your cluster; any AI chat tool (optional) | `kubectl logs / events`, Python, robust statistics, an AI assistant with guardrails, CronJobs |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -37,11 +37,11 @@ connect it with what changed, and summarise it for a human.
 > distance from that median. Unlike the mean and standard deviation, the median and MAD aren't dragged around by the very outliers
 > you're trying to find. z > 3.5 = anomalous.
 
-![AIOps pipeline: JSON logs from the api pods and Kubernetes events are read by log-anomaly.py, which buckets requests per minute, computes error rate and p95 latency, compares each minute with earlier normal minutes using the median and MAD (robust z-score above 3.5) and flags new log messages; the report lists anomalies and the events just before the first one; a redacted copy goes to an AI assistant, whose summary a person checks against the data; a CronJob can run the same detector inside the cluster with a read-only ServiceAccount](images/0612-aiops.svg)
+![AIOps pipeline: JSON logs from the api pods and Kubernetes events are read by log-anomaly.py, which buckets requests per minute, computes error rate and p95 latency, compares each minute with earlier normal minutes using the median and MAD (robust z-score above 3.5) and flags new log messages; the report lists anomalies and the events just before the first one; a redacted copy goes to an AI assistant, whose summary a person checks against the data; a CronJob can run the same detector inside the cluster with a read-only ServiceAccount](images/0616-aiops.svg)
 
 ### Your scenario
 
-> 🎫 **Ticket OB-6121 · from Meera:** "We only hear about problems from customers. I want something watching the API's logs that tells
+> 🎫 **Ticket OB-6161 · from Meera:** "We only hear about problems from customers. I want something watching the API's logs that tells
 > us **what** went wrong, **when**, and **what changed just before**. AI can help write the summary, but I want proof, not guesses."
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -80,13 +80,13 @@ fail, and changes take effect without a restart), plus a steady stream of custom
 <summary>🏁 <b>Click to view</b> — <b>Start here</b>: create <code>start-lab.sh</code> and run it (paste the whole block into your terminal, not into an editor)</summary>
 
 ```bash
-mkdir -p ~/codekerdos/labs/0612
-cat > ~/codekerdos/labs/0612/start-lab.sh.tmp <<'START_SH'
+mkdir -p ~/codekerdos/labs/0616
+cat > ~/codekerdos/labs/0616/start-lab.sh.tmp <<'START_SH'
 #!/usr/bin/env bash
-# Lab 0612 — Start here. Checks the cluster and GitHub, updates ob-shop-k8s, creates namespace ob-0612 with the api (3 pods,
+# Lab 0616 — Start here. Checks the cluster and GitHub, updates ob-shop-k8s, creates namespace ob-0616 with the api (3 pods,
 # chaos ConfigMap mounted at /etc/shop-chaos) and a traffic generator. Writes env.sh. Safe to run again.
 set -euo pipefail
-W="$HOME/codekerdos/labs/0612"; mkdir -p "$W" && cd "$W"
+W="$HOME/codekerdos/labs/0616"; mkdir -p "$W" && cd "$W"
 ok() { printf '  ✔ %s\n' "$*"; }
 command -v gh >/dev/null 2>&1 || { echo "  ✖ GitHub CLI (gh) not found → lab 0403, Step 1 installs it"; exit 1; }
 GHUSER=$(gh api user --jq .login 2>/dev/null || true)
@@ -102,10 +102,10 @@ OWNER=$(echo "$GHUSER" | tr '[:upper:]' '[:lower:]'); IMG="ghcr.io/$OWNER/ob-sho
 R="$LABS/ob-shop-k8s"
 if [ -d "$R/.git" ]; then git -C "$R" switch -q main && git -C "$R" pull -q --ff-only && ok "ob-shop-k8s updated"
 else gh repo clone "$GHUSER/ob-shop-k8s" "$R" -- -q && ok "cloned $GHUSER/ob-shop-k8s"; fi
-kubectl create namespace ob-0612 --dry-run=client -o yaml | kubectl apply -f - >/dev/null
-kubectl label namespace ob-0612 lab=0612 --overwrite >/dev/null
-mkdir -p "$R/k8s/0612"
-cat > "$R/k8s/0612/shop.yaml" <<EOF
+kubectl create namespace ob-0616 --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+kubectl label namespace ob-0616 lab=0616 --overwrite >/dev/null
+mkdir -p "$R/k8s/0616"
+cat > "$R/k8s/0616/shop.yaml" <<EOF
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -190,10 +190,10 @@ spec:
             limits:
               memory: 32Mi
 EOF
-kubectl apply -n ob-0612 -f "$R/k8s/0612/shop.yaml" >/dev/null
-kubectl rollout status deployment/api deployment/traffic -n ob-0612 --timeout=180s >/dev/null && ok "namespace ob-0612: api (3 pods), chaos ConfigMap, traffic running"
+kubectl apply -n ob-0616 -f "$R/k8s/0616/shop.yaml" >/dev/null
+kubectl rollout status deployment/api deployment/traffic -n ob-0616 --timeout=180s >/dev/null && ok "namespace ob-0616: api (3 pods), chaos ConfigMap, traffic running"
 cat > env.sh <<EOF
-export NS=ob-0612 IMG=$IMG GHUSER=$GHUSER
+export NS=ob-0616 IMG=$IMG GHUSER=$GHUSER
 export PATH="$W:\$PATH"
 cd $W
 EOF
@@ -205,24 +205,24 @@ collect() {
   log-anomaly.py "logs-$1.txt" --events "events-$1.json" > "report-$1.md"; echo "detector exit code: $? (0 = normal, 2 = anomalies)"
 }
 EOF
-ok "env.sh (NS=ob-0612, collect helper)"
-echo "READY — traffic started at $(date +%H:%M). Run: source ~/codekerdos/labs/0612/env.sh"
+ok "env.sh (NS=ob-0616, collect helper)"
+echo "READY — traffic started at $(date +%H:%M). Run: source ~/codekerdos/labs/0616/env.sh"
 START_SH
-mv ~/codekerdos/labs/0612/start-lab.sh.tmp ~/codekerdos/labs/0612/start-lab.sh && chmod +x ~/codekerdos/labs/0612/start-lab.sh && ~/codekerdos/labs/0612/start-lab.sh
+mv ~/codekerdos/labs/0616/start-lab.sh.tmp ~/codekerdos/labs/0616/start-lab.sh && chmod +x ~/codekerdos/labs/0616/start-lab.sh && ~/codekerdos/labs/0616/start-lab.sh
 ```
 
 </details>
 
-✅ **Checkpoint:** `namespace ob-0612: api (3 pods), chaos ConfigMap, traffic running`, then `READY — traffic started at hh:mm`.
+✅ **Checkpoint:** `namespace ob-0616: api (3 pods), chaos ConfigMap, traffic running`, then `READY — traffic started at hh:mm`.
 
-> 🔁 **New terminal?** `source ~/codekerdos/labs/0612/env.sh` (it puts you in `~/codekerdos/labs/0612` and defines `collect`).
+> 🔁 **New terminal?** `source ~/codekerdos/labs/0616/env.sh` (it puts you in `~/codekerdos/labs/0616` and defines `collect`).
 
 ---
 
 ### ⭐ Step 1 — Structured Logs Are Data
 
 ```bash
-source ~/codekerdos/labs/0612/env.sh
+source ~/codekerdos/labs/0616/env.sh
 kubectl logs -n "$NS" -l app=api --prefix --tail=3
 kubectl logs -n "$NS" -l app=api --prefix --since=5m --tail=-1 > /tmp/sample.txt
 wc -l /tmp/sample.txt
@@ -255,9 +255,9 @@ it.
 <summary>👉 <b>Click to view</b> — create <code>log-anomaly.py</code> (paste the whole block into your terminal, not into an editor)</summary>
 
 ```bash
-cat > ~/codekerdos/labs/0612/log-anomaly.py.tmp <<'DETECTOR_PY'
+cat > ~/codekerdos/labs/0616/log-anomaly.py.tmp <<'DETECTOR_PY'
 #!/usr/bin/env python3
-"""log-anomaly.py — find anomalies in the shop API's JSON logs (lab 0612, AIOps basics).
+"""log-anomaly.py — find anomalies in the shop API's JSON logs (lab 0616, AIOps basics).
 
   kubectl logs -n NS -l app=api --prefix --since=30m --tail=-1 | log-anomaly.py [--events events.json] [--redact]
   log-anomaly.py --in-cluster NS app=api [--since 1800]     (inside a pod, with a ServiceAccount allowed to read pods/log)
@@ -421,14 +421,14 @@ def main():
 if __name__ == "__main__":
     main()
 DETECTOR_PY
-mv ~/codekerdos/labs/0612/log-anomaly.py.tmp ~/codekerdos/labs/0612/log-anomaly.py && chmod +x ~/codekerdos/labs/0612/log-anomaly.py
+mv ~/codekerdos/labs/0616/log-anomaly.py.tmp ~/codekerdos/labs/0616/log-anomaly.py && chmod +x ~/codekerdos/labs/0616/log-anomaly.py
 echo "✔ log-anomaly.py created"
 ```
 
 </details>
 
 ```bash
-source ~/codekerdos/labs/0612/env.sh
+source ~/codekerdos/labs/0616/env.sh
 log-anomaly.py --help | head -12
 ```
 
@@ -454,7 +454,7 @@ logs`.
 The detector needs **at least 8 minutes** of traffic. Check how long it has been running, then collect:
 
 ```bash
-source ~/codekerdos/labs/0612/env.sh
+source ~/codekerdos/labs/0616/env.sh
 kubectl get pods -n "$NS" -l app=traffic -o jsonpath='{.items[0].status.startTime}{"\n"}'; date -u +%Y-%m-%dT%H:%M:%SZ
 collect baseline
 cat report-baseline.md
@@ -467,13 +467,13 @@ cat report-baseline.md
 
 ### ⭐ Step 4 — The Drill: a Sale Rush
 
-> 🎫 **Ticket OB-6122 · from marketing:** "Flash sale at 11! Lots of people will be checking out at once."
+> 🎫 **Ticket OB-6162 · from marketing:** "Flash sale at 11! Lots of people will be checking out at once."
 
 The checkout calls are heavy (`/api/burn`: 200 ms of CPU each) and the API pods are limited to 0.2 CPU. Start the rush for 4 minutes,
 then stop it, and see whether the detector notices what **customers browsing products** felt:
 
 ```bash
-source ~/codekerdos/labs/0612/env.sh
+source ~/codekerdos/labs/0616/env.sh
 kubectl create deployment rush -n "$NS" --image=busybox:1.37 --replicas=3 -- \
   sh -c "seq 100000 | xargs -I{} wget -qO- -T 5 'http://api:8080/api/burn?ms=200'"
 sleep 240
@@ -501,7 +501,7 @@ Never paste raw logs into an online AI tool: they can contain customer data, IP 
 summary** instead:
 
 ```bash
-source ~/codekerdos/labs/0612/env.sh
+source ~/codekerdos/labs/0616/env.sh
 log-anomaly.py logs-rush.txt --events events-rush.json --redact > report-for-ai.md
 grep -cE '\b[0-9]{1,3}(\.[0-9]{1,3}){3}\b' report-for-ai.md || echo "✔ no IP addresses left"
 cat > ai-prompt.md <<'EOF'
@@ -522,12 +522,12 @@ Paste `ai-prompt.md` into the AI tool your trainer allows. Then **check the answ
 `report-rush.md` (or in `kubectl`) that proves it. Write what you found:
 
 ```bash
-cat > ~/codekerdos/labs/0612/ai-check.md <<'EOF'
+cat > ~/codekerdos/labs/0616/ai-check.md <<'EOF'
 AI's cause:       <the cause the AI gave>
 Supported by:     <the report lines or kubectl output that prove it>
 Not supported:    <any claim the data doesn't back up, or "none">
 EOF
-vim ~/codekerdos/labs/0612/ai-check.md
+vim ~/codekerdos/labs/0616/ai-check.md
 ```
 
 ✅ **Checkpoint:** `✔ no IP addresses left`; `ai-check.md` has all three lines filled in. A good answer blames the `rush` Deployment and
@@ -546,9 +546,9 @@ A CronJob runs the detector every 5 minutes. It reads logs through the API with 
 and their logs in this namespace (lab 0610):
 
 ```bash
-source ~/codekerdos/labs/0612/env.sh
-kubectl create configmap aiops-detector -n "$NS" --from-file=log-anomaly.py --dry-run=client -o yaml > ~/codekerdos/labs/ob-shop-k8s/k8s/0612/aiops-detector-cm.yaml
-cat > ~/codekerdos/labs/ob-shop-k8s/k8s/0612/aiops-cronjob.yaml <<'EOF'
+source ~/codekerdos/labs/0616/env.sh
+kubectl create configmap aiops-detector -n "$NS" --from-file=log-anomaly.py --dry-run=client -o yaml > ~/codekerdos/labs/ob-shop-k8s/k8s/0616/aiops-detector-cm.yaml
+cat > ~/codekerdos/labs/ob-shop-k8s/k8s/0616/aiops-cronjob.yaml <<'EOF'
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -574,7 +574,7 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: aiops-reader
-    namespace: ob-0612
+    namespace: ob-0616
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -600,7 +600,7 @@ spec:
           containers:
             - name: detector
               image: python:3.14-slim
-              command: ["sh", "-c", "python3 /opt/aiops/log-anomaly.py --in-cluster ob-0612 app=api --since 1200; echo exit=$?"]
+              command: ["sh", "-c", "python3 /opt/aiops/log-anomaly.py --in-cluster ob-0616 app=api --since 1200; echo exit=$?"]
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
@@ -614,7 +614,7 @@ spec:
               configMap:
                 name: aiops-detector
 EOF
-kubectl apply -n "$NS" -f ~/codekerdos/labs/ob-shop-k8s/k8s/0612/aiops-detector-cm.yaml -f ~/codekerdos/labs/ob-shop-k8s/k8s/0612/aiops-cronjob.yaml
+kubectl apply -n "$NS" -f ~/codekerdos/labs/ob-shop-k8s/k8s/0616/aiops-detector-cm.yaml -f ~/codekerdos/labs/ob-shop-k8s/k8s/0616/aiops-cronjob.yaml
 kubectl create job aiops-now -n "$NS" --from=cronjob/aiops-detector
 kubectl wait job/aiops-now -n "$NS" --for=condition=Complete --timeout=180s
 kubectl logs -n "$NS" job/aiops-now | sed -n '/^## /,$p'
@@ -627,15 +627,15 @@ go to an alerting channel instead of a pod log.
 
 ## 🧪 Fix-it: "The AI Says It's the Database"  ·  ~20 min
 
-> 🎫 **Incident OB-6123 · from Ravi:** "Product pages are failing! I pasted the alert into an AI assistant and it says the PostgreSQL
+> 🎫 **Incident OB-6163 · from Ravi:** "Product pages are failing! I pasted the alert into an AI assistant and it says the PostgreSQL
 > connection pool is exhausted. Should I raise `max_connections` to 500 and add read replicas?"
 
 Create the problem (a change somebody made, and Ravi's AI summary):
 
 ```bash
-source ~/codekerdos/labs/0612/env.sh
+source ~/codekerdos/labs/0616/env.sh
 kubectl patch configmap chaos -n "$NS" -p '{"metadata":{"annotations":{"orbitbazaar.example/note":"asha: testing client retries, revert after"}},"data":{"FAULT_PERCENT":"40"}}'
-cat > ~/codekerdos/labs/0612/ai-summary-ravi.md <<'EOF'
+cat > ~/codekerdos/labs/0616/ai-summary-ravi.md <<'EOF'
 # Incident summary (generated by an AI assistant from the alert and a few log lines)
 
 **Impact:** about 40 % of product-list requests failed with HTTP 500 for several minutes.
@@ -651,13 +651,13 @@ connection and timed out ("inventory service timeout").
 3. Add a connection pooler (PgBouncer) in front of the database.
 EOF
 echo "waiting 4 minutes for the problem to show in the data…"; sleep 240
-cat ~/codekerdos/labs/0612/ai-summary-ravi.md
+cat ~/codekerdos/labs/0616/ai-summary-ravi.md
 ```
 
 Investigate. **Don't** act on the AI's advice: test each of its claims.
 
 ```bash
-source ~/codekerdos/labs/0612/env.sh
+source ~/codekerdos/labs/0616/env.sh
 collect incident
 sed -n '/^## /,$p' report-incident.md
 grep -E '^\| [0-9]' report-incident.md | tail -8
@@ -685,7 +685,7 @@ kubectl get configmap chaos -n "$NS" -o jsonpath='{.data}{"\n"}{.metadata.annota
 3. Revert the change, wait for the mounted file to refresh, and check the data again:
 
 ```bash
-source ~/codekerdos/labs/0612/env.sh
+source ~/codekerdos/labs/0616/env.sh
 kubectl patch configmap chaos -n "$NS" --type=json -p '[{"op":"replace","path":"/data/FAULT_PERCENT","value":"0"},{"op":"remove","path":"/metadata/annotations/orbitbazaar.example~1note"}]'
 sleep 150
 kubectl logs -n "$NS" -l app=api --since=60s --tail=-1 | grep -c '"status": 500' || true
@@ -701,24 +701,24 @@ grep -E '^\| [0-9]' report-recovered.md | tail -3
 Record it:
 
 ```bash
-cat > ~/codekerdos/labs/0612/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0616/incident.md <<'EOF'
 Symptom: <what customers and the detector saw, and what the AI summary claimed>
 Cause:   <what really changed, and the evidence>
 Fix:     <the change, and the proof>
 EOF
-vim ~/codekerdos/labs/0612/incident.md
+vim ~/codekerdos/labs/0616/incident.md
 ```
 
 <details>
 <summary>✅ <b>Click to view</b> — answer: the completed <code>incident.md</code> — ⚠️ fix it first; this file only records it</summary>
 
 ```bash
-cat > ~/codekerdos/labs/0612/incident.md <<'EOF'
+cat > ~/codekerdos/labs/0616/incident.md <<'EOF'
 Symptom: ~40% of /api/products requests returned 500 "inventory service timeout" on all pods; the detector flagged an error-rate anomaly; the AI summary blamed an exhausted PostgreSQL connection pool after a traffic spike
 Cause:   FAULT_PERCENT in the chaos ConfigMap was set to 40 (note "asha: testing client retries"; managedFields Update by kubectl-patch at the start of the anomaly); the API runs in memory mode with no database and traffic was flat, so the AI's cause was contradicted by the data
 Fix:     set FAULT_PERCENT back to 0 and removed the note; after the mounted file refreshed, the last minute shows 0% errors (0 status 500 lines in 60 s); did not change any database settings
 EOF
-grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0612/incident.md
+grep -cE '^(Symptom|Cause|Fix):[[:space:]]*[^<[:space:]]' ~/codekerdos/labs/0616/incident.md
 ```
 
 The last command must print `3`.
@@ -746,15 +746,15 @@ The last command must print `3`.
 <summary>👉 <b>Click to view</b> — create <code>verify.sh</code> (paste the whole block into your terminal, not into an editor)</summary>
 
 ```bash
-mkdir -p ~/codekerdos/labs/0612
-cat > ~/codekerdos/labs/0612/verify.sh.tmp <<'VERIFY_SH'
+mkdir -p ~/codekerdos/labs/0616
+cat > ~/codekerdos/labs/0616/verify.sh.tmp <<'VERIFY_SH'
 #!/usr/bin/env bash
-# Lab 0612 — checks your work. Prints ✅/❌ per check and a score,
-# and saves ~/codekerdos/labs/0612/verify-result.txt for submission.
+# Lab 0616 — checks your work. Prints ✅/❌ per check and a score,
+# and saves ~/codekerdos/labs/0616/verify-result.txt for submission.
 # Read-only: it reads your Kubernetes cluster (kubectl), your AWS account and GitHub; it never commits, pushes or changes anything.
 # Works on Ubuntu (WSL2) and macOS.
 set -u
-LAB=0612; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
+LAB=0616; DIR="$HOME/codekerdos/labs/$LAB"; mkdir -p "$DIR"
 SCORE=0; MAX=0; SSCORE=0; SMAX=0; OUT=""
 line()  { OUT="$OUT$1"$'\n'; printf '%s\n' "$1"; }
 check() {   # check <points> <core|stretch> <description> <hint> <function>
@@ -789,7 +789,7 @@ LABS="$HOME/codekerdos/labs"
 command -v kubectl >/dev/null 2>&1 || { echo "❌ kubectl not found: lab 0601, Step 1"; exit 1; }
 kubectl get --raw /readyz --request-timeout=10s >/dev/null 2>&1 || { echo "❌ kubectl can't reach the cluster: run ~/codekerdos/labs/k8s-login.sh (or k8s-myip.sh if your IP changed)"; exit 1; }
 k()   { kubectl "$@" 2>/dev/null; }                                         # k <kubectl args…>   (read-only calls)
-NS=ob-0612; L="$LABS/0612"
+NS=ob-0616; L="$LABS/0616"
 proxy() { k get --raw "/api/v1/namespaces/$NS/services/api:8080/proxy$1"; }
 c_detector(){ [ -x "$L/log-anomaly.py" ] && python3 - "$L/log-anomaly.py" <<'PY'
 import json, subprocess, sys
@@ -835,14 +835,14 @@ if [ $((SCORE * 100)) -ge $((MAX * 70)) ]; then line "Result: PASS"; else line "
 line "Proof code: $(printf '%s' "$OUT" | sha | cut -c1-12)"
 printf '%s' "$OUT" > "$DIR/verify-result.txt"; echo "Saved to $DIR/verify-result.txt"
 VERIFY_SH
-mv ~/codekerdos/labs/0612/verify.sh.tmp ~/codekerdos/labs/0612/verify.sh && chmod +x ~/codekerdos/labs/0612/verify.sh
-echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0612/verify.sh"
+mv ~/codekerdos/labs/0616/verify.sh.tmp ~/codekerdos/labs/0616/verify.sh && chmod +x ~/codekerdos/labs/0616/verify.sh
+echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0616/verify.sh"
 ```
 
 </details>
 
 ```bash
-~/codekerdos/labs/0612/verify.sh
+~/codekerdos/labs/0616/verify.sh
 ```
 
 | Check | Points |
@@ -858,8 +858,8 @@ echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0612/verify.sh"
 
 ## 📸 Submit
 
-1. `~/codekerdos/labs/0612/verify-result.txt`
-2. `incident.md`, `ai-check.md`, `report-rush.md` and `report-incident.md` from `~/codekerdos/labs/0612`
+1. `~/codekerdos/labs/0616/verify-result.txt`
+2. `incident.md`, `ai-check.md`, `report-rush.md` and `report-incident.md` from `~/codekerdos/labs/0616`
 3. **Not** the raw `logs-*.txt` files (they stay on your laptop)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -871,9 +871,9 @@ echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0612/verify.sh"
 | `report-baseline.md` has only 2–3 rows | Not enough history yet, or `--tail=-1` missing | Wait until the traffic has run 8+ minutes; use `collect` (it sets `--tail=-1`) |
 | `error: you are attempting to follow 4 log streams, but maximum allowed concurrency is 5…` | Many pods match | `collect` sets `--max-log-requests=10` |
 | The rush report shows no latency anomaly | The rush ran less than 3 minutes, or you collected before it showed in the logs | Run Step 4 again; the detector needs normal minutes **before** the rush too |
-| `log-anomaly.py: command not found` | `env.sh` not sourced (it adds the folder to `PATH`) | `source ~/codekerdos/labs/0612/env.sh` |
-| The incident doesn't appear in the data | The mounted ConfigMap file takes up to ~90 s to refresh | Wait; `kubectl exec -n ob-0612 deployment/api -- cat /etc/shop-chaos/FAULT_PERCENT` |
-| CronJob job `Failed`, log `403 Forbidden` | The Role or RoleBinding is missing, or names don't match | `kubectl auth can-i list pods -n ob-0612 --as system:serviceaccount:ob-0612:aiops-reader` |
+| `log-anomaly.py: command not found` | `env.sh` not sourced (it adds the folder to `PATH`) | `source ~/codekerdos/labs/0616/env.sh` |
+| The incident doesn't appear in the data | The mounted ConfigMap file takes up to ~90 s to refresh | Wait; `kubectl exec -n ob-0616 deployment/api -- cat /etc/shop-chaos/FAULT_PERCENT` |
+| CronJob job `Failed`, log `403 Forbidden` | The Role or RoleBinding is missing, or names don't match | `kubectl auth can-i list pods -n ob-0616 --as system:serviceaccount:ob-0616:aiops-reader` |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -882,9 +882,9 @@ echo "✔ verify.sh created. Run it with: ~/codekerdos/labs/0612/verify.sh"
 Run `verify.sh` **first**. Commit the lab's manifests, delete the namespace and the raw log files:
 
 ```bash
-cd ~/codekerdos/labs/ob-shop-k8s && git add k8s/0612 && git commit -m "OB-6121: lab 0612 shop with chaos ConfigMap, AIOps CronJob" && git push
-kubectl delete namespace ob-0612
-rm -f ~/codekerdos/labs/0612/logs-*.txt ~/codekerdos/labs/0612/events-*.json
+cd ~/codekerdos/labs/ob-shop-k8s && git add k8s/0616 && git commit -m "OB-6161: lab 0616 shop with chaos ConfigMap, AIOps CronJob" && git push
+kubectl delete namespace ob-0616
+rm -f ~/codekerdos/labs/0616/logs-*.txt ~/codekerdos/labs/0616/events-*.json
 ```
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -917,4 +917,4 @@ rm -f ~/codekerdos/labs/0612/logs-*.txt ~/codekerdos/labs/0612/events-*.json
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-**Next:** [0613 — Mini Project 5B: The Multi-Tier Shop on Kubernetes](../session-40-mini-project-5b/0613-mini-project-5b-shop-on-kubernetes.md)
+**Next:** [0617 — Mini Project 5B: The Multi-Tier Shop on Kubernetes](../session-42-mini-project-5b/0617-mini-project-5b-shop-on-kubernetes.md)

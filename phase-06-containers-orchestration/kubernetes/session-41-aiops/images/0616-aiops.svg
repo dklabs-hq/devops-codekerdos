@@ -10,7 +10,7 @@
 <marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
 </defs>
 <rect x="0" y="0" width="960" height="470" fill="#ffffff"/>
-<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0612 · AIOps: from logs to a checked explanation</text>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="start">0616 · AIOps: from logs to a checked explanation</text>
 <text x="30" y="64" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">Count, compare with normal, flag what&#x27;s new, connect with what changed · then let AI summarise, and prove it</text>
 <rect x="20" y="95" width="210" height="130" rx="10" fill="#dbeafe" stroke="#1d63ed" stroke-width="1.5"/>
 <text x="32" y="119" font-size="14" font-weight="bold" fill="#1d63ed" text-anchor="start">Collect</text>

@@ -4,8 +4,9 @@
 > AWS** for the whole track; **Killercoda** for the assignment. Becomes **1.0** after the first batch has run every session.
 
 The Kubernetes half of Phase 6 (the [Docker track](../docker/README.md) is the first half). Learners build their own cluster with kops
-on day one, keep it for three weeks, and run every lab on it: workloads, Services, configuration, deployment strategies, Traefik with
-the Gateway API, Helm, storage, scheduling, RBAC and security, cluster upgrades, and AIOps. Every lab is a ticket from **Orbit
+on day one, keep it for about three and a half weeks, and run every lab on it: workloads, Services, configuration, deployment strategies,
+Traefik with the Gateway API, Helm, storage, scheduling, RBAC and security, cluster upgrades, GitOps with Argo CD, progressive delivery
+with Argo Rollouts, and AIOps. Every lab is a ticket from **Orbit
 Bazaar**; the track ends with **Mini Project 5B** (the multi-tier shop as one Helm release) and an assignment for the client **Kirana
 Express**, deployed on Killercoda.
 
@@ -25,20 +26,10 @@ Express**, deployed on Killercoda.
 | 36 | [Storage and scheduling](session-36-storage-scheduling/notes-session-36.md) | 3 h | [0608](session-36-storage-scheduling/0608-storage-statefulsets.md) · [0609](session-36-storage-scheduling/0609-scheduling-autoscaling.md) |
 | 37 | [Authorization and security](session-37-rbac-security/notes-session-37.md) | 2 h | [0610](session-37-rbac-security/0610-rbac-pod-security.md) |
 | 38 | [Cluster administration and production](session-38-cluster-admin/notes-session-38.md) | 3 h | [0611](session-38-cluster-admin/0611-cluster-admin-upgrade.md) |
-| 39 | [🤖 AI Insight: AIOps, anomalies in K8s logs](session-39-aiops/notes-session-39.md) | 2 h | [0612](session-39-aiops/0612-aiops-log-anomalies.md) |
-| 40 | [Mini Project 5B + assignment](session-40-mini-project-5b/notes-session-40.md) | 3 h | 🏗️ [0613 — the shop on Kubernetes](session-40-mini-project-5b/0613-mini-project-5b-shop-on-kubernetes.md) · 📝 [Assignment Phase 6](session-40-mini-project-5b/assignment-phase-6-k8s-manifests.md) |
-
-Every session folder also has `notes-session-NN.md` and `quiz-session-NN.md` (10 questions, 15 minutes).
-
-> 🤖 **AI in every session.** Each session's notes end with an **AI Insight**: an AI draft (a manifest, a chart template, a Role, an
-> upgrade checklist) that learners prove or break with real `kubectl`, `helm` and `kops` commands. Session 39 builds an anomaly detector
-> for Kubernetes logs and checks an AI incident summary against the data. Rules: the program's
-> [**AI guidelines**](../../ai-guidelines.md). Never paste kubeconfigs, Secrets or raw logs into an AI tool.
-
-> **Syllabus fit:** core concepts (Pods, Deployments, ReplicaSets, Services) S30–S31 · ConfigMaps, Secrets, Namespaces, Labels,
-> Probes S30, S32 · Ingress and basic networking S31, S34 · Helm S35 · AIOps S39 · Mini Project 5B S40 · deployment strategies S33 ·
-> cluster setup with kops S29 · cluster administration (upgrade, security, RBAC, Helm, storage, network) S34–S38 · configuration S32 ·
-> scheduling S36 · authorization and security S37 · production S38, S40 · Killercoda: the assignment (and 0613's stretch).
+| 39 | [GitOps with Argo CD](session-39-gitops-argocd/notes-session-39.md) | 2 h | [0612](session-39-gitops-argocd/0612-argocd-gitops-fundamentals.md) · [0613](session-39-gitops-argocd/0613-app-of-apps-applicationsets.md) · [Argo CD & Rollouts cheat sheet](session-39-gitops-argocd/cheatsheet-argocd-rollouts.md) |
+| 40 | [Argo CD operations and progressive delivery](session-40-argocd-operations/notes-session-40.md) | 2 h | [0614](session-40-argocd-operations/0614-argocd-rbac-image-updater.md) · [0615](session-40-argocd-operations/0615-argo-rollouts-canary-analysis.md) |
+| 41 | [🤖 AI Insight: AIOps, anomalies in K8s logs](session-41-aiops/notes-session-41.md) | 2 h | [0616](session-41-aiops/0616-aiops-log-anomalies.md) |
+| 42 | [Mini Project 5B + assignment](session-42-mini-project-5b/notes-session-42.md) | 3 h | 🏗️ [0617 — the shop on Kubernetes](session-42-mini-project-5b/0617-mini-project-5b-shop-on-kubernetes.md) · 📝 [Assignment Phase 6](session-42-mini-project-5b/assignment-phase-6-k8s-manifests.md) |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -52,8 +43,8 @@ Every session folder also has `notes-session-NN.md` and `quiz-session-NN.md` (10
 | State store | Private, versioned, encrypted S3 bucket `ob-kops-<account>-ap-south-1` (also holds the hourly etcd backups) |
 | Add-ons | metrics-server, EBS CSI driver (default StorageClass), Traefik (lab 0606, one more NLB) |
 
-The instance types are in the AWS Free plan. Running 24/7 the cluster uses about **$0.19 an hour (≈ $4.50 a day, ≈ $90 for the three
-weeks)** of the Free plan credits; Traefik's load balancer adds about $0.03 an hour. Learners who won't use the cluster for a few days
+The instance types are in the AWS Free plan. Running 24/7 the cluster uses about **$0.19 an hour (≈ $4.50 a day, ≈ $110 for the three
+and a half weeks)** of the Free plan credits; Traefik's load balancer adds about $0.03 an hour. Learners who won't use the cluster for a few days
 can pause it (`k8s-pause.sh`, stretch in lab 0601: workers and control plane scaled to zero, about $1.50 a day for the load balancer,
 volumes and bucket) and resume it with `k8s-resume.sh`. **Every lab cleans up its own namespace; the cluster stays** until Part H of
 Mini Project 5B deletes it.
@@ -88,7 +79,7 @@ and the Helm chart to `charts/ob-shop`.
 ```text
 phase-06-containers-orchestration/kubernetes/
 ├── README.md
-├── session-29-kops-cluster/ … session-40-mini-project-5b/   notes, quiz, labs, cheat sheets, images/
+├── session-29-kops-cluster/ … session-42-mini-project-5b/   notes, quiz, labs, cheat sheets, images/
 └── answer-keys/             TRAINERS ONLY: quiz keys, Mini Project 5B key, assignment key
 ```
 
@@ -117,6 +108,10 @@ Never accept `~/.kube/config`, kubeconfig files, private keys (`~/.ssh/ob-k8s`, 
 | Helm | 4.3.3 (`get.helm.sh` tarball, checksum-verified) |
 | Traefik · Gateway API | Helm chart 43.4.0 (Traefik 3.8.3) · CRDs v1.7.1 (standard channel) |
 | Images | `ghcr.io/<you>/ob-shop-api:1.0.0–3.0.0` (built by the repo's GitHub Actions), `nginxinc/nginx-unprivileged:1.30-alpine`, `postgres:18.7-alpine`, `busybox:1.37`, `python:3.14-slim` |
+| Argo CD · CLI | Helm chart `argo-cd` 10.21.2 (Argo CD 3.6.7) · `argocd` 3.6.7 (GitHub release, checksum-verified) |
+| Argo Rollouts · plugin | Helm chart `argo-rollouts` 2.44.3 (1.11.0) · `kubectl-argo-rollouts` 1.11.0 (checksum-verified) |
+| Argo CD Image Updater | Helm chart `argocd-image-updater` 1.5.4 (1.5.1) |
+| Prometheus (lab 0615) | `quay.io/prometheus/prometheus:v3.17.0` |
 | Assignment | Killercoda Kubernetes playground (free, 1-hour sessions) |
 
 Pin new versions deliberately: update them here and in the labs, run the affected labs end to end, then release.

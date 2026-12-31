@@ -1,8 +1,8 @@
-# Session Notes — Session 39: AI Insight: AIOps and Log Anomalies
+# Session Notes — Session 41: AI Insight: AIOps and Log Anomalies
 
 | Phase | Session | Labs | Read time |
 |---|---|---|---|
-| 6 · Containers & Orchestration (Kubernetes) | 39 of 40 (11 of 12 in the Kubernetes track) | [0612](0612-aiops-log-anomalies.md) | 12 minutes |
+| 6 · Containers & Orchestration (Kubernetes) | 41 of 42 (13 of 14 in the Kubernetes track) | [0616](0616-aiops-log-anomalies.md) | 12 minutes |
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -43,7 +43,7 @@ summary from a **redacted** report, which a person **checks against the data**.
 | **Redaction** | Remove pod names, IPs, tokens, emails before AI | Share aggregates, never raw logs or Secrets |
 | **Verify the AI** | Every claim checked against the report and the cluster | AI summaries can sound sure and be wrong |
 
-![AIOps pipeline](images/0612-aiops.svg)
+![AIOps pipeline](images/0616-aiops.svg)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -85,7 +85,7 @@ summary from a **redacted** report, which a person **checks against the data**.
 ## 🤖 AI Insight: Summarise, Then Prove
 
 ```bash
-source ~/codekerdos/labs/0612/env.sh
+source ~/codekerdos/labs/0616/env.sh
 log-anomaly.py logs-rush.txt --events events-rush.json --redact > /tmp/redacted.md
 ```
 
@@ -116,4 +116,4 @@ never mentions (the database, memory), an invented duration, or ignoring the eve
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-**Next session:** Session 40 — **Mini Project 5B**: Orbit Bazaar's shop on Kubernetes, packaged with Helm.
+**Next session:** Session 42 — **Mini Project 5B**: Orbit Bazaar's shop on Kubernetes, packaged with Helm.
